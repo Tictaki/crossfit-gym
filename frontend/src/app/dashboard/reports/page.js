@@ -7,7 +7,12 @@ import {
   CurrencyDollarIcon,
   UserGroupIcon,
   ClockIcon,
-  ArrowPathIcon
+  ArrowPathIcon,
+  CalendarIcon,
+  FunnelIcon,
+  XMarkIcon,
+  DocumentTextIcon,
+  TableCellsIcon
 } from '@heroicons/react/24/outline';
 import { reportsAPI, dashboardAPI } from '@/lib/api';
 import { 
@@ -15,7 +20,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, BarChart, Bar 
 } from 'recharts';
 import { formatCurrency } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const COLORS = ['#f50707', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
 
@@ -26,17 +31,26 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
-  const [showExportMenu, setShowExportMenu] = useState(false);
+
+  // Filter & Modal State
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+
+  // Export Modal Specific State
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [exportFormat, setExportFormat] = useState('pdf'); // 'pdf' or 'xls'
+  const [exportStartDate, setExportStartDate] = useState('');
+  const [exportEndDate, setExportEndDate] = useState('');
 
   useEffect(() => {
     loadAllReports();
-  }, []);
+  }, [startDate, endDate]);
 
   const loadAllReports = async () => {
     setLoading(true);
     try {
       const [revRes, growthRes, statsRes] = await Promise.all([
-        reportsAPI.revenueByPlan(),
+        reportsAPI.revenueByPlan({ startDate, endDate }),
         reportsAPI.memberGrowth(),
         dashboardAPI.stats()
       ]);
@@ -71,33 +85,102 @@ export default function ReportsPage() {
     return null;
   };
 
-  const handleExport = async (format) => {
+  const openExportModal = (format = 'pdf') => {
+    setExportFormat(format);
+    setExportStartDate(startDate);
+    setExportEndDate(endDate);
+    setShowExportModal(true);
+  };
+
+  const handleExecuteExport = async () => {
     setIsExporting(true);
-    setShowExportMenu(false);
     try {
-      const response = await reportsAPI.export({ format });
-      
-      const blob = new Blob([response.data], { 
-        type: format === 'pdf' 
-          ? 'application/pdf' 
-          : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+      const response = await reportsAPI.export({ 
+        format: exportFormat, 
+        startDate: exportStartDate, 
+        endDate: exportEndDate 
       });
+      
+      const mimeType = exportFormat === 'pdf'
+        ? 'application/pdf'
+        : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+      const blob = response.data instanceof Blob 
+        ? response.data 
+        : new Blob([response.data], { type: mimeType });
       
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `relatorio-ginasio.${format === 'xls' ? 'xlsx' : 'pdf'}`);
+      link.setAttribute('download', `relatorio-ginasio.${exportFormat === 'xls' ? 'xlsx' : 'pdf'}`);
       document.body.appendChild(link);
       link.click();
       
       // Cleanup
       link.parentNode.removeChild(link);
       window.URL.revokeObjectURL(url);
+      setShowExportModal(false);
     } catch (error) {
       console.error('Error exporting report:', error);
     } finally {
       setIsExporting(false);
     }
+  };
+
+  // Quick Preset Handlers for main filter bar
+  const handleCurrentMonth = () => {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    const today = now.toISOString().split('T')[0];
+    setStartDate(firstDay);
+    setEndDate(today);
+  };
+
+  const handleLast30Days = () => {
+    const now = new Date();
+    const past = new Date();
+    past.setDate(now.getDate() - 30);
+    setStartDate(past.toISOString().split('T')[0]);
+    setEndDate(now.toISOString().split('T')[0]);
+  };
+
+  const handleCurrentYear = () => {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
+    const today = now.toISOString().split('T')[0];
+    setStartDate(firstDay);
+    setEndDate(today);
+  };
+
+  const handleClearPeriod = () => {
+    setStartDate('');
+    setEndDate('');
+  };
+
+  // Quick Preset Handlers inside Export Modal
+  const setModalCurrentMonth = () => {
+    const now = new Date();
+    setExportStartDate(new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]);
+    setExportEndDate(now.toISOString().split('T')[0]);
+  };
+
+  const setModalLast30Days = () => {
+    const now = new Date();
+    const past = new Date();
+    past.setDate(now.getDate() - 30);
+    setExportStartDate(past.toISOString().split('T')[0]);
+    setExportEndDate(now.toISOString().split('T')[0]);
+  };
+
+  const setModalCurrentYear = () => {
+    const now = new Date();
+    setExportStartDate(new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0]);
+    setExportEndDate(now.toISOString().split('T')[0]);
+  };
+
+  const setModalAllHistory = () => {
+    setExportStartDate('');
+    setExportEndDate('');
   };
 
   if (loading && !lastUpdated) {
@@ -129,35 +212,78 @@ export default function ReportsPage() {
             <ArrowPathIcon className={`h-5 w-5 ${loading ? 'animate-spin' : ''}`} />
           </button>
           
-          <div className="relative">
-            <button 
-              onClick={() => setShowExportMenu(!showExportMenu)}
-              disabled={isExporting}
-              className="btn-primary flex items-center gap-2 shadow-glow-sm disabled:opacity-70"
-            >
-              {isExporting ? <ArrowPathIcon className="h-5 w-5 animate-spin" /> : <ArrowDownTrayIcon className="h-5 w-5" />}
-              {isExporting ? 'Exportando...' : 'Exportar'}
-            </button>
-            
-            {showExportMenu && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setShowExportMenu(false)}></div>
-                <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-dark-900 rounded-xl shadow-xl border border-gray-100 dark:border-dark-700/50 py-1 z-20 animate-scale-in origin-top-right">
-                  <button
-                    onClick={() => handleExport('pdf')}
-                    className="w-full text-left px-4 py-2.5 text-sm font-medium text-dark-700 dark:text-dark-200 hover:bg-gray-50 dark:hover:bg-dark-800 transition-colors flex items-center gap-2"
-                  >
-                    Gerar PDF (A4)
-                  </button>
-                  <button
-                    onClick={() => handleExport('xls')}
-                    className="w-full text-left px-4 py-2.5 text-sm font-medium text-dark-700 dark:text-dark-200 hover:bg-gray-50 dark:hover:bg-dark-800 transition-colors flex items-center gap-2"
-                  >
-                    Gerar Excel (.xlsx)
-                  </button>
-                </div>
-              </>
-            )}
+          <button 
+            onClick={() => openExportModal('pdf')}
+            className="btn-primary flex items-center gap-2 shadow-glow-sm"
+          >
+            <ArrowDownTrayIcon className="h-5 w-5" />
+            <span>Exportar Relatório</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Page Period Filter Bar */}
+      <div className="card-glass !p-4 md:!p-6">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-primary-500/10 rounded-xl text-primary-500">
+              <FunnelIcon className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-dark-900 dark:text-white">Filtrar Visualização por Período</h3>
+              <p className="text-[10px] text-dark-400 font-bold uppercase tracking-wider">Selecione o intervalo de datas para os gráficos no ecrã</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 sm:flex-initial">
+              <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-dark-400 pointer-events-none" />
+              <input 
+                type="date" 
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="input pl-9 text-xs bg-white/50 dark:bg-dark-800/50 h-10 rounded-xl border-none"
+              />
+            </div>
+            <span className="text-dark-400 text-xs hidden sm:inline">até</span>
+            <div className="relative flex-1 sm:flex-initial">
+              <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-dark-400 pointer-events-none" />
+              <input 
+                type="date" 
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="input pl-9 text-xs bg-white/50 dark:bg-dark-800/50 h-10 rounded-xl border-none"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 flex-wrap w-full sm:w-auto mt-2 sm:mt-0">
+              <button 
+                onClick={handleCurrentMonth}
+                className="px-3 py-2 text-xs font-bold rounded-xl glass-button text-dark-700 dark:text-dark-200 hover:text-primary-500 transition-colors"
+              >
+                Este Mês
+              </button>
+              <button 
+                onClick={handleLast30Days}
+                className="px-3 py-2 text-xs font-bold rounded-xl glass-button text-dark-700 dark:text-dark-200 hover:text-primary-500 transition-colors"
+              >
+                Últimos 30 dias
+              </button>
+              <button 
+                onClick={handleCurrentYear}
+                className="px-3 py-2 text-xs font-bold rounded-xl glass-button text-dark-700 dark:text-dark-200 hover:text-primary-500 transition-colors"
+              >
+                Este Ano
+              </button>
+              {(startDate || endDate) && (
+                <button 
+                  onClick={handleClearPeriod}
+                  className="px-3 py-2 text-xs font-bold rounded-xl bg-red-500/10 text-red-600 hover:bg-red-500 hover:text-white transition-colors"
+                >
+                  Limpar
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -173,7 +299,9 @@ export default function ReportsPage() {
               </div>
               <div>
                 <h3 className="text-lg font-bold text-dark-900 dark:text-white">Receita por Plano</h3>
-                <p className="text-[10px] text-dark-400 font-bold uppercase tracking-wider">Distribuição Financeira</p>
+                <p className="text-[10px] text-dark-400 font-bold uppercase tracking-wider">
+                  {startDate || endDate ? `Período Filtrado` : 'Distribuição Financeira Total'}
+                </p>
               </div>
             </div>
           </div>
@@ -282,41 +410,182 @@ export default function ReportsPage() {
 
       </div>
 
+      {/* Bottom CTA Banner */}
       <div className="bg-blue-50 dark:bg-blue-900/10 rounded-[2rem] p-8 border border-blue-100 dark:border-blue-800/50 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
         <div className="text-center md:text-left">
           <h4 className="font-bold text-blue-900 dark:text-blue-200 text-lg">Precisa de um relatório personalizado?</h4>
-          <p className="text-blue-700 dark:text-blue-300 text-sm mt-1 opacity-80">Podemos exportar dados específicos para Excel ou PDF para uma análise offline mais aprofundada.</p>
+          <p className="text-blue-700 dark:text-blue-300 text-sm mt-1 opacity-80">Escolha o período específico e exporte para PDF ou Excel para uma análise offline aprofundada.</p>
         </div>
-        <div className="relative">
-          <button 
-            onClick={() => setShowExportMenu(!showExportMenu)}
-            disabled={isExporting}
-            className="btn-secondary bg-white dark:bg-dark-800 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800 hover:bg-white dark:hover:bg-dark-700 w-full md:w-auto justify-center px-8 shadow-sm disabled:opacity-70"
-          >
-            {isExporting ? 'Processando...' : 'Solicitar Exportação'}
-          </button>
-          
-          {showExportMenu && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setShowExportMenu(false)}></div>
-              <div className="absolute right-0 bottom-full mb-2 w-48 bg-white dark:bg-dark-900 rounded-xl shadow-xl border border-gray-100 dark:border-dark-700/50 py-1 z-20 animate-scale-in origin-bottom-right">
-                <button
-                  onClick={() => handleExport('pdf')}
-                  className="w-full text-left px-4 py-2.5 text-sm font-medium text-dark-700 dark:text-dark-200 hover:bg-gray-50 dark:hover:bg-dark-800 transition-colors flex items-center gap-2"
+        <button 
+          onClick={() => openExportModal('pdf')}
+          className="btn-secondary bg-white dark:bg-dark-800 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800 hover:bg-white dark:hover:bg-dark-700 w-full md:w-auto justify-center px-8 shadow-sm"
+        >
+          Solicitar Exportação por Período
+        </button>
+      </div>
+
+      {/* EXPORT PERIOD SELECTOR MODAL DIALOG */}
+      <AnimatePresence>
+        {showExportModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+              onClick={() => !isExporting && setShowExportModal(false)}
+            />
+
+            <motion.div 
+              initial={{ scale: 0.95, opacity: 0, y: 10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 10 }}
+              className="relative w-full max-w-lg bg-white dark:bg-dark-900 rounded-3xl p-6 md:p-8 shadow-2xl border border-gray-100 dark:border-dark-700/60 z-10 space-y-6"
+            >
+              <div className="flex items-center justify-between border-b border-gray-100 dark:border-dark-700/50 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-primary-500/10 text-primary-500 rounded-2xl">
+                    <ArrowDownTrayIcon className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-dark-900 dark:text-white font-outfit">Exportar Relatório</h3>
+                    <p className="text-xs text-dark-400 font-medium">Selecione o formato e o período do relatório</p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => !isExporting && setShowExportModal(false)}
+                  className="p-2 rounded-xl text-dark-400 hover:text-dark-900 dark:hover:text-white transition-colors"
                 >
-                  Documento PDF
-                </button>
-                <button
-                  onClick={() => handleExport('xls')}
-                  className="w-full text-left px-4 py-2.5 text-sm font-medium text-dark-700 dark:text-dark-200 hover:bg-gray-50 dark:hover:bg-dark-800 transition-colors flex items-center gap-2"
-                >
-                  Ficheiro Excel
+                  <XMarkIcon className="h-5 w-5" />
                 </button>
               </div>
-            </>
-          )}
-        </div>
-      </div>
+
+              {/* Format Switcher */}
+              <div>
+                <label className="text-xs font-bold uppercase tracking-wider text-dark-400 block mb-2">Formato do Ficheiro</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setExportFormat('pdf')}
+                    className={`p-4 rounded-2xl border flex items-center gap-3 transition-all ${
+                      exportFormat === 'pdf' 
+                        ? 'bg-primary-500/10 border-primary-500 text-primary-500 shadow-glow-sm font-bold' 
+                        : 'border-gray-200 dark:border-dark-700 text-dark-600 dark:text-dark-300 hover:bg-gray-50 dark:hover:bg-dark-800'
+                    }`}
+                  >
+                    <DocumentTextIcon className="h-6 w-6 text-red-500 shrink-0" />
+                    <div className="text-left">
+                      <p className="text-sm">Documento PDF</p>
+                      <span className="text-[10px] opacity-70">Formato A4 com Gráficos</span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setExportFormat('xls')}
+                    className={`p-4 rounded-2xl border flex items-center gap-3 transition-all ${
+                      exportFormat === 'xls' 
+                        ? 'bg-primary-500/10 border-primary-500 text-primary-500 shadow-glow-sm font-bold' 
+                        : 'border-gray-200 dark:border-dark-700 text-dark-600 dark:text-dark-300 hover:bg-gray-50 dark:hover:bg-dark-800'
+                    }`}
+                  >
+                    <TableCellsIcon className="h-6 w-6 text-green-500 shrink-0" />
+                    <div className="text-left">
+                      <p className="text-sm">Ficheiro Excel</p>
+                      <span className="text-[10px] opacity-70">Folhas de cálculo .xlsx</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Period Selector Fields */}
+              <div className="space-y-4">
+                <label className="text-xs font-bold uppercase tracking-wider text-dark-400 block">Intervalo de Datas</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-medium text-dark-500 dark:text-dark-300">Data Inicial</span>
+                    <div className="relative">
+                      <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-dark-400 pointer-events-none" />
+                      <input 
+                        type="date" 
+                        value={exportStartDate}
+                        onChange={(e) => setExportStartDate(e.target.value)}
+                        className="input pl-9 text-xs bg-gray-50 dark:bg-dark-800 h-11 rounded-xl w-full border border-gray-200 dark:border-dark-700"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-medium text-dark-500 dark:text-dark-300">Data Final</span>
+                    <div className="relative">
+                      <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-dark-400 pointer-events-none" />
+                      <input 
+                        type="date" 
+                        value={exportEndDate}
+                        onChange={(e) => setExportEndDate(e.target.value)}
+                        className="input pl-9 text-xs bg-gray-50 dark:bg-dark-800 h-11 rounded-xl w-full border border-gray-200 dark:border-dark-700"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Modal Presets */}
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={setModalCurrentMonth}
+                    className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-gray-100 dark:bg-dark-800 text-dark-700 dark:text-dark-200 hover:bg-primary-500 hover:text-white transition-colors"
+                  >
+                    Este Mês
+                  </button>
+                  <button
+                    type="button"
+                    onClick={setModalLast30Days}
+                    className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-gray-100 dark:bg-dark-800 text-dark-700 dark:text-dark-200 hover:bg-primary-500 hover:text-white transition-colors"
+                  >
+                    Últimos 30 Dias
+                  </button>
+                  <button
+                    type="button"
+                    onClick={setModalCurrentYear}
+                    className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-gray-100 dark:bg-dark-800 text-dark-700 dark:text-dark-200 hover:bg-primary-500 hover:text-white transition-colors"
+                  >
+                    Este Ano
+                  </button>
+                  <button
+                    type="button"
+                    onClick={setModalAllHistory}
+                    className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-gray-100 dark:bg-dark-800 text-dark-700 dark:text-dark-200 hover:bg-primary-500 hover:text-white transition-colors"
+                  >
+                    Todo o Histórico
+                  </button>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-dark-700/50">
+                <button
+                  type="button"
+                  disabled={isExporting}
+                  onClick={() => setShowExportModal(false)}
+                  className="btn-secondary !py-2.5 text-xs font-bold rounded-xl"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  disabled={isExporting}
+                  onClick={handleExecuteExport}
+                  className="btn-primary flex items-center gap-2 !py-2.5 text-xs font-bold rounded-xl shadow-glow-sm disabled:opacity-70"
+                >
+                  {isExporting ? <ArrowPathIcon className="h-4 w-4 animate-spin" /> : <ArrowDownTrayIcon className="h-4 w-4" />}
+                  {isExporting ? 'A Gerar Ficheiro...' : 'Gerar & Descarregar'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   CalendarDaysIcon,
   CheckCircleIcon
 } from '@heroicons/react/24/outline';
+import { formatCurrency } from '@/lib/utils';
 import Link from 'next/link';
 
 export default function DefaultersPage() {
@@ -41,7 +42,7 @@ export default function DefaultersPage() {
   };
 
   const calculateTotalOverdueRevenue = () => {
-    return defaulters.reduce((acc, curr) => acc + (curr.plan?.price || 0), 0);
+    return defaulters.reduce((acc, curr) => acc + (parseFloat(curr.plan?.price) || 0), 0);
   };
 
   const sendWhatsAppMessage = (member) => {
@@ -85,7 +86,7 @@ export default function DefaultersPage() {
             <div>
               <p className="stat-card-title text-dark-400 dark:text-dark-300">Receita Retida (Est.)</p>
               <p className="stat-card-value text-primary-600">
-                {calculateTotalOverdueRevenue().toLocaleString('pt-PT', { minimumFractionDigits: 2 })} <span className="text-sm text-dark-400 dark:text-dark-300 font-normal">MZN</span>
+                {formatCurrency(calculateTotalOverdueRevenue())}
               </p>
             </div>
             <div className="stat-card-icon from-blue-500 to-blue-600 shadow-blue-500/30">
@@ -143,7 +144,7 @@ export default function DefaultersPage() {
                     <td className="py-4" data-label="Plano">
                       <div className="flex flex-col">
                         <span className="text-sm font-bold text-dark-800 dark:text-dark-200">{member.plan?.name}</span>
-                        <span className="text-[10px] text-primary-600 font-bold uppercase tracking-wider">{member.plan?.price?.toLocaleString('pt-PT', { minimumFractionDigits: 2 })} MZN</span>
+                        <span className="text-[10px] text-primary-600 font-bold uppercase tracking-wider">{formatCurrency(parseFloat(member.plan?.price || 0))}</span>
                       </div>
                     </td>
                     <td className="py-4" data-label="Vencimento">

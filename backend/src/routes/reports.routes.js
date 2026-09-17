@@ -2,7 +2,7 @@ import express from 'express';
 import prisma from '../utils/prisma.js';
 import { authenticate } from '../middleware/auth.js';
 import ExcelJS from 'exceljs';
-import PDFDocument from 'pdfkit';
+import PDFDocument from 'pdfkit/js/pdfkit.standalone.js';
 import path from 'path';
 import fs from 'fs';
 
@@ -251,13 +251,32 @@ router.get('/export', authenticate, async (req, res) => {
       const grayColor = '#6B7280';
       
       // Logo (if exists)
-      const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo.png');
-      if (fs.existsSync(logoPath)) {
-        doc.image(logoPath, 50, 45, { width: 40 });
+      let logoPath = path.join(process.cwd(), 'src', 'assets', 'logo.png');
+      if (!fs.existsSync(logoPath)) {
+        logoPath = path.join(process.cwd(), '..', 'frontend', 'public', 'logo.png');
       }
-      
-      doc.fillColor(textColor).fontSize(20).font('Helvetica-Bold').text('CROSSTRAINING GYM', 100, 45);
-      doc.fillColor(grayColor).fontSize(10).font('Helvetica').text(`Relatório Gerado: ${new Date().toLocaleString('pt-PT', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`, 100, 70);
+
+      let textX = 50;
+      if (fs.existsSync(logoPath)) {
+        try {
+          doc.image(logoPath, 50, 40, { width: 40 });
+          textX = 100;
+        } catch (err) {
+          console.error('Error rendering logo in backend PDF:', err);
+        }
+      }
+
+      const reportDateStr = new Date().toLocaleString('pt-PT', {
+        timeZone: 'Africa/Maputo',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      doc.fillColor(textColor).fontSize(20).font('Helvetica-Bold').text('CROSSTRAINING GYM', textX, 45);
+      doc.fillColor(grayColor).fontSize(10).font('Helvetica').text(`Relatório Gerado: ${reportDateStr} (Horário de Moçambique)`, textX, 70);
       
       doc.moveTo(50, 100).lineTo(545, 100).strokeColor('#E5E7EB').lineWidth(1).stroke();
       
@@ -323,8 +342,9 @@ router.get('/export', authenticate, async (req, res) => {
       const footerY = 780; // Safe position above the 50pt bottom margin
       doc.fontSize(8).font('Helvetica')
          .fillColor('#1F2937')
-         .text('Powered by IDesign', 50, footerY, { continued: true })
+         .text('Sistema desenvolvido pela IDesign', 50, footerY, { continued: true })
          .fillColor('#CC0000')
+         .font('Helvetica-Bold')
          .text('moz', { continued: false });
       
       doc.end();
