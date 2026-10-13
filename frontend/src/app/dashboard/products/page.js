@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useDeferredValue, memo } from 'react';
-import { productsAPI, getImageUrl } from '@/lib/api';
+import { productsAPI, scannerAPI, getImageUrl } from '@/lib/api';
 import { 
   ShoppingBagIcon, 
   PlusIcon, 
@@ -71,18 +71,32 @@ export default function ProductsPage() {
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     setUserRole(user.role);
     
-    // Initialize Socket.io - Use absolute Railway URL in production
-    const socketBackendUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    // Initialize Socket.io - Use absolute backend URL in production
+    const socketBackendUrl = process.env.NEXT_PUBLIC_SOCKET_URL ||
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
         ? `${window.location.protocol}//${window.location.hostname}:3001`
-        : window.location.origin.replace(/\/api$/, ''); // Git detection test comment
-    
-    const socketInstance = io(socketBackendUrl);
-    const sid = user.id || Math.random().toString(36).substring(7);
-    setSessionId(sid);
+        : window.location.origin);
 
-    socketInstance.on('connect', () => {
-      socketInstance.emit('join-scanner-room', sid);
-    });
+    const socketInstance = io(socketBackendUrl, { transports: ['websocket', 'polling'] });
+    // Fresh, unpredictable, short-lived pairing token issued by the server.
+    let scannerRoomToken = null;
+
+    const joinRoom = () => {
+      if (scannerRoomToken) socketInstance.emit('join-scanner-room', scannerRoomToken);
+    };
+
+    socketInstance.on('connect', joinRoom);
+
+    scannerAPI
+      .createRoom()
+      .then((res) => {
+        scannerRoomToken = res.data.roomId;
+        setSessionId(scannerRoomToken);
+        if (socketInstance.connected) joinRoom();
+      })
+      .catch((err) => {
+        console.error('Failed to create scanner room:', err);
+      });
 
     socketInstance.on('remote-barcode', (code) => {
       setFormData(prev => ({ ...prev, sku: code }));

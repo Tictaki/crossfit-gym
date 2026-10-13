@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import axios from 'axios';
 
 const prisma = new PrismaClient();
-const JWT_SECRET = "your-secret-key-change-this-in-production";
+const JWT_SECRET = process.env.JWT_SECRET;
 
 async function debugStats() {
   try {

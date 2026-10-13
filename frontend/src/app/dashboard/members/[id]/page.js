@@ -44,6 +44,12 @@ export default function MemberDetailsPage({ params }) {
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // QR Card State
+  const [isQrOpen, setIsQrOpen] = useState(false);
+  const [qrData, setQrData] = useState(null);
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrError, setQrError] = useState(null);
   
 
   useEffect(() => {
@@ -138,6 +144,60 @@ export default function MemberDetailsPage({ params }) {
     console.log('Opening Invoice URL:', pdfUrl);
     window.open(pdfUrl, '_blank');
   };
+
+  const openQrCard = async () => {
+    setIsQrOpen(true);
+    setQrError(null);
+    setQrLoading(true);
+    try {
+      const response = await membersAPI.getQRCode(id);
+      setQrData(response.data);
+    } catch (err) {
+      setQrError('Erro ao carregar o cartão QR.');
+    } finally {
+      setQrLoading(false);
+    }
+  };
+
+  const issueQrCard = async () => {
+    setQrLoading(true);
+    setQrError(null);
+    try {
+      const response = await membersAPI.issueQRCode(id);
+      setQrData(response.data);
+      toast.success('Cartão QR emitido com sucesso!');
+    } catch (err) {
+      setQrError('Erro ao emitir o cartão QR.');
+    } finally {
+      setQrLoading(false);
+    }
+  };
+
+  const revokeQrCard = async () => {
+    if (
+      !(await confirm({
+        title: 'Revogar Cartão QR?',
+        message: 'O cartão atual deixará de funcionar imediatamente. Poderá emitir um novo cartão depois.',
+        confirmText: 'Revogar',
+        variant: 'danger',
+      }))
+    ) {
+      return;
+    }
+    setQrLoading(true);
+    try {
+      await membersAPI.revokeQRCode(id);
+      const response = await membersAPI.getQRCode(id);
+      setQrData(response.data);
+      toast.success('Cartão QR revogado.');
+    } catch (err) {
+      setQrError('Erro ao revogar o cartão QR.');
+    } finally {
+      setQrLoading(false);
+    }
+  };
+
+  const qrCardMember = qrData?.member || member;
   
 
   if (loading) {
@@ -204,11 +264,11 @@ export default function MemberDetailsPage({ params }) {
         
         <div className="flex items-center gap-3">
           <button 
-            onClick={() => window.print()} 
+            onClick={openQrCard} 
             className="btn-secondary"
           >
             <QrCodeIcon className="h-5 w-5" />
-            QR Code
+            Cartão QR
           </button>
           <button 
             onClick={() => {
@@ -494,6 +554,94 @@ export default function MemberDetailsPage({ params }) {
           </div>
         </div>
       </div>
+
+      {/* QR Card Modal */}
+      {isQrOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 pb-20 sm:pb-6">
+          <div className="absolute inset-0 bg-dark-950/60 backdrop-blur-md animate-fade-in" onClick={() => setIsQrOpen(false)} />
+          <div className="relative w-full max-w-sm bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[2.5rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
+            <div className="p-8 pb-0 flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-dark-900 dark:text-white">Cartão de Acesso</h2>
+                <p className="text-dark-400 dark:text-dark-300 font-medium mt-1">QR Code permanente do membro</p>
+              </div>
+              <button
+                onClick={() => setIsQrOpen(false)}
+                className="p-3 rounded-2xl bg-dark-100 dark:bg-dark-800 text-dark-500 dark:text-dark-200 hover:scale-110 transition-transform"
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </div>
+
+            <div className="p-8">
+              {qrError && <p className="text-red-500 text-sm text-center mb-4">{qrError}</p>}
+
+              {/* Card face */}
+              <div className="rounded-[2rem] bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 text-white p-6 relative overflow-hidden shadow-xl">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,7,7,0.2),transparent)]" />
+                <div className="relative z-10 space-y-4">
+                  <div className="flex items-center gap-4">
+                    <div className="h-16 w-16 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-2xl font-bold overflow-hidden border-2 border-white/30">
+                      {qrCardMember?.photo ? (
+                        <img src={getImageUrl(qrCardMember.photo)} alt={member.name} className="h-full w-full object-cover" />
+                      ) : (
+                        <span>{member.name?.charAt(0)}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-black text-lg leading-tight truncate">{member.name}</p>
+                      <p className="text-xs text-white/60">{qrCardMember?.plan?.name || 'Sem plano'}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-between text-[10px] uppercase tracking-widest font-bold text-white/60">
+                    <span>Validade</span>
+                    <span className="text-primary-400">
+                      {member.expirationDate ? new Date(member.expirationDate).toLocaleDateString('pt-PT') : '—'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* QR / actions */}
+              <div className="mt-6">
+                {qrLoading ? (
+                  <div className="flex flex-col items-center justify-center h-56 gap-3">
+                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-500" />
+                    <p className="text-sm text-dark-400 font-medium">A processar…</p>
+                  </div>
+                ) : qrData?.hasCredential && qrData?.qrCode ? (
+                  <>
+                    <div className="bg-white p-5 rounded-3xl inline-block shadow-inner border border-gray-100 mx-auto flex justify-center">
+                      <img src={qrData.qrCode} alt="Cartão QR" className="h-52 w-52" />
+                    </div>
+                    <p className="text-center text-xs text-dark-400 mt-3 font-medium">
+                      Apresente este código no scanner da recepção.
+                    </p>
+                    <div className="grid grid-cols-2 gap-3 mt-6">
+                      <button onClick={issueQrCard} disabled={qrLoading} className="py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
+                        Substituir
+                      </button>
+                      <button onClick={revokeQrCard} disabled={qrLoading} className="py-3 rounded-2xl border border-red-300 text-red-600 hover:bg-red-50 font-bold text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
+                        Revogar
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center py-8">
+                    <div className="inline-flex p-4 rounded-full bg-primary-50 dark:bg-primary-900/20 mb-4">
+                      <QrCodeIcon className="h-10 w-10 text-primary-500" />
+                    </div>
+                    <p className="text-dark-400 dark:text-dark-300 font-medium mb-2">Este membro ainda não tem cartão QR.</p>
+                    <button onClick={issueQrCard} disabled={qrLoading} className="mt-2 px-6 py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-sm uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
+                      Emitir Cartão
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Plan Assignment Modal */}
       {isModalOpen && (

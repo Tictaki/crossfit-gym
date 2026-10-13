@@ -23,9 +23,28 @@ dotenv.config();
 
 const app = express();
 const httpServer = createServer(app);
+
+// Allowed origins are configured via env. In development, localhost is allowed.
+const allowedOrigins = (process.env.FRONTEND_URL || process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const isOriginAllowed = (origin) => {
+  if (!origin) return true; // same-origin / server-to-server / non-browser
+  if (allowedOrigins.includes(origin)) return true;
+  if (process.env.NODE_ENV !== 'production') {
+    return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  }
+  return false;
+};
+
 const io = new Server(httpServer, {
   cors: {
-    origin: '*',
+    origin: (origin, callback) => {
+      if (isOriginAllowed(origin)) return callback(null, true);
+      return callback(new Error('Origin not allowed'));
+    },
     methods: ['GET', 'POST']
   }
 });
@@ -37,13 +56,17 @@ io.on('connection', (socket) => {
   console.log('📱 Dispositivo conectado:', socket.id);
 
   socket.on('join-scanner-room', (roomId) => {
+    if (!roomId || typeof roomId !== 'string') return;
     socket.join(roomId);
-    console.log(`🏠 Dispositivo ${socket.id} entrou na sala: ${roomId}`);
+    console.log(`🏠 Dispositivo ${socket.id} entrou numa sala`);
   });
 
-  socket.on('barcode-scanned', ({ roomId, code }) => {
-    console.log(`🔒 Código lido na sala ${roomId}: ${code}`);
-    // Broadcast to desktop in the same room
+  socket.on('barcode-scanned', ({ roomId, code } = {}) => {
+    if (!roomId || typeof code !== 'string') return;
+    // Never log the full code — only a short, non-reversible hint.
+    console.log(`🔒 Código lido na sala ${String(roomId).slice(0, 8)}…`);
+    // Broadcast to desktop in the same room. This only transports the code;
+    // it never authorizes a check-in on its own.
     socket.to(roomId).emit('remote-barcode', code);
   });
 
@@ -55,8 +78,8 @@ io.on('connection', (socket) => {
 // Middleware
 app.use(cors({
   origin: function(origin, callback) {
-    // Allow any origin by reflecting it back (needed for credentials: true)
-    callback(null, origin || '*');
+    if (isOriginAllowed(origin)) return callback(null, true);
+    return callback(new Error('Not allowed by CORS'));
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Cache-Control'],

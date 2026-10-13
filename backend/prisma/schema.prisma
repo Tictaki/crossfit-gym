@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = "postgresql://postgres:wSWCAzWnAPEgHABfedSipUWlWjlkQUhp@mainline.proxy.rlwy.net:10145/railway?sslmode=no-verify"
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -43,6 +44,7 @@ model Member {
   email          String?
   enrollmentDate DateTime     @default(now())
   checkins       Checkin[]
+  qrCredentials  QrCredential[]
   plan           Plan?        @relation(fields: [planId], references: [id])
   payments       Payment[]
 
@@ -141,13 +143,35 @@ model Expense {
 }
 
 model Checkin {
-  id              String   @id @default(uuid())
+  id              String        @id @default(uuid())
   memberId        String
-  checkinDatetime DateTime @default(now())
-  member          Member   @relation(fields: [memberId], references: [id])
+  checkinDatetime DateTime      @default(now())
+  method          CheckinMethod @default(MANUAL)
+  qrCredentialId  String?
+  registeredBy    String?
+  idempotencyKey  String?       @unique
+  member          Member        @relation(fields: [memberId], references: [id])
 
   @@index([memberId])
   @@index([checkinDatetime])
+  @@index([method])
+}
+
+model QrCredential {
+  id         String           @id @default(uuid())
+  memberId   String
+  tokenHash  String           @unique
+  tokenEnc   String?
+  type       QrCredentialType @default(PERMANENT)
+  active     Boolean          @default(true)
+  createdAt  DateTime         @default(now())
+  revokedAt  DateTime?
+  usedAt     DateTime?
+  expiresAt  DateTime?
+  member     Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([active])
 }
 
 model Setting {
@@ -248,6 +272,17 @@ enum MemberStatus {
   ACTIVE
   INACTIVE
   SUSPENDED
+}
+
+enum CheckinMethod {
+  QR
+  REMOTE
+  MANUAL
+}
+
+enum QrCredentialType {
+  PERMANENT
+  DYNAMIC
 }
 
 enum PaymentMethod {

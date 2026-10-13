@@ -1,64 +1,126 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { checkinsAPI, getImageUrl } from '@/lib/api';
+import BarcodeScanner from '@/components/BarcodeScanner';
 import { timeFormatter, dateFormatter } from '@/lib/utils';
-import { 
+import { useToast } from '@/context/ToastContext';
+import {
   ArrowPathIcon,
   CheckCircleIcon,
   ClockIcon,
   UserIcon,
-  CalendarIcon
+  CalendarIcon,
+  QrCodeIcon,
+  MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
 
+const METHOD_LABELS = { QR: 'QR Code', REMOTE: 'Leitor Remoto', MANUAL: 'Manual' };
+
+function newIdempotencyKey() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export default function CheckinsPage() {
+  const toast = useToast();
   const [checkins, setCheckins] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [scannerStatus, setScannerStatus] = useState(null); // { success, message, memberName }
+  const [dailyTotal, setDailyTotal] = useState(0);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ total: 0, pages: 1 });
+  const PAGE_SIZE = 20;
 
-  useEffect(() => {
-    loadCheckins();
-    // Auto-refresh logs every 15 seconds
-    const interval = setInterval(loadCheckins, 15000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const loadCheckins = async () => {
+  const loadCheckins = useCallback(async () => {
     try {
       if (checkins.length > 0) setIsRefreshing(true);
-      const response = await checkinsAPI.list({ limit: 50 });
+      const response = await checkinsAPI.list({ limit: PAGE_SIZE, page, search: search || undefined });
       setCheckins(response.data.checkins || []);
+      setPagination(response.data.pagination || { total: 0, pages: 1 });
+      const [today] = new Date().toISOString().split('T');
+      const todayRes = await checkinsAPI.list({ limit: 1, date: today });
+      setDailyTotal(todayRes.data.pagination?.total || 0);
     } catch (error) {
       console.error('Error loading checkins:', error);
     } finally {
       setLoading(false);
       setIsRefreshing(false);
     }
+  }, [page, search, checkins.length]);
+
+  useEffect(() => {
+    loadCheckins();
+    const interval = setInterval(loadCheckins, 15000);
+    return () => clearInterval(interval);
+  }, [loadCheckins]);
+
+  // Reset to page 1 when the search term changes.
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  const handleQrScan = async (token) => {
+    const result = await checkinsAPI.createQr({
+      token,
+      idempotencyKey: newIdempotencyKey(),
+      method: 'QR',
+    });
+    const data = result.data;
+    setScannerStatus({
+      success: data.result === 'accepted',
+      message: data.message,
+      memberName: data.member?.name || null,
+    });
+    if (data.result === 'accepted') {
+      toast.success(data.message);
+    } else {
+      toast.error(data.message);
+    }
+    loadCheckins();
+    return { success: data.result === 'accepted', message: data.message };
   };
 
-  const formatTime = (dateString) => {
-    return timeFormatter.format(new Date(dateString));
-  };
-
-  const formatDate = (dateString) => {
-    return dateFormatter.format(new Date(dateString));
-  };
+  const formatTime = (dateString) => timeFormatter.format(new Date(dateString));
+  const formatDate = (dateString) => dateFormatter.format(new Date(dateString));
 
   return (
     <div className="space-y-8 animate-fade-in pb-10">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-3xl font-bold text-dark-900">Registo de Presenças</h1>
-          <p className="text-gray-500 dark:text-dark-300 mt-1">Monitorização de entradas em tempo real</p>
+          <p className="text-gray-500 dark:text-dark-300 mt-1">
+            Monitorização de entradas em tempo real · <span className="font-bold text-primary-600">{dailyTotal}</span> hoje
+          </p>
         </div>
-        <button 
-          onClick={() => { setLoading(true); loadCheckins(); }} 
-          className="btn-secondary"
-          disabled={isRefreshing}
-        >
-          <ArrowPathIcon className={`h-5 w-5 ${isRefreshing ? 'animate-spin' : ''}`} />
-          Atualizar
-        </button>
+        <div className="flex items-center gap-3">
+          <button onClick={() => { setLoading(true); loadCheckins(); }} className="btn-secondary" disabled={isRefreshing}>
+            <ArrowPathIcon className={`h-5 w-5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            Atualizar
+          </button>
+          <button
+            onClick={() => { setIsScannerOpen(true); setScannerStatus(null); }}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-sm shadow-lg shadow-primary-500/20 transition-all hover:shadow-glow active:scale-95"
+          >
+            <QrCodeIcon className="h-5 w-5" />
+            Escanear QR
+          </button>
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="relative max-w-sm">
+        <MagnifyingGlassIcon className="h-5 w-5 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Pesquisar por nome…"
+          className="w-full pl-12 pr-4 py-3 rounded-2xl border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-800/60 text-dark-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+        />
       </div>
 
       <div className="card-glass p-0 overflow-hidden">
@@ -80,9 +142,9 @@ export default function CheckinsPage() {
               </thead>
               <tbody>
                 {checkins.length === 0 ? (
-                   <tr>
+                  <tr>
                     <td colSpan="5" className="text-center py-12 text-gray-500 dark:text-dark-300">
-                      Sem registos de hoje
+                      Sem registos
                     </td>
                   </tr>
                 ) : (
@@ -90,7 +152,7 @@ export default function CheckinsPage() {
                     <tr key={checkin.id} className="hover:bg-white/20 dark:hover:bg-dark-800/10 transition-colors">
                       <td className="py-4 pl-8" data-label="Membro">
                         <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 rounded-full bg-gradient-primary flex items-center justify-center text-white font-bold text-sm shadow-glow-sm">
+                          <div className="h-10 w-10 rounded-full bg-gradient-primary flex items-center justify-center text-white font-bold text-sm shadow-glow-sm overflow-hidden">
                             {checkin.member?.photo ? (
                               <img src={getImageUrl(checkin.member.photo)} alt={checkin.member.name} className="h-full w-full rounded-full object-cover" />
                             ) : (
@@ -111,22 +173,20 @@ export default function CheckinsPage() {
                       </td>
                       <td className="py-4 text-gray-600 dark:text-dark-400" data-label="Data">
                         <div className="flex items-center gap-2">
-                           <CalendarIcon className="h-4 w-4 text-gray-400" />
-                           {formatDate(checkin.checkinDatetime)}
+                          <CalendarIcon className="h-4 w-4 text-gray-400" />
+                          {formatDate(checkin.checkinDatetime)}
                         </div>
                       </td>
                       <td className="py-4" data-label="Método">
                         <span className="text-[10px] px-2.5 py-1 bg-blue-500/10 text-blue-600 rounded-lg font-bold border border-blue-500/20 uppercase tracking-tighter">
-                          {checkin.method || 'Biometria'}
+                          {METHOD_LABELS[checkin.method] || 'Manual'}
                         </span>
                       </td>
                       <td className="py-4 pr-8 text-right" data-label="Estado">
-                        <div className="flex items-center justify-end">
-                          <span className="badge badge-success flex w-fit items-center gap-1">
-                            <CheckCircleIcon className="h-3 w-3" />
-                            Permitido
-                          </span>
-                        </div>
+                        <span className="badge badge-success flex w-fit items-center gap-1 ml-auto">
+                          <CheckCircleIcon className="h-3 w-3" />
+                          Permitido
+                        </span>
                       </td>
                     </tr>
                   ))
@@ -135,7 +195,39 @@ export default function CheckinsPage() {
             </table>
           </div>
         )}
+
+        {/* Pagination */}
+        {pagination.pages > 1 && (
+          <div className="px-8 py-4 flex items-center justify-between border-t border-white/10 dark:border-dark-700/50">
+            <p className="text-xs text-gray-500 dark:text-dark-300 font-medium">
+              Página {page} de {pagination.pages} · {pagination.total} registos
+            </p>
+            <div className="flex gap-2">
+              <button className="btn-secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                Anterior
+              </button>
+              <button className="btn-secondary" disabled={page >= pagination.pages} onClick={() => setPage((p) => p + 1)}>
+                Próxima
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Scanner modal — stays active between reads */}
+      {isScannerOpen && (
+        <BarcodeScanner
+          onScanSuccess={handleQrScan}
+          onClose={() => setIsScannerOpen(false)}
+          title="Scanner de Check-in"
+          subtitle="Aponte para o QR code do membro"
+        />
+      )}
+      {scannerStatus && scannerStatus.memberName && (
+        <div className="sr-only" aria-live="polite">
+          {scannerStatus.success ? 'Acesso permitido' : 'Acesso recusado'}: {scannerStatus.memberName}
+        </div>
+      )}
     </div>
   );
 }

@@ -3,7 +3,6 @@ import prisma from '../utils/prisma.js';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
-import QRCode from 'qrcode';
 import { authenticate } from '../middleware/auth.js';
 import { notify } from '../utils/notifier.js';
 
@@ -379,28 +378,14 @@ router.put('/:id/activate', authenticate, async (req, res) => {
 });
 
 // Generate QR code
-router.get('/:id/qrcode', authenticate, async (req, res) => {
-  try {
-    const member = await prisma.member.findUnique({
-      where: { id: req.params.id },
-      select: { id: true, name: true }
-    });
-    
-    if (!member) {
-      return res.status(404).json({ error: 'Member not found' });
-    }
-    
-    const qrCodeDataURL = await QRCode.toDataURL(member.id);
-    
-    res.json({
-      qrCode: qrCodeDataURL,
-      memberId: member.id,
-      memberName: member.name
-    });
-  } catch (error) {
-    console.error('Error generating QR code:', error);
-    res.status(500).json({ error: 'Failed to generate QR code' });
-  }
+// DEPRECATED — QR credentials are issued by the Next.js API
+// (frontend/src/app/api/members/[id]/qrcode). The legacy implementation
+// encoded the raw member id, which is forgeable and is intentionally removed.
+router.get('/:id/qrcode', authenticate, (req, res) => {
+  res.status(410).json({
+    error: 'Gone',
+    message: 'QR codes are now issued via /api/members/:id/qrcode on the frontend API. This endpoint was removed for security reasons.'
+  });
 });
 
 // Delete member

@@ -3,8 +3,13 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const OLD_DATABASE_URL = "postgresql://postgres:WgOIoFmUjORDypfnjtfKBHBESKSqTJRE@66.33.22.70:5432/railway?sslmode=no-verify";
+const OLD_DATABASE_URL = process.env.OLD_DATABASE_URL;
 const NEW_DATABASE_URL = process.env.DATABASE_URL;
+
+if (!OLD_DATABASE_URL) {
+  console.error('❌ Error: OLD_DATABASE_URL not found in environment.');
+  process.exit(1);
+}
 
 if (!NEW_DATABASE_URL) {
   console.error('❌ Error: DATABASE_URL not found in .env');

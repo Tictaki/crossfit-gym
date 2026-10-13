@@ -1,7 +1,6 @@
 import express from 'express';
 import prisma from '../utils/prisma.js';
 import { authenticate } from '../middleware/auth.js';
-import { updateMemberStatuses } from '../utils/autoUpdateStatus.js';
 
 const router = express.Router();
 
@@ -64,69 +63,15 @@ router.get('/', authenticate, async (req, res) => {
 });
 
 // Register check-in
-router.post('/', authenticate, async (req, res) => {
-  try {
-    const { memberId } = req.body;
-    
-    await updateMemberStatuses(); // Auto-update statuses
-    
-    const member = await prisma.member.findUnique({
-      where: { id: memberId },
-      include: { plan: true }
-    });
-    
-    if (!member) {
-      return res.status(404).json({ error: 'Member not found' });
-    }
-    
-    // Block check-in for inactive or suspended members
-    if (member.status === 'INACTIVE') {
-      return res.status(403).json({ 
-        error: 'Check-in denied',
-        message: 'Membro com pagamento em atraso. Por favor, regularize o pagamento.',
-        member: {
-          name: member.name,
-          status: member.status,
-          expirationDate: member.expirationDate
-        }
-      });
-    }
-    
-    if (member.status === 'SUSPENDED') {
-      return res.status(403).json({ 
-        error: 'Check-in denied',
-        message: 'Membro suspenso. Contacte a administração.',
-        member: {
-          name: member.name,
-          status: member.status
-        }
-      });
-    }
-    
-    const checkin = await prisma.checkin.create({
-      data: {
-        memberId
-      },
-      include: {
-        member: {
-          select: {
-            name: true,
-            photo: true,
-            plan: true,
-            expirationDate: true
-          }
-        }
-      }
-    });
-    
-    res.status(201).json({
-      checkin,
-      message: `Bem-vindo, ${member.name}!`
-    });
-  } catch (error) {
-    console.error('Error creating check-in:', error);
-    res.status(500).json({ error: 'Failed to create check-in' });
-  }
+// DEPRECATED — secure QR check-ins are handled by the Next.js API
+// (frontend/src/app/api/checkins) which validates QR credentials, roles,
+// idempotency and deduplication server-side. This legacy endpoint accepted a
+// raw member id and is neutralized to prevent insecure usage.
+router.post('/', authenticate, (req, res) => {
+  res.status(410).json({
+    error: 'Gone',
+    message: 'Check-ins are processed via /api/checkins on the frontend API.'
+  });
 });
 
 // Get member frequency report

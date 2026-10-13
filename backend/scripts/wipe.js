@@ -1,6 +1,20 @@
 import { PrismaClient } from '@prisma/client';
+import dotenv from 'dotenv';
 
-const DATABASE_URL = 'postgresql://postgres:wSWCAzWnAPEgHABfedSipUWlWjlkQUhp@mainline.proxy.rlwy.net:10145/railway?sslmode=no-verify';
+dotenv.config();
+
+const DATABASE_URL = process.env.DATABASE_URL;
+
+if (!DATABASE_URL) {
+  console.error('❌ Error: DATABASE_URL not found in environment.');
+  process.exit(1);
+}
+
+// Destructive operation guard — must be explicitly opted in.
+if (process.env.ALLOW_DB_WIPE !== 'yes') {
+  console.error('❌ Refusing to wipe: set ALLOW_DB_WIPE=yes to confirm this destructive operation.');
+  process.exit(1);
+}
 
 const prisma = new PrismaClient({
   datasources: { db: { url: DATABASE_URL } }

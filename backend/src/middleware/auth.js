@@ -6,12 +6,7 @@ export const authenticate = async (req, res, next) => {
     const authHeader = req.headers.authorization || req.headers['Authorization'];
     
     if (!authHeader) {
-      const headerKeys = Object.keys(req.headers);
-      console.log('🔒 Auth Failed. Headers received:', headerKeys);
-      return res.status(401).json({ 
-        error: 'Authentication required',
-        receivedHeaders: headerKeys
-      });
+      return res.status(401).json({ error: 'Authentication required' });
     }
 
     const token = authHeader.replace('Bearer ', '');

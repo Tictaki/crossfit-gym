@@ -64,6 +64,8 @@ export const membersAPI = {
   suspend: (id) => api.put(`/members/${id}/suspend`),
   activate: (id) => api.put(`/members/${id}/activate`),
   getQRCode: (id) => api.get(`/members/${id}/qrcode`),
+  issueQRCode: (id) => api.post(`/members/${id}/qrcode`),
+  revokeQRCode: (id) => api.delete(`/members/${id}/qrcode`),
   delete: (id) => api.delete(`/members/${id}`),
 };
 
@@ -89,6 +91,9 @@ export const paymentsAPI = {
 export const checkinsAPI = {
   list: (params) => api.get('/checkins', { params }),
   create: (data) => api.post('/checkins', data),
+  // Secure QR check-in — sends the opaque QR token + idempotency key.
+  createQr: ({ token, idempotencyKey, method = 'QR' }) =>
+    api.post('/checkins', { qrToken: token, idempotencyKey, method }),
   frequency: (memberId, params) => api.get(`/checkins/frequency/${memberId}`, { params }),
 };
 
@@ -133,6 +138,11 @@ export const fixedCostsAPI = {
   list: () => api.get('/fixed-costs'),
   create: (data) => api.post('/fixed-costs', data),
   delete: (id) => api.delete(`/fixed-costs/${id}`),
+};
+
+// Scanner API
+export const scannerAPI = {
+  createRoom: () => api.get('/scanner/room'),
 };
 
 // Settings API

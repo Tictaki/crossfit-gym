@@ -15,6 +15,8 @@ import {
   BanknotesIcon,
   ExclamationTriangleIcon,
   ShoppingBagIcon,
+  ClipboardDocumentCheckIcon,
+  QrCodeIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
 import { memo, useMemo, useCallback, useState, useEffect } from 'react';
@@ -23,6 +25,8 @@ import { settingsAPI } from '@/lib/api';
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
   { name: 'Membros', href: '/dashboard/members', icon: UsersIcon },
+  { name: 'Presenças', href: '/dashboard/checkins', icon: ClipboardDocumentCheckIcon },
+  { name: 'Scanner', href: '/dashboard/scanner', icon: QrCodeIcon },
   { name: 'Inadimplentes', href: '/dashboard/defaulters', icon: ExclamationTriangleIcon },
   { name: 'Planos', href: '/dashboard/plans', icon: TagIcon },
   { name: 'Contabilidade', href: '/dashboard/accounting', icon: BanknotesIcon },
