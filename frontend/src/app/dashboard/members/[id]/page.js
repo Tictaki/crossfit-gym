@@ -272,7 +272,7 @@ export default function MemberDetailsPage({ params }) {
           </button>
           <button 
             onClick={() => {
-              const message = `Olá *${member.name}*! 💪\n\nAqui é da *Crosstraining Gym*. Gostaríamos de entrar em contacto.`;
+              const message = `Olá *${member.name}*!\n\nAqui é da *Crosstraining Gym*. Gostaríamos de entrar em contacto.`;
               const targetPhone = (member.whatsapp || member.phone).replace(/[^0-9]/g, '');
               window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`, '_blank');
             }}
@@ -519,7 +519,7 @@ export default function MemberDetailsPage({ params }) {
                                 e.stopPropagation();
                                 const token = localStorage.getItem('token');
                                 const pdfUrl = `/api/payments/${payment.id}/receipt?token=${token}`;
-                                const message = `Olá *${member.name}*! 💪\n\nAqui está o recibo do seu pagamento na *Crosstraining Gym*. Obrigado pela preferência e bons treinos! 🏋️‍♀️\n\n📄 *Aceda à sua fatura aqui:*\n${pdfUrl}`;
+                                const message = `Olá *${member.name}*!\n\nAqui está o recibo do seu pagamento na *Crosstraining Gym*. Obrigado pela preferência e bons treinos!\n\n*Aceda à sua fatura aqui:*\n${pdfUrl}`;
                                 const phone = member.phone.replace(/[^0-9]/g, '');
                                 window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
                               }}

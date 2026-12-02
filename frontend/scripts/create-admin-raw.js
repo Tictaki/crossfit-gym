@@ -13,7 +13,7 @@ async function createAdmin() {
 
   try {
     await client.connect();
-    console.log('🚀 Connected to Supabase via raw pg...');
+    console.log('Connected to Supabase via raw pg...');
 
     const email = 'fauzia@crosstraining.com';
     const name = 'Fauzia Admin';
@@ -28,10 +28,10 @@ async function createAdmin() {
     `;
 
     const res = await client.query(query, [id, email, name, 'SUPABASE_MANAGED', 'ADMIN']);
-    console.log('✅ Admin user created/updated:', res.rows[0]);
+    console.log('Admin user created/updated:', res.rows[0]);
 
   } catch (err) {
-    console.error('❌ Database error:', err);
+    console.error('Database error:', err);
   } finally {
     await client.end();
   }

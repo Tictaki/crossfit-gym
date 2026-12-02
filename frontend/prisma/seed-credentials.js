@@ -21,7 +21,7 @@ const prisma = new PrismaClient({
 });
 
 async function main() {
-  console.log('🚀 Starting admin user creation with direct URL...');
+  console.log('Starting admin user creation with direct URL...');
 
   const users = [
     {
@@ -46,15 +46,15 @@ async function main() {
       },
     });
     
-    console.log(`✅ Admin User (${user.email}) created/updated in Prisma.`);
+    console.log(`Admin User (${user.email}) created/updated in Prisma.`);
   }
 
-  console.log('✨ Admin creation finished!');
+  console.log('Admin creation finished!');
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Error creating admin:', e);
+    console.error('Error creating admin:', e);
     process.exit(1);
   })
   .finally(async () => {

@@ -21,9 +21,9 @@ async function testUpload() {
     .upload('test-file.txt', blob, { upsert: true });
 
   if (error) {
-    console.error('❌ Upload failed:', error.message);
+    console.error('Upload failed:', error.message);
   } else {
-    console.log('✅ Upload succeeded:', data);
+    console.log('Upload succeeded:', data);
     
     // Test get public URL
     const { data: publicData } = supabase.storage.from('members').getPublicUrl('test-file.txt');

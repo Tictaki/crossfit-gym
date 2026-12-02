@@ -17,7 +17,7 @@ export async function updateMemberStatuses() {
     });
 
     if (result.count > 0) {
-      console.log(`✅ Auto-updated ${result.count} member(s) to INACTIVE status`);
+      console.log(`Auto-updated ${result.count} member(s) to INACTIVE status`);
     }
 
     return result;

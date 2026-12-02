@@ -27,7 +27,7 @@ export function createClient() {
   // Next.js 14 Build-time Guard
   if (!url || !key) {
     if (process.env.NODE_ENV === 'production') {
-      console.warn('⚠️ Supabase Server Client: Environment variables missing. Using mock client for build.');
+      console.warn('Supabase Server Client: Environment variables missing. Using mock client for build.');
     }
     return mockSupabaseClient;
   }

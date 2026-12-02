@@ -6,14 +6,14 @@ async function main() {
   console.log('Testing DB connection...');
   try {
     await prisma.$connect();
-    console.log('✅ Connection successful!');
+    console.log('Connection successful!');
     
     // Quick query to be sure
     const count = await prisma.user.count();
-    console.log(`✅ Queried DB successfully. Total users: ${count}`);
+    console.log(`Queried DB successfully. Total users: ${count}`);
     
   } catch (err) {
-    console.error('❌ Connection failed:', err);
+    console.error('Connection failed:', err);
   } finally {
     await prisma.$disconnect();
   }

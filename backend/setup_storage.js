@@ -14,7 +14,7 @@ async function setupBuckets() {
         VALUES ($1, $1, true, 10485760, ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
         ON CONFLICT (id) DO UPDATE SET public = true;
       `, bucket);
-      console.log(`✅ Upserted bucket: ${bucket}`);
+      console.log(`Upserted bucket: ${bucket}`);
     }
 
     // Set RLS Policies (Drop if exists, then create)
@@ -33,9 +33,9 @@ async function setupBuckets() {
           FOR ${policy.cmd} TO public 
           ${policy.check} (bucket_id IN ('members', 'products', 'settings', 'users'));
         `);
-        console.log(`✅ Upserted policy: ${policy.name}`);
+        console.log(`Upserted policy: ${policy.name}`);
       } catch (err) {
-         console.log(`⚠️ Policy ${policy.name} issue: ${err.message}`);
+         console.log(`Policy ${policy.name} issue: ${err.message}`);
       }
     }
 

@@ -13,7 +13,7 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🚀 Starting credential generation...');
+  console.log('Starting credential generation...');
 
   const users = [
     {
@@ -48,15 +48,15 @@ async function main() {
       },
     });
     
-    console.log(`✅ User ${user.role} (${user.email}) created/updated.`);
+    console.log(`User ${user.role} (${user.email}) created/updated.`);
   }
 
-  console.log('✨ All credentials generated successfully!');
+  console.log('All credentials generated successfully!');
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Error generating credentials:', e);
+    console.error('Error generating credentials:', e);
     process.exit(1);
   })
   .finally(async () => {

@@ -13,7 +13,7 @@ export async function middleware(request) {
 
   // Guard: If environment variables are missing, don't crash
   if (!supabaseUrl || !supabaseKey) {
-    console.warn('⚠️ Middleware: Supabase environment variables missing. Skipping auth check.')
+    console.warn('Middleware: Supabase environment variables missing. Skipping auth check.')
     return supabaseResponse
   }
 
@@ -49,7 +49,7 @@ export async function middleware(request) {
     const { data: { user: supabaseUser } } = await supabase.auth.getUser()
     user = supabaseUser
   } catch (error) {
-    console.error('❌ Middleware: Auth error:', error instanceof Error ? error.message : error)
+    console.error('Middleware: Auth error:', error instanceof Error ? error.message : error)
   }
 
   const isAuthRoute = request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname.startsWith('/register')

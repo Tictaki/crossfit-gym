@@ -37,23 +37,23 @@ async function createBuckets() {
       });
 
       if (error) {
-        console.error(`❌ Failed to create ${bucketName}:`, error.message);
+        console.error(`Failed to create ${bucketName}:`, error.message);
       } else {
-        console.log(`✅ Created public bucket: ${bucketName}`);
+        console.log(`Created public bucket: ${bucketName}`);
       }
     } else if (bucket) {
       if (!bucket.public) {
-         console.log(`⚠️ Bucket ${bucketName} exists but is private. Attempting to make public...`);
+         console.log(`Bucket ${bucketName} exists but is private. Attempting to make public...`);
          const { error } = await supabase.storage.updateBucket(bucketName, {
             public: true
          });
          if (error) {
-           console.error(`❌ Failed to update ${bucketName}:`, error.message);
+           console.error(`Failed to update ${bucketName}:`, error.message);
          } else {
-           console.log(`✅ Updated ${bucketName} to be public.`);
+           console.log(`Updated ${bucketName} to be public.`);
          }
       } else {
-         console.log(`✅ Public bucket ${bucketName} already exists.`);
+         console.log(`Public bucket ${bucketName} already exists.`);
       }
     } else {
         console.log(`Error checking bucket ${bucketName}: ${getError}`);

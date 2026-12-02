@@ -4,15 +4,15 @@ Sistema completo de gestão para ginásio CrossFit em Moçambique.
 
 ---
 
-### 📊 Estado do Projeto
+### Estado do Projeto
 
-✅ **Core Services running** (Frontend: 3000, Backend: 3001, PDF Service: 3002)  
-✅ **Database Migrations Complete**  
-✅ **Auth & RBAC Active**
+**Core Services running** (Frontend: 3000, Backend: 3001, PDF Service: 3002)
+**Database Migrations Complete**
+**Auth & RBAC Active**
 
 ---
 
-## 🚀 Tecnologias
+## Tecnologias
 
 ### Backend
 
@@ -32,7 +32,7 @@ Sistema completo de gestão para ginásio CrossFit em Moçambique.
 - Axios
 - Recharts (gráficos)
 
-## 📦 Instalação
+## Instalação
 
 ### Pré-requisitos
 
@@ -91,7 +91,7 @@ npm run dev
 
 O frontend estará rodando em `http://localhost:3000`
 
-## 🔐 Credenciais Padrão
+## Credenciais Padrão
 
 Após executar o seed:
 
@@ -105,7 +105,7 @@ Após executar o seed:
 - Email: `recepcao@crossfitgym.com`
 - Password: `recepcao123`
 
-## 📁 Estrutura do Projeto
+## Estrutura do Projeto
 
 ```
 crossfit-gym/
@@ -128,53 +128,53 @@ crossfit-gym/
 └── README.md
 ```
 
-## 🎯 Funcionalidades
+## Funcionalidades
 
 ### Gestão de Membros
 
-- ✅ Cadastro completo com foto
-- ✅ Edição e suspensão
-- ✅ Histórico de pagamentos
-- ✅ Histórico de presenças
-- ✅ Geração de QR Code
-- ✅ Status automático (Ativo/Inativo)
+- Cadastro completo com foto
+- Edição e suspensão
+- Histórico de pagamentos
+- Histórico de presenças
+- Geração de QR Code
+- Status automático (Ativo/Inativo)
 
 ### Gestão de Planos
 
-- ✅ Criação e edição (admin)
-- ✅ Planos pré-configurados
+- Criação e edição (admin)
+- Planos pré-configurados
 
 ### Pagamentos
 
-- ✅ Registro rápido
-- ✅ Múltiplos métodos (Dinheiro, M-Pesa, e-Mola, Transferência)
-- ✅ Geração de recibo PDF
-- ✅ Relatórios diários e mensais
-- ✅ Exportação para Excel
-- ✅ Atualização automática de vencimento
+- Registro rápido
+- Múltiplos métodos (Dinheiro, M-Pesa, e-Mola, Transferência)
+- Geração de recibo PDF
+- Relatórios diários e mensais
+- Exportação para Excel
+- Atualização automática de vencimento
 
 ### Presenças (Check-in)
 
-- ✅ Check-in manual
-- ✅ Scanner QR Code (preparado)
-- ✅ Bloqueio para inadimplentes
-- ✅ Relatório de frequência
+- Check-in manual
+- Scanner QR Code (preparado)
+- Bloqueio para inadimplentes
+- Relatório de frequência
 
 ### Dashboard
 
-- ✅ Métricas em tempo real
-- ✅ Gráficos de receita
-- ✅ Membros que vencem em breve
-- ✅ Alertas de inadimplência
+- Métricas em tempo real
+- Gráficos de receita
+- Membros que vencem em breve
+- Alertas de inadimplência
 
 ### Relatórios
 
-- ✅ Receita por plano
-- ✅ Lista de inadimplentes
-- ✅ Crescimento de membros
-- ✅ Membros com baixa frequência
+- Receita por plano
+- Lista de inadimplentes
+- Crescimento de membros
+- Membros com baixa frequência
 
-## 🔄 Próximos Passos
+## Próximos Passos
 
 1. **Configurar PostgreSQL** localmente
 2. **Executar migrations** no backend
@@ -184,14 +184,14 @@ crossfit-gym/
 6. **Cadastrar primeiro membro real**
 7. **Registrar primeiro pagamento**
 
-## 📝 Notas
+## Notas
 
 - O sistema atualiza automaticamente o status dos membros quando o vencimento expira
 - Check-in é bloqueado para membros inativos ou suspensos
 - Todas as rotas (exceto login) requerem autenticação JWT
 - Rotas de admin (criar planos, gerir utilizadores) requerem role ADMIN
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 **Erro de conexão com PostgreSQL:**
 
@@ -210,10 +210,10 @@ cd frontend
 npm install @heroicons/react
 ```
 
-## 📞 Suporte
+## Suporte
 
 Para questões técnicas ou bugs, contacte o administrador do sistema.
 
 ---
 
-**Desenvolvido para CrossFit Gym - Moçambique 🇲🇿**
+**Desenvolvido para CrossFit Gym - Moçambique**

@@ -64,7 +64,7 @@ router.put('/profile', authenticate, upload.single('photo'), async (req, res) =>
 // List users (admin only)
 router.get('/', authenticate, requireAdmin, async (req, res) => {
   try {
-    console.log('📋 Fetching users list for admin user:', req.user.id);
+    console.log('Fetching users list for admin user:', req.user.id);
     const users = await prisma.user.findMany({
       select: {
         id: true,
@@ -76,10 +76,10 @@ router.get('/', authenticate, requireAdmin, async (req, res) => {
       orderBy: { createdAt: 'desc' }
     });
     
-    console.log('✓ Found', users.length, 'users');
+    console.log('Found', users.length, 'users');
     res.json(users);
   } catch (error) {
-    console.error('❌ Error fetching users:', error.message);
+    console.error('Error fetching users:', error.message);
     res.status(500).json({ 
       error: 'Failed to fetch users',
       message: error.message,
@@ -93,7 +93,7 @@ router.post('/', authenticate, requireAdmin, async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
     
-    console.log('👤 Creating new user:', { name, email, role });
+    console.log('Creating new user:', { name, email, role });
     
     // Validation
     if (!name || !email || !password || !role) {
@@ -121,10 +121,10 @@ router.post('/', authenticate, requireAdmin, async (req, res) => {
       }
     });
     
-    console.log('✓ User created successfully:', user.id);
+    console.log('User created successfully:', user.id);
     res.status(201).json(user);
   } catch (error) {
-    console.error('❌ Error creating user:', error.message);
+    console.error('Error creating user:', error.message);
     
     // Handle unique constraint error
     if (error.code === 'P2002') {

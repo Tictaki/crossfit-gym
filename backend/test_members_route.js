@@ -36,14 +36,14 @@ async function testRoute() {
       skip,
       take: parseInt(limit)
     });
-    console.log('✅ findMany success, count:', members.length);
+    console.log('findMany success, count:', members.length);
 
     console.log('Executing count...');
     const total = await prisma.member.count({ where });
-    console.log('✅ count success:', total);
+    console.log('count success:', total);
 
   } catch (error) {
-    console.error('❌ ROUTE LOGIC FAILED:', error);
+    console.error('ROUTE LOGIC FAILED:', error);
   } finally {
     await prisma.$disconnect();
     console.log('--- ROUTE LOGIC TEST END ---');

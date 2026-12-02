@@ -46,7 +46,7 @@ export default function DefaultersPage() {
   };
 
   const sendWhatsAppMessage = (member) => {
-    const message = `Olá *${member.name.split(' ')[0]}*! 💪\n\nAqui é da *Crosstraining Gym*. 🏋️‍♂️\n\nNotamos que o seu plano (*${member.plan?.name}*) expirou há *${getDaysOverdue(member.expirationDate)} dias*. ⚠️\n\nPara continuar a treinar connosco e manter o seu foco, por favor passe pela recepção para regularizar a sua situação. 🚀\n\nEstamos à sua espera! 👊`;
+    const message = `Olá *${member.name.split(' ')[0]}*!\n\nAqui é da *Crosstraining Gym*.\n\nNotamos que o seu plano (*${member.plan?.name}*) expirou há *${getDaysOverdue(member.expirationDate)} dias*.\n\nPara continuar a treinar connosco e manter o seu foco, por favor passe pela recepção para regularizar a sua situação.\n\nEstamos à sua espera!`;
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://wa.me/${member.phone.replace(/[^0-9]/g, '')}?text=${encodedMessage}`;
     window.open(whatsappUrl, '_blank');

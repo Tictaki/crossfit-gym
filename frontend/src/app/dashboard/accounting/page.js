@@ -536,7 +536,7 @@ export default function AccountingPage() {
               Dica Financeira
             </h3>
             <div className="p-4 rounded-2xl bg-primary-500/5 border border-primary-500/20 text-sm font-medium text-dark-600 dark:text-dark-300">
-              Mantenha as suas despesas operacionais abaixo de 40% da receita para garantir uma expansão saudável do negócio. 🚀
+              Mantenha as suas despesas operacionais abaixo de 40% da receita para garantir uma expansão saudável do negócio.
             </div>
           </div>
         </div>
@@ -630,7 +630,7 @@ export default function AccountingPage() {
                     className="input-glass w-full flex items-center justify-between text-left"
                   >
                     <span className={isCustomCategory ? 'text-primary-500 font-bold' : 'text-dark-900 dark:text-white'}>
-                       {isCustomCategory ? '✨ Personalizada' : (EXPENSE_CATEGORIES.find(c => c.value === newExpense.category)?.label || 'Selecione...')}
+                       {isCustomCategory ? 'Personalizada' : (EXPENSE_CATEGORIES.find(c => c.value === newExpense.category)?.label || 'Selecione...')}
                     </span>
                     <ChevronDownIcon className={`w-5 h-5 text-dark-400 transition-transform duration-300 ${isCategoryOpen ? 'rotate-180' : ''}`} />
                   </button>

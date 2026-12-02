@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function updateCredentials() {
-  console.log("🔐 Updating credentials...");
+  console.log("Updating credentials...");
 
   // Update Admin
   const adminPassword = await bcrypt.hash("Admin#Master2026", 10);
@@ -69,14 +69,14 @@ async function updateCredentials() {
     }
   });
 
-  console.log("✅ Credentials updated successfully!");
+  console.log("Credentials updated successfully!");
   console.log("Admin: gerente@gymove.com / Admin#Master2026");
   console.log("Staff: equipa@gymove.com / Staff@Gym2026");
 }
 
 updateCredentials()
   .catch((e) => {
-    console.error("❌ Error updating credentials:", e);
+    console.error("Error updating credentials:", e);
     process.exit(1);
   })
   .finally(async () => {

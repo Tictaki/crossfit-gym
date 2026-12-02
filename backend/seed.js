@@ -5,10 +5,10 @@ const prisma = new PrismaClient();
 
 async function seed() {
   try {
-    console.log('🌱 Iniciando seed do banco de dados...\n');
+    console.log('Iniciando seed do banco de dados...\n');
 
     // 1. Create Users
-    console.log('👥 Criando utilizadores...');
+    console.log('Criando utilizadores...');
     const adminPassword = await bcrypt.hash('Gym@93203397', 10);
     const receptionistPassword = await bcrypt.hash('Staff@Gym2026', 10);
 
@@ -34,10 +34,10 @@ async function seed() {
       }
     });
 
-    console.log('✅ Utilizadores criados');
+    console.log('Utilizadores criados');
 
     // 2. Create Plans
-    console.log('\n📋 Criando planos...');
+    console.log('\nCriando planos...');
     const plans = await Promise.all([
       prisma.plan.create({
         data: {
@@ -77,10 +77,10 @@ async function seed() {
       })
     ]);
 
-    console.log(`✅ ${plans.length} planos criados`);
+    console.log(`${plans.length} planos criados`);
 
     // 3. Create Sample Members
-    console.log('\n👤 Criando membros de exemplo...');
+    console.log('\nCriando membros de exemplo...');
     const today = new Date();
     const futureDate = new Date();
     futureDate.setDate(today.getDate() + 30);
@@ -121,10 +121,10 @@ async function seed() {
       })
     ]);
 
-    console.log(`✅ ${members.length} membros criados`);
+    console.log(`${members.length} membros criados`);
 
     // 4. Create Sample Products
-    console.log('\n🛍️ Criando produtos de exemplo...');
+    console.log('\nCriando produtos de exemplo...');
     const products = await Promise.all([
       prisma.product.create({
         data: {
@@ -158,17 +158,17 @@ async function seed() {
       })
     ]);
 
-    console.log(`✅ ${products.length} produtos criados`);
+    console.log(`${products.length} produtos criados`);
 
-    console.log('\n🎉 Seed completo! Dados restaurados com sucesso!');
-    console.log('\n📊 Resumo:');
+    console.log('\nSeed completo! Dados restaurados com sucesso!');
+    console.log('\nResumo:');
     console.log(`   - ${2} utilizadores`);
     console.log(`   - ${plans.length} planos`);
     console.log(`   - ${members.length} membros`);
     console.log(`   - ${products.length} produtos`);
 
   } catch (error) {
-    console.error('❌ Erro durante seed:', error);
+    console.error('Erro durante seed:', error);
   } finally {
     await prisma.$disconnect();
   }

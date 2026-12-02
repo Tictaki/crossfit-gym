@@ -15,18 +15,18 @@ async function test(host, port, name) {
     socket.setTimeout(5000);
     
     socket.connect(port, host, () => {
-      console.log(`✅ SUCCESS: Connected to ${name} in ${Date.now() - start}ms`);
+      console.log(`SUCCESS: Connected to ${name} in ${Date.now() - start}ms`);
       socket.destroy();
       resolve(true);
     });
     
     socket.on('error', (err) => {
-      console.log(`❌ FAILED: ${name} - ${err.message}`);
+      console.log(`FAILED: ${name} - ${err.message}`);
       resolve(false);
     });
     
     socket.on('timeout', () => {
-      console.log(`❌ TIMEOUT: ${name} - Request timed out after 5s`);
+      console.log(`TIMEOUT: ${name} - Request timed out after 5s`);
       socket.destroy();
       resolve(false);
     });

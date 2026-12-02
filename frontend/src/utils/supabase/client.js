@@ -28,7 +28,7 @@ export function createClient() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !key) {
-    console.warn('⚠️ Supabase Browser Client: Environment variables missing. Using mock client.');
+    console.warn('Supabase Browser Client: Environment variables missing. Using mock client.');
     return mockSupabaseClient;
   }
 

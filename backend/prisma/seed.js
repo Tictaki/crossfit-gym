@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("🌱 Starting database seed...");
+  console.log("Starting database seed...");
 
   // Create admin user
   const hashedPassword = await bcrypt.hash("Admin#Master2026", 10);
@@ -20,7 +20,7 @@ async function main() {
     },
   });
 
-  console.log("✅ Admin user created:", admin.email);
+  console.log("Admin user created:", admin.email);
 
   // Create receptionist user
   const receptionistPassword = await bcrypt.hash("Staff@Gym2026", 10);
@@ -36,7 +36,7 @@ async function main() {
     },
   });
 
-  console.log("✅ Receptionist user created:", receptionist.email);
+  console.log("Receptionist user created:", receptionist.email);
 
   // Create official plans from catalog
   const plans = [
@@ -95,17 +95,17 @@ async function main() {
     });
   }
 
-  console.log("✅ Plans created");
+  console.log("Plans created");
 
-  console.log("\n📝 Login credentials:");
+  console.log("\nLogin credentials:");
   console.log("Admin: gerente@crosstraininggym.com / Admin#Master2026");
   console.log("Staff: equipa@crosstraininggym.com / Staff@Gym2026");
-  console.log("\n🎉 Database seeded successfully!");
+  console.log("\nDatabase seeded successfully!");
 }
 
 main()
   .catch((e) => {
-    console.error("❌ Error seeding database:", e);
+    console.error("Error seeding database:", e);
     process.exit(1);
   })
   .finally(async () => {

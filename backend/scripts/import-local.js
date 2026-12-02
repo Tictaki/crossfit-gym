@@ -14,15 +14,15 @@ async function main() {
   const sqlPath = path.resolve(__dirname, '../../crossfit_clean.sql');
   
   if (!fs.existsSync(sqlPath)) {
-    console.error(`❌ Error: ${sqlPath} not found!`);
+    console.error(`Error: ${sqlPath} not found!`);
     process.exit(1);
   }
 
-  console.log('🚀 Starting robust local SQL import...');
+  console.log('Starting robust local SQL import...');
   
   try {
     // 1. Clean the database first
-    console.log('🧹 Wiping public schema...');
+    console.log('Wiping public schema...');
     await prisma.$executeRawUnsafe('DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;');
     
     const content = fs.readFileSync(sqlPath, 'utf8');
@@ -34,7 +34,7 @@ async function main() {
     let successCount = 0;
     let failCount = 0;
 
-    console.log('📑 Processing SQL file line by line...');
+    console.log('Processing SQL file line by line...');
 
     for (let line of lines) {
       const trimmed = line.trim();
@@ -76,18 +76,18 @@ async function main() {
           failCount++;
           // Only show error if it's not "already exists" related
           if (!err.message.includes('already exists') && !err.message.includes('standard public schema')) {
-             console.warn(`\n   ⚠️  Error on statement ${statementCount}: ${err.message.split('\n')[0]}`);
+             console.warn(`\n Error on statement ${statementCount}: ${err.message.split('\n')[0]}`);
           }
         }
       }
     }
 
-    console.log(`\n🎉 Import process finished!`);
-    console.log(`📊 Stats: ${successCount} succeeded, ${failCount} failed.`);
-    console.log(`✅ Database schema restored. Please check if your data (users/members) is present.`);
+    console.log(`\nImport process finished!`);
+    console.log(`Stats: ${successCount} succeeded, ${failCount} failed.`);
+    console.log(`Database schema restored. Please check if your data (users/members) is present.`);
 
   } catch (error) {
-    console.error('❌ Critical error:', error);
+    console.error('Critical error:', error);
   } finally {
     await prisma.$disconnect();
   }

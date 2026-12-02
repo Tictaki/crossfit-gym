@@ -9,18 +9,18 @@ SERVICES = {
 }
 
 def check_services():
-    print("🔍 Checking services health...")
+    print("Checking services health...")
     all_ok = True
     for name, url in SERVICES.items():
         try:
             response = requests.get(url, timeout=5)
             if response.status_code == 200:
-                print(f"✅ {name}: UP ({response.status_code})")
+                print(f"{name}: UP ({response.status_code})")
             else:
-                print(f"⚠️ {name}: UNEXPECTED STATUS ({response.status_code})")
+                print(f"{name}: UNEXPECTED STATUS ({response.status_code})")
                 all_ok = False
         except Exception as e:
-            print(f"❌ {name}: DOWN ({str(e)})")
+            print(f"{name}: DOWN ({str(e)})")
             all_ok = False
     return all_ok
 

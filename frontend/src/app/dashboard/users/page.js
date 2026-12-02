@@ -44,7 +44,7 @@ export default function UsersPage() {
       const response = await usersAPI.list();
       setUsers(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
-      console.error('❌ Error loading users:', {
+      console.error('Error loading users:', {
         message: error.message,
         status: error.response?.status,
         data: error.response?.data,
@@ -113,7 +113,7 @@ export default function UsersPage() {
       handleCloseModal();
       loadUsers();
     } catch (error) {
-      console.error('❌ Error saving user:', {
+      console.error('Error saving user:', {
         message: error.message,
         status: error.response?.status,
         data: error.response?.data,

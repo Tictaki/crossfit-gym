@@ -117,7 +117,7 @@ export default function LoginPage() {
                 <SparklesIcon className="h-4 w-4 text-primary-400" />
                 <span className="text-xs font-bold text-primary-300 uppercase tracking-wider">Acesso Seguro</span>
               </div>
-              <h2 className="text-3xl font-black text-white mb-2">Bem-vindo! 👋</h2>
+              <h2 className="text-3xl font-black text-white mb-2">Bem-vindo!</h2>
               <p className="text-gray-400 font-medium">Inicie sessão para continuar</p>
             </div>
 
@@ -125,7 +125,7 @@ export default function LoginPage() {
             {error && (
               <div className="mb-6 p-4 bg-red-500/10 backdrop-blur-md border border-red-500/30 rounded-2xl flex items-center gap-3 animate-shake">
                 <div className="h-10 w-10 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
-                  <span className="text-xl">⚠️</span>
+                  <span className="text-xl font-bold text-red-300">!</span>
                 </div>
                 <p className="text-red-200 text-sm font-medium">{error}</p>
               </div>

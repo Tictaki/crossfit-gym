@@ -205,7 +205,7 @@ export default function MembersPage() {
                       <div className="flex items-center justify-center sm:justify-end gap-3 sm:gap-2">
                         <button
                           onClick={() => {
-                            const message = `Olá *${member.name}*! 💪\n\nAqui é da *Crosstraining Gym*. Gostaríamos de entrar em contacto.`;
+                            const message = `Olá *${member.name}*!\n\nAqui é da *Crosstraining Gym*. Gostaríamos de entrar em contacto.`;
                             const phone = (member.whatsapp || member.phone).replace(/[^0-9]/g, '');
                             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
                           }}

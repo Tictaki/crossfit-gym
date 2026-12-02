@@ -401,7 +401,7 @@ def generate_professional_invoice(invoice: InvoiceData, company: CompanyData) ->
     title_table = Table([[
         Paragraph("FATURA DE SERVIÇOS", styles['InvoiceTitle']),
         Paragraph(
-            f"✓ {invoice.payment_status.value}",
+            f"{invoice.payment_status.value}",
             styles['StatusPaid'] if invoice.payment_status == PaymentStatus.PAID else styles['Label']
         )
     ]], colWidths=[140*mm, 48*mm])

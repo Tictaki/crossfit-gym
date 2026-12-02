@@ -53,25 +53,25 @@ const PORT = process.env.PORT || 3001;
 
 // Socket.io Logic
 io.on('connection', (socket) => {
-  console.log('📱 Dispositivo conectado:', socket.id);
+  console.log('Dispositivo conectado:', socket.id);
 
   socket.on('join-scanner-room', (roomId) => {
     if (!roomId || typeof roomId !== 'string') return;
     socket.join(roomId);
-    console.log(`🏠 Dispositivo ${socket.id} entrou numa sala`);
+    console.log(`Dispositivo ${socket.id} entrou numa sala`);
   });
 
   socket.on('barcode-scanned', ({ roomId, code } = {}) => {
     if (!roomId || typeof code !== 'string') return;
     // Never log the full code — only a short, non-reversible hint.
-    console.log(`🔒 Código lido na sala ${String(roomId).slice(0, 8)}…`);
+    console.log(`Código lido na sala ${String(roomId).slice(0, 8)}…`);
     // Broadcast to desktop in the same room. This only transports the code;
     // it never authorizes a check-in on its own.
     socket.to(roomId).emit('remote-barcode', code);
   });
 
   socket.on('disconnect', () => {
-    console.log('❌ Dispositivo desconectado:', socket.id);
+    console.log('Dispositivo desconectado:', socket.id);
   });
 });
 
@@ -156,6 +156,6 @@ export default app;
 
 if (!process.env.VERCEL) {
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 Server running on http://0.0.0.0:${PORT}`);
+    console.log(`Server running on http://0.0.0.0:${PORT}`);
   });
 }

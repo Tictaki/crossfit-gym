@@ -59,7 +59,7 @@ const Header = ({ user, setSidebarOpen }) => {
           
           <div className="flex flex-col pl-1 md:pl-0">
             <h2 className="text-xs md:text-base font-bold text-dark-900 dark:text-white tracking-tight leading-tight">
-              Olá, <span className="text-primary-600 dark:text-primary-500">{user?.name?.split(' ')[0] || 'Utilizador'}</span> 👋
+              Olá, <span className="text-primary-600 dark:text-primary-500">{user?.name?.split(' ')[0] || 'Utilizador'}</span>
             </h2>
             <p className="text-[10px] md:text-xs font-semibold text-dark-500 dark:text-dark-300 uppercase tracking-widest leading-none">{user?.role?.toLowerCase()}</p>
           </div>

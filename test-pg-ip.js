@@ -14,12 +14,12 @@ async function test() {
   try {
     console.log('Attempting to connect with pg module (aws-1-eu-west-1.pooler.supabase.com:6543)...');
     await client.connect();
-    console.log('✅ SUCCESS: Connected to Supabase!');
+    console.log('SUCCESS: Connected to Supabase!');
     const res = await client.query('SELECT NOW()');
     console.log('Current time from DB:', res.rows[0].now);
     await client.end();
   } catch (err) {
-    console.error('❌ FAILED:', err.message);
+    console.error('FAILED:', err.message);
     process.exit(1);
   }
 }

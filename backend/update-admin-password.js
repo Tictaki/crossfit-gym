@@ -12,16 +12,16 @@ async function updatePasswords() {
       where: { email: 'gerente@crosstraininggym.com' },
       data: { password: adminHash }
     });
-    console.log('✅ Admin password updated: gerente@crosstraininggym.com → Gym@93203397');
+    console.log('Admin password updated: gerente@crosstraininggym.com → Gym@93203397');
 
     await prisma.user.update({
       where: { email: 'equipa@crosstraininggym.com' },
       data: { password: staffHash }
     });
-    console.log('✅ Staff password updated: equipa@crosstraininggym.com → Staff@Gym2026');
+    console.log('Staff password updated: equipa@crosstraininggym.com → Staff@Gym2026');
 
   } catch (err) {
-    console.error('❌ Error:', err.message);
+    console.error('Error:', err.message);
   } finally {
     await prisma.$disconnect();
   }
