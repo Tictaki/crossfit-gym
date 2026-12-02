@@ -2,14 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import PlanCard from '@/components/dashboard/PlanCard';
-import { plansAPI } from '@/lib/api';
+import { plansAPI, creditsAPI } from '@/lib/api';
 import { 
   PlusIcon,
   XMarkIcon,
   CreditCardIcon,
   CalendarDaysIcon,
   BanknotesIcon,
-  DocumentTextIcon
+  DocumentTextIcon,
+  TicketIcon,
+  ClockIcon
 } from '@heroicons/react/24/outline';
 import { useToast } from '@/context/ToastContext';
 import { useConfirm } from '@/context/ConfirmModalContext';
@@ -24,10 +26,13 @@ export default function PlansPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isBackfilling, setIsBackfilling] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     price: '',
     durationDays: '',
+    creditsPerPeriod: '12',
+    creditValidityDays: '30',
     description: '',
     status: true
   });
@@ -58,6 +63,8 @@ export default function PlansPage() {
         name: plan.name,
         price: plan.price.toString(),
         durationDays: plan.durationDays.toString(),
+        creditsPerPeriod: (plan.creditsPerPeriod ?? 12).toString(),
+        creditValidityDays: (plan.creditValidityDays ?? 30).toString(),
         description: plan.description || '',
         status: plan.status
       });
@@ -67,6 +74,8 @@ export default function PlansPage() {
         name: '',
         price: '',
         durationDays: '30',
+        creditsPerPeriod: '12',
+        creditValidityDays: '30',
         description: '',
         status: true
       });
@@ -99,6 +108,31 @@ export default function PlansPage() {
     }
   };
 
+  const handleBackfill = async () => {
+    if (
+      !(await confirm({
+        title: 'Emitir cartões e créditos?',
+        message:
+          'Todos os membros com subscrição ativa recebem um cartão QR (se ainda não tiverem) e um lote de créditos. Membros que já têm créditos ou já receberam o lote inicial são ignorados.',
+        confirmText: 'Emitir',
+      }))
+    ) {
+      return;
+    }
+    setIsBackfilling(true);
+    try {
+      const response = await creditsAPI.backfill();
+      const { cardsIssued, batchesGranted, activeMembers } = response.data;
+      toast.success(
+        `Concluído: ${cardsIssued} cartões e ${batchesGranted} lotes de créditos (${activeMembers} membros ativos).`
+      );
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Erro ao emitir cartões e créditos.');
+    } finally {
+      setIsBackfilling(false);
+    }
+  };
+
   const handleDelete = async (id) => {
     if (await confirm({
       title: 'Apagar Plano?',
@@ -125,13 +159,24 @@ export default function PlansPage() {
           <p className="text-gray-500 dark:text-dark-300 dark:text-dark-400 mt-1">Gerir os pacotes de subscrição do ginásio</p>
         </div>
         {userRole === 'ADMIN' && (
-          <button 
-            onClick={() => handleOpenModal()} 
-            className="btn-primary"
-          >
-            <PlusIcon className="h-5 w-5" />
-            Novo Plano
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleBackfill}
+              disabled={isBackfilling}
+              className="btn-secondary disabled:opacity-50"
+              title="Emitir cartões QR e créditos para membros ativos sem saldo"
+            >
+              <TicketIcon className="h-5 w-5" />
+              {isBackfilling ? 'A emitir…' : 'Emitir cartões e créditos'}
+            </button>
+            <button 
+              onClick={() => handleOpenModal()} 
+              className="btn-primary"
+            >
+              <PlusIcon className="h-5 w-5" />
+              Novo Plano
+            </button>
+          </div>
         )}
       </div>
 
@@ -225,6 +270,43 @@ export default function PlansPage() {
                           required
                           value={formData.durationDays}
                           onChange={(e) => setFormData({ ...formData, durationDays: e.target.value })}
+                          className="input pl-11"
+                          placeholder="30"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="label">Créditos por Período *</label>
+                      <div className="relative group">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-dark-400 dark:text-dark-300 group-focus-within:text-primary-500 transition-colors">
+                          <TicketIcon className="h-5 w-5" />
+                        </div>
+                        <input
+                          type="number"
+                          required
+                          min="1"
+                          value={formData.creditsPerPeriod}
+                          onChange={(e) => setFormData({ ...formData, creditsPerPeriod: e.target.value })}
+                          className="input pl-11"
+                          placeholder="12"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="label">Validade dos Créditos (Dias) *</label>
+                      <div className="relative group">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-dark-400 dark:text-dark-300 group-focus-within:text-primary-500 transition-colors">
+                          <ClockIcon className="h-5 w-5" />
+                        </div>
+                        <input
+                          type="number"
+                          required
+                          min="1"
+                          value={formData.creditValidityDays}
+                          onChange={(e) => setFormData({ ...formData, creditValidityDays: e.target.value })}
                           className="input pl-11"
                           placeholder="30"
                         />

@@ -12,7 +12,7 @@ export async function PUT(request, { params }) {
 
   try {
     const { id } = params;
-    const { name, price, durationDays, description, status } = await request.json();
+    const { name, price, durationDays, description, status, creditsPerPeriod, creditValidityDays } = await request.json();
 
     const plan = await prisma.plan.update({
       where: { id },
@@ -20,6 +20,8 @@ export async function PUT(request, { params }) {
         name,
         price: (price !== undefined && price !== '') ? parseFloat(price) : undefined,
         durationDays: (durationDays !== undefined && durationDays !== '') ? parseInt(durationDays) : undefined,
+        creditsPerPeriod: (creditsPerPeriod !== undefined && creditsPerPeriod !== '') ? Math.max(1, parseInt(creditsPerPeriod, 10)) : undefined,
+        creditValidityDays: (creditValidityDays !== undefined && creditValidityDays !== '') ? Math.max(1, parseInt(creditValidityDays, 10)) : undefined,
         description,
         status: status !== undefined ? status : undefined
       }

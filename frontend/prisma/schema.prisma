@@ -46,6 +46,7 @@ model Member {
   enrollmentDate DateTime     @default(now())
   checkins       Checkin[]
   qrCredentials  QrCredential[]
+  creditBatches  MemberCreditBatch[]
   plan           Plan?        @relation(fields: [planId], references: [id])
   payments       Payment[]
 
@@ -59,9 +60,11 @@ model Plan {
   id           String    @id @default(uuid())
   name         String
   price        Decimal   @db.Decimal(10, 2)
-  durationDays Int
-  description  String?
-  status       Boolean   @default(true)
+  durationDays       Int
+  creditsPerPeriod   Int       @default(12)
+  creditValidityDays Int       @default(30)
+  description        String?
+  status             Boolean   @default(true)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   members      Member[]
@@ -153,12 +156,16 @@ model Checkin {
   method          CheckinMethod @default(MANUAL)
   qrCredentialId  String?
   registeredBy    String?
-  idempotencyKey  String?       @unique
-  member          Member        @relation(fields: [memberId], references: [id])
+  idempotencyKey     String?       @unique
+  creditBatchId      String?
+  creditBalanceAfter Int?
+  member             Member        @relation(fields: [memberId], references: [id])
+  creditBatch        MemberCreditBatch? @relation(fields: [creditBatchId], references: [id])
 
   @@index([memberId])
   @@index([checkinDatetime])
   @@index([method])
+  @@index([creditBatchId])
 }
 
 model QrCredential {
@@ -176,6 +183,24 @@ model QrCredential {
 
   @@index([memberId])
   @@index([active])
+}
+
+// A batch of valid training credits granted to a member. Balance is computed
+// as SUM(creditsGranted - creditsUsed) over non-expired batches.
+model MemberCreditBatch {
+  id             String           @id @default(uuid())
+  memberId       String
+  creditsGranted Int
+  creditsUsed    Int              @default(0)
+  expiresAt      DateTime
+  source         CreditBatchSource @default(MANUAL)
+  paymentId      String?          @unique
+  createdAt      DateTime         @default(now())
+  member         Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  checkins       Checkin[]
+
+  @@index([memberId, expiresAt])
+  @@index([expiresAt])
 }
 
 model Setting {
@@ -287,6 +312,12 @@ enum CheckinMethod {
 enum QrCredentialType {
   PERMANENT
   DYNAMIC
+}
+
+enum CreditBatchSource {
+  PAYMENT
+  BACKFILL
+  MANUAL
 }
 
 enum PaymentMethod {

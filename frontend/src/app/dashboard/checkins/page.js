@@ -74,6 +74,7 @@ export default function CheckinsPage() {
       success: data.result === 'accepted',
       message: data.message,
       memberName: data.member?.name || null,
+      creditBalance: data.credits?.balance ?? null,
     });
     if (data.result === 'accepted') {
       toast.success(data.message);
@@ -137,13 +138,14 @@ export default function CheckinsPage() {
                   <th className="text-white py-5">Horário</th>
                   <th className="text-white py-5">Data</th>
                   <th className="text-white py-5">Método</th>
+                  <th className="text-white py-5">Créditos</th>
                   <th className="text-white py-5 pr-8 text-right rounded-tr-3xl">Estado</th>
                 </tr>
               </thead>
               <tbody>
                 {checkins.length === 0 ? (
                   <tr>
-                    <td colSpan="5" className="text-center py-12 text-gray-500 dark:text-dark-300">
+                    <td colSpan="6" className="text-center py-12 text-gray-500 dark:text-dark-300">
                       Sem registos
                     </td>
                   </tr>
@@ -180,6 +182,11 @@ export default function CheckinsPage() {
                       <td className="py-4" data-label="Método">
                         <span className="text-[10px] px-2.5 py-1 bg-blue-500/10 text-blue-600 rounded-lg font-bold border border-blue-500/20 uppercase tracking-tighter">
                           {METHOD_LABELS[checkin.method] || 'Manual'}
+                        </span>
+                      </td>
+                      <td className="py-4" data-label="Créditos">
+                        <span className="text-xs font-bold text-dark-600 dark:text-dark-300">
+                          {checkin.creditBalanceAfter != null ? `${checkin.creditBalanceAfter} restantes` : '—'}
                         </span>
                       </td>
                       <td className="py-4 pr-8 text-right" data-label="Estado">

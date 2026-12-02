@@ -4,6 +4,8 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { requireAuth } from '@/lib/auth';
 import { notify } from '@/lib/notifier';
+import { grantCreditBatch } from '@/lib/credits';
+import { ensureQrCredential } from '@/lib/qr-card';
 
 export async function GET(request) {
   try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
@@ -95,6 +97,11 @@ export async function POST(request) {
       await tx.invoice.create({ data: { paymentId: payment.id, invoiceNumber: payment.receiptNumber, issuedBy: user.id, status: 'ISSUED' } });
       await tx.paymentAudit.create({ data: { paymentId: payment.id, action: 'CREATED', details: `Payment created: ${finalAmount} MZN via ${paymentMethod}`, performedBy: user.id } });
       await tx.member.update({ where: { id: memberId }, data: { planId, startDate: member.startDate || today, expirationDate, status: 'ACTIVE' } });
+
+      // Every payment grants a fresh batch of valid training credits. The
+      // unique paymentId prevents double-granting on retries.
+      await grantCreditBatch(tx, { memberId, plan, paymentId: payment.id, source: 'PAYMENT', now: today });
+      await ensureQrCredential(tx, memberId);
 
       return payment;
     });

@@ -5,6 +5,7 @@ import prisma from '@/lib/prisma';
 import { requireAuth } from '@/lib/auth';
 import { generateQrToken, hashQrToken, encryptToken, decryptToken } from '@/lib/qr-security';
 import QRCode from 'qrcode';
+import { getCreditState } from '@/lib/credits';
 
 function forbidden(user) {
   if (!user || (user.role !== 'ADMIN' && user.role !== 'RECEPTIONIST')) {
@@ -44,6 +45,9 @@ export async function GET(request, { params }) {
     });
     if (!member) return NextResponse.json({ error: 'Member not found' }, { status: 404 });
 
+    const credits = await getCreditState(prisma, member.id);
+    const cardMember = { ...member, credits };
+
     const credential = await prisma.qrCredential.findFirst({
       where: { memberId: member.id, type: 'PERMANENT', active: true },
       orderBy: { createdAt: 'desc' },
@@ -55,12 +59,8 @@ export async function GET(request, { params }) {
         memberName: member.name,
         hasCredential: false,
         qrCode: null,
-        member: {
-          photo: member.photo,
-          plan: member.plan,
-          expirationDate: member.expirationDate,
-          status: member.status,
-        },
+        member: cardMember,
+        credits,
       });
     }
 
@@ -69,12 +69,8 @@ export async function GET(request, { params }) {
       memberId: member.id,
       memberName: member.name,
       ...card,
-      member: {
-        photo: member.photo,
-        plan: member.plan,
-        expirationDate: member.expirationDate,
-        status: member.status,
-      },
+      member: cardMember,
+      credits,
     });
   } catch (error) {
     console.error('Error viewing QR code:', error);
@@ -116,12 +112,14 @@ export async function POST(request, { params }) {
     });
 
     const qrCode = await QRCode.toDataURL(token);
+    const credits = await getCreditState(prisma, member.id);
     return NextResponse.json({
       memberId: member.id,
       memberName: member.name,
       hasCredential: true,
       qrCode,
       issuedAt: new Date(),
+      credits,
     });
   } catch (error) {
     console.error('Error issuing QR code:', error);

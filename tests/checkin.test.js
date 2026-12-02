@@ -31,6 +31,20 @@ const baseCredential = (overrides = {}) => ({
   ...overrides,
 });
 
+const baseBatch = (overrides = {}) => ({
+  id: 'b1',
+  memberId: 'm1',
+  creditsGranted: 12,
+  creditsUsed: 0,
+  expiresAt: new Date(Date.now() + 30 * 86400000),
+  source: 'PAYMENT',
+  ...overrides,
+});
+
+const validBatchFilter = (batch, where) =>
+  batch.memberId === where.memberId &&
+  (!where.expiresAt?.gt || batch.expiresAt > where.expiresAt.gt);
+
 function buildTx(store) {
   return {
     $queryRaw: vi.fn(async () => []),
@@ -63,7 +77,8 @@ function buildTx(store) {
           .filter(
             (c) =>
               c.memberId === where.memberId &&
-              (!where.checkinDatetime?.gte || c.checkinDatetime >= where.checkinDatetime.gte)
+              (!where.checkinDatetime?.gte || c.checkinDatetime >= where.checkinDatetime.gte) &&
+              (!where.checkinDatetime?.lt || c.checkinDatetime < where.checkinDatetime.lt)
           )
           .sort((a, b) => b.checkinDatetime - a.checkinDatetime);
         return matches[0] || null;
@@ -74,6 +89,36 @@ function buildTx(store) {
         return checkin;
       }),
     },
+    memberCreditBatch: {
+      findMany: vi.fn(async ({ where }) =>
+        store.batches.filter((b) => validBatchFilter(b, where)).sort((a, b) => a.expiresAt - b.expiresAt)
+      ),
+      aggregate: vi.fn(async ({ where }) => {
+        const list = store.batches.filter((b) => validBatchFilter(b, where));
+        return {
+          _sum: {
+            creditsGranted: list.reduce((n, b) => n + b.creditsGranted, 0),
+            creditsUsed: list.reduce((n, b) => n + b.creditsUsed, 0),
+          },
+        };
+      }),
+      findFirst: vi.fn(async ({ where }) => {
+        const list = store.batches
+          .filter((b) => validBatchFilter(b, where) && b.creditsUsed < b.creditsGranted)
+          .sort((a, b) => a.expiresAt - b.expiresAt);
+        return list[0] || null;
+      }),
+      update: vi.fn(async ({ where, data }) => {
+        const batch = store.batches.find((b) => b.id === where.id);
+        if (batch && data.creditsUsed?.increment) batch.creditsUsed += data.creditsUsed.increment;
+        return batch;
+      }),
+      create: vi.fn(async ({ data }) => {
+        const batch = { id: `b-${store.batches.length + 1}`, creditsUsed: 0, ...data };
+        store.batches.push(batch);
+        return batch;
+      }),
+    },
   };
 }
 
@@ -81,7 +126,7 @@ let store;
 let tx;
 
 beforeEach(() => {
-  store = { credentials: [], members: [], checkins: [] };
+  store = { credentials: [], members: [], checkins: [], batches: [] };
   tx = buildTx(store);
   prisma.$transaction.mockImplementation(async (fn) => fn(tx));
 });
@@ -144,6 +189,7 @@ describe('registerCheckin — credential validation', () => {
       baseCredential({ type: 'DYNAMIC', expiresAt: new Date(Date.now() + 60000), usedAt: null }),
     ];
     store.members = [baseMember()];
+    store.batches = [baseBatch()];
     const result = await registerCheckin({ token: TOKEN, idempotencyKey: KEY, operator: OPERATOR });
     expect(result.result).toBe('accepted');
   });
@@ -226,6 +272,7 @@ describe('registerCheckin — idempotency & deduplication', () => {
   it('resolves idempotency conflicts on concurrent insert', async () => {
     store.credentials = [baseCredential()];
     store.members = [baseMember()];
+    store.batches = [baseBatch()];
     tx.checkin.create.mockRejectedValueOnce({ code: 'P2002' });
     store.checkins = [
       { id: 'chk-concurrent', idempotencyKey: KEY, memberId: 'm1', checkinDatetime: new Date() },
@@ -239,6 +286,7 @@ describe('registerCheckin — idempotency & deduplication', () => {
   it('rejects idempotency conflicts issued for a different member', async () => {
     store.credentials = [baseCredential()];
     store.members = [baseMember()];
+    store.batches = [baseBatch()];
     tx.checkin.create.mockRejectedValueOnce({ code: 'P2002' });
     store.checkins = [
       { id: 'chk-other', idempotencyKey: KEY, memberId: 'm-OTHER', checkinDatetime: new Date() },
@@ -250,14 +298,17 @@ describe('registerCheckin — idempotency & deduplication', () => {
 });
 
 describe('registerCheckin — success paths', () => {
-  it('registers a QR check-in with the correct data', async () => {
+  it('registers a QR check-in and deducts one credit', async () => {
     store.credentials = [baseCredential()];
     store.members = [baseMember()];
+    store.batches = [baseBatch()];
 
     const result = await registerCheckin({ token: TOKEN, idempotencyKey: KEY, operator: OPERATOR });
     expect(result.result).toBe('accepted');
     expect(result.message).toContain('Ana Silva');
     expect(result.member.plan.name).toBe('Mensal');
+    expect(result.credits).toEqual({ balance: 11, validUntil: store.batches[0].expiresAt });
+    expect(store.batches[0].creditsUsed).toBe(1);
     expect(tx.checkin.create).toHaveBeenCalledWith({
       data: {
         memberId: 'm1',
@@ -265,6 +316,8 @@ describe('registerCheckin — success paths', () => {
         qrCredentialId: 'c1',
         registeredBy: 'u1',
         idempotencyKey: KEY,
+        creditBatchId: 'b1',
+        creditBalanceAfter: 11,
       },
     });
   });
@@ -272,6 +325,7 @@ describe('registerCheckin — success paths', () => {
   it('records REMOTE method when present', async () => {
     store.credentials = [baseCredential()];
     store.members = [baseMember()];
+    store.batches = [baseBatch()];
 
     const result = await registerCheckin({
       token: TOKEN,
@@ -283,5 +337,78 @@ describe('registerCheckin — success paths', () => {
     expect(tx.checkin.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ method: 'REMOTE' }) })
     );
+  });
+
+  it('blocks entry when the member has no valid credits', async () => {
+    store.credentials = [baseCredential()];
+    store.members = [baseMember()];
+    store.batches = [baseBatch({ creditsUsed: 12 })];
+
+    const result = await registerCheckin({ token: TOKEN, idempotencyKey: KEY, operator: OPERATOR });
+    expect(result.result).toBe('rejected');
+    expect(result.reason).toBe(REJECT_REASONS.NO_CREDITS);
+    expect(tx.checkin.create).not.toHaveBeenCalled();
+  });
+
+  it('ignores expired credit batches', async () => {
+    store.credentials = [baseCredential()];
+    store.members = [baseMember()];
+    store.batches = [baseBatch({ expiresAt: new Date(Date.now() - 1000) })];
+
+    const result = await registerCheckin({ token: TOKEN, idempotencyKey: KEY, operator: OPERATOR });
+    expect(result.reason).toBe(REJECT_REASONS.NO_CREDITS);
+  });
+
+  it('consumes the batch that expires first (FEFO)', async () => {
+    store.credentials = [baseCredential()];
+    store.members = [baseMember()];
+    const sooner = baseBatch({ id: 'b-sooner', expiresAt: new Date(Date.now() + 5 * 86400000) });
+    const later = baseBatch({ id: 'b-later', expiresAt: new Date(Date.now() + 20 * 86400000) });
+    store.batches = [later, sooner];
+
+    const result = await registerCheckin({ token: TOKEN, idempotencyKey: KEY, operator: OPERATOR });
+    expect(result.result).toBe('accepted');
+    expect(store.batches.find((b) => b.id === 'b-sooner').creditsUsed).toBe(1);
+    expect(store.batches.find((b) => b.id === 'b-later').creditsUsed).toBe(0);
+  });
+});
+
+describe('registerCheckin — one entry per training day', () => {
+  it('rejects a second entry on the same day without deducting again', async () => {
+    store.credentials = [baseCredential()];
+    store.members = [baseMember()];
+    store.batches = [baseBatch()];
+    store.checkins = [
+      {
+        id: 'chk-today',
+        idempotencyKey: 'earlier-today',
+        memberId: 'm1',
+        checkinDatetime: new Date(),
+        creditBalanceAfter: 11,
+      },
+    ];
+
+    const result = await registerCheckin({ token: TOKEN, idempotencyKey: KEY, operator: OPERATOR });
+    expect(result.reason).toBe(REJECT_REASONS.DUPLICATE);
+    expect(tx.checkin.create).not.toHaveBeenCalled();
+    expect(store.batches[0].creditsUsed).toBe(0);
+  });
+
+  it('allows a new entry the next day', async () => {
+    store.credentials = [baseCredential()];
+    store.members = [baseMember()];
+    store.batches = [baseBatch()];
+    store.checkins = [
+      {
+        id: 'chk-yesterday',
+        idempotencyKey: 'yesterday-key',
+        memberId: 'm1',
+        checkinDatetime: new Date(Date.now() - 2 * 86400000),
+      },
+    ];
+
+    const result = await registerCheckin({ token: TOKEN, idempotencyKey: KEY, operator: OPERATOR });
+    expect(result.result).toBe('accepted');
+    expect(store.batches[0].creditsUsed).toBe(1);
   });
 });

@@ -32,13 +32,15 @@ export async function POST(request) {
   if (user.role !== 'ADMIN') return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
 
   try {
-    const { name, price, durationDays, description } = await request.json();
+    const { name, price, durationDays, description, creditsPerPeriod, creditValidityDays } = await request.json();
 
     const plan = await prisma.plan.create({
       data: {
         name,
         price: (price !== undefined && price !== '') ? parseFloat(price) : 0,
         durationDays: (durationDays !== undefined && durationDays !== '') ? parseInt(durationDays) : 30,
+        creditsPerPeriod: (creditsPerPeriod !== undefined && creditsPerPeriod !== '') ? Math.max(1, parseInt(creditsPerPeriod, 10)) : 12,
+        creditValidityDays: (creditValidityDays !== undefined && creditValidityDays !== '') ? Math.max(1, parseInt(creditValidityDays, 10)) : 30,
         description,
         status: true
       }

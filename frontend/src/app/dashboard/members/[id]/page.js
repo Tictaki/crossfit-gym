@@ -599,6 +599,22 @@ export default function MemberDetailsPage({ params }) {
                       {member.expirationDate ? new Date(member.expirationDate).toLocaleDateString('pt-PT') : '—'}
                     </span>
                   </div>
+                  <div className="flex items-end justify-between">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-widest font-bold text-white/60">Créditos</p>
+                      <p className="text-3xl font-black leading-none">
+                        {qrData?.credits?.balance ?? qrCardMember?.credits?.balance ?? 0}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[10px] uppercase tracking-widest font-bold text-white/60">Válidos até</p>
+                      <p className="text-xs font-bold text-primary-400">
+                        {qrData?.credits?.validUntil
+                          ? new Date(qrData.credits.validUntil).toLocaleDateString('pt-PT')
+                          : '—'}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
 

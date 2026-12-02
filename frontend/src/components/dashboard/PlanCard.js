@@ -35,6 +35,9 @@ const PlanCard = ({
           <div className="text-left">
             <p className={`font-bold tracking-tight ${isSelected ? 'text-dark-900 dark:text-white' : 'text-dark-600 dark:text-dark-300'}`}>{plan.name}</p>
             <p className="text-xs text-dark-400 dark:text-dark-300 font-bold">{plan.durationDays} Dias de Acesso</p>
+            <p className="text-xs text-dark-400 dark:text-dark-300 font-bold">
+              {plan.creditsPerPeriod ?? 12} créditos · válidos {plan.creditValidityDays ?? 30} dias
+            </p>
           </div>
         </div>
         <div className="text-right">
@@ -58,6 +61,9 @@ const PlanCard = ({
           <div>
             <h3 className="text-xl font-bold text-dark-900 dark:text-white tracking-tight">{plan.name}</h3>
             <p className="text-sm text-dark-500 dark:text-dark-200 dark:text-dark-400 font-bold uppercase tracking-wider">{plan.durationDays} dias de acesso</p>
+            <p className="text-xs text-dark-400 dark:text-dark-300 font-bold mt-1">
+              {plan.creditsPerPeriod ?? 12} créditos · {plan.creditValidityDays ?? 30} dias de validade
+            </p>
           </div>
           {plan.status ? (
             <span className="badge badge-success flex items-center gap-1">

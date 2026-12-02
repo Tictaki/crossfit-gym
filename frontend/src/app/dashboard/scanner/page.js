@@ -80,6 +80,7 @@ export default function ScannerPage() {
         success,
         message: data.message,
         memberName: data.member?.name || null,
+        creditBalance: data.credits?.balance ?? null,
       });
       if (success) toast.success(data.message);
       else toast.error(data.message);
@@ -114,6 +115,9 @@ export default function ScannerPage() {
             <div>
               <p className="font-bold">{lastResult.success ? 'Acesso permitido' : 'Acesso recusado'}</p>
               <p className="text-sm opacity-90">{lastResult.memberName ? `${lastResult.memberName} — ` : ''}{lastResult.message}</p>
+              {lastResult.creditBalance != null && (
+                <p className="text-xs font-bold opacity-80 mt-1">Saldo de créditos: {lastResult.creditBalance}</p>
+              )}
             </div>
           </div>
         )}

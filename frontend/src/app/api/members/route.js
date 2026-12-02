@@ -6,6 +6,8 @@ import { requireAuth } from '@/lib/auth';
 import { notify } from '@/lib/notifier';
 import { updateMemberStatuses } from '@/lib/autoUpdateStatus';
 import { uploadFile } from '@/lib/storage';
+import { grantCreditBatch } from '@/lib/credits';
+import { ensureQrCredential } from '@/lib/qr-card';
 
 export async function GET(request) {
   try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
@@ -104,6 +106,8 @@ export async function POST(request) {
 
         await tx.invoice.create({ data: { paymentId: payment.id, invoiceNumber: payment.receiptNumber, issuedBy: user.id, status: 'ISSUED' } });
         await tx.paymentAudit.create({ data: { paymentId: payment.id, action: 'CREATED', details: `Registo inicial com plano ${plan.name}`, performedBy: user.id } });
+        await grantCreditBatch(tx, { memberId: newMember.id, plan, paymentId: payment.id, source: 'PAYMENT', now: today });
+        await ensureQrCredential(tx, newMember.id);
 
         return newMember;
       });

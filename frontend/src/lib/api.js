@@ -97,6 +97,12 @@ export const checkinsAPI = {
   frequency: (memberId, params) => api.get(`/checkins/frequency/${memberId}`, { params }),
 };
 
+// Credits API
+export const creditsAPI = {
+  // Idempotent one-time grant of QR cards + credits for existing active members.
+  backfill: () => api.post('/credits/backfill'),
+};
+
 // Dashboard API
 export const dashboardAPI = {
   stats: () => api.get('/dashboard/stats'),
