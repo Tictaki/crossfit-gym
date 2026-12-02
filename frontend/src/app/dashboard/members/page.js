@@ -8,17 +8,29 @@ import {
   MagnifyingGlassIcon,
   EyeIcon,
   PencilSquareIcon,
-  TrashIcon
+  QrCodeIcon,
+  XMarkIcon
 } from '@heroicons/react/24/outline';
 import { getImageUrl } from '@/lib/api';
 import { useDebounce } from '@/lib/utils';
+import { useToast } from '@/context/ToastContext';
+import { useConfirm } from '@/context/ConfirmModalContext';
 
 export default function MembersPage() {
+  const toast = useToast();
+  const { confirm } = useConfirm();
   const [members, setMembers] = useState([]);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // QR card modal state
+  const [cardMember, setCardMember] = useState(null);
+  const [cardOpen, setCardOpen] = useState(false);
+  const [cardData, setCardData] = useState(null);
+  const [cardLoading, setCardLoading] = useState(false);
+  const [cardError, setCardError] = useState(null);
 
   const deferredSearch = useDeferredValue(search);
   const debouncedSearch = useDebounce(deferredSearch, 500);
@@ -63,6 +75,81 @@ export default function MembersPage() {
       </span>
     );
   };
+
+  const hasActiveSubscription = (member) => {
+    if (member.status !== 'ACTIVE') return false;
+    if (!member.expirationDate) return true;
+    const expirationEnd = new Date(member.expirationDate);
+    expirationEnd.setHours(23, 59, 59, 999);
+    return expirationEnd >= new Date();
+  };
+
+  const openCard = async (member) => {
+    setCardMember(member);
+    setCardOpen(true);
+    setCardData(null);
+    setCardError(null);
+    setCardLoading(true);
+    try {
+      const response = await membersAPI.getQRCode(member.id);
+      setCardData(response.data);
+    } catch (err) {
+      setCardError('Erro ao carregar o cartão QR.');
+    } finally {
+      setCardLoading(false);
+    }
+  };
+
+  const issueCard = async () => {
+    if (!cardMember) return;
+    setCardLoading(true);
+    setCardError(null);
+    try {
+      const response = await membersAPI.issueQRCode(cardMember.id);
+      setCardData(response.data);
+      toast.success('Cartão QR emitido com sucesso!');
+    } catch (err) {
+      setCardError('Erro ao emitir o cartão QR.');
+    } finally {
+      setCardLoading(false);
+    }
+  };
+
+  const replaceCard = async () => {
+    const confirmed = await confirm({
+      title: 'Substituir Cartão QR?',
+      message: 'O cartão atual deixará de funcionar imediatamente. Poderá emitir um novo cartão depois.',
+      confirmText: 'Substituir',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
+    await issueCard();
+  };
+
+  const revokeCard = async () => {
+    if (!cardMember) return;
+    const confirmed = await confirm({
+      title: 'Revogar Cartão QR?',
+      message: 'O cartão atual deixará de funcionar imediatamente. Poderá emitir um novo cartão depois.',
+      confirmText: 'Revogar',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
+    setCardLoading(true);
+    setCardError(null);
+    try {
+      await membersAPI.revokeQRCode(cardMember.id);
+      const response = await membersAPI.getQRCode(cardMember.id);
+      setCardData(response.data);
+      toast.success('Cartão QR revogado.');
+    } catch (err) {
+      setCardError('Erro ao revogar o cartão QR.');
+    } finally {
+      setCardLoading(false);
+    }
+  };
+
+  const cardInfo = cardData?.member || cardMember;
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -203,6 +290,15 @@ export default function MembersPage() {
                     <td className="py-4" data-label="Status">{getStatusBadge(member.status)}</td>
                     <td className="py-4 pr-8 text-right" data-label="Ações">
                       <div className="flex items-center justify-center sm:justify-end gap-3 sm:gap-2">
+                        {hasActiveSubscription(member) && (
+                          <button
+                            onClick={() => openCard(member)}
+                            className="flex items-center justify-center p-3.5 sm:p-2.5 rounded-2xl bg-violet-500 text-white sm:bg-violet-500/10 sm:text-violet-600 sm:hover:bg-violet-500 sm:hover:text-white transition-all shadow-lg sm:shadow-sm active:scale-95 group/btn"
+                            title="Emitir / Ver Cartão QR"
+                          >
+                            <QrCodeIcon className="h-6 w-6 sm:h-5 sm:w-5 group-hover/btn:scale-110 transition-transform" />
+                          </button>
+                        )}
                         <button
                           onClick={() => {
                             const message = `Olá *${member.name}*!\n\nAqui é da *Crosstraining Gym*. Gostaríamos de entrar em contacto.`;
@@ -239,6 +335,107 @@ export default function MembersPage() {
           </div>
         )}
       </div>
+
+      {cardOpen && cardInfo && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 pb-20 sm:pb-6">
+          <div className="absolute inset-0 bg-dark-950/60 backdrop-blur-md animate-fade-in" onClick={() => setCardOpen(false)} />
+          <div className="relative w-full max-w-sm bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[2.5rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
+            <div className="p-8 pb-0 flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-dark-900 dark:text-white">Cartão de Acesso</h2>
+                <p className="text-dark-400 dark:text-dark-300 font-medium mt-1">QR Code permanente do membro</p>
+              </div>
+              <button
+                onClick={() => setCardOpen(false)}
+                className="p-3 rounded-2xl bg-dark-100 dark:bg-dark-800 text-dark-500 dark:text-dark-200 hover:scale-110 transition-transform"
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </div>
+
+            <div className="p-8">
+              {cardError && <p className="text-red-500 text-sm text-center mb-4">{cardError}</p>}
+
+              <div className="rounded-[2rem] bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 text-white p-6 relative overflow-hidden shadow-xl">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,7,7,0.2),transparent)]" />
+                <div className="relative z-10 space-y-4">
+                  <div className="flex items-center gap-4">
+                    <div className="h-16 w-16 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-2xl font-bold overflow-hidden border-2 border-white/30">
+                      {cardInfo.photo ? (
+                        <img src={getImageUrl(cardInfo.photo)} alt={cardInfo.name} className="h-full w-full object-cover" />
+                      ) : (
+                        <span>{cardInfo.name?.charAt(0)}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-black text-lg leading-tight truncate">{cardInfo.name}</p>
+                      <p className="text-xs text-white/60">{cardInfo.plan?.name || 'Sem plano'}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-between text-[10px] uppercase tracking-widest font-bold text-white/60">
+                    <span>Validade</span>
+                    <span className="text-primary-400">
+                      {cardInfo.expirationDate ? new Date(cardInfo.expirationDate).toLocaleDateString('pt-PT') : '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-end justify-between">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-widest font-bold text-white/60">Créditos</p>
+                      <p className="text-3xl font-black leading-none">
+                        {cardData?.credits?.balance ?? cardInfo?.credits?.balance ?? 0}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[10px] uppercase tracking-widest font-bold text-white/60">Válidos até</p>
+                      <p className="text-xs font-bold text-primary-400">
+                        {cardData?.credits?.validUntil
+                          ? new Date(cardData.credits.validUntil).toLocaleDateString('pt-PT')
+                          : '—'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6">
+                {cardLoading ? (
+                  <div className="flex flex-col items-center justify-center h-56 gap-3">
+                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-500" />
+                    <p className="text-sm text-dark-400 font-medium">A processar…</p>
+                  </div>
+                ) : cardData?.hasCredential && cardData?.qrCode ? (
+                  <>
+                    <div className="bg-white p-5 rounded-3xl inline-block shadow-inner border border-gray-100 mx-auto flex justify-center">
+                      <img src={cardData.qrCode} alt="Cartão QR" className="h-52 w-52" />
+                    </div>
+                    <p className="text-center text-xs text-dark-400 mt-3 font-medium">
+                      Apresente este código no scanner da recepção.
+                    </p>
+                    <div className="grid grid-cols-2 gap-3 mt-6">
+                      <button onClick={replaceCard} disabled={cardLoading} className="py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
+                        Substituir
+                      </button>
+                      <button onClick={revokeCard} disabled={cardLoading} className="py-3 rounded-2xl border border-red-300 text-red-600 hover:bg-red-50 font-bold text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
+                        Revogar
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center py-8">
+                    <div className="inline-flex p-4 rounded-full bg-primary-50 dark:bg-primary-900/20 mb-4">
+                      <QrCodeIcon className="h-10 w-10 text-primary-500" />
+                    </div>
+                    <p className="text-dark-400 dark:text-dark-300 font-medium mb-2">Este membro ainda não tem cartão QR.</p>
+                    <button onClick={issueCard} disabled={cardLoading} className="mt-2 px-6 py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-sm uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
+                      Emitir Cartão
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
