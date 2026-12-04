@@ -73,3 +73,51 @@ export function decryptToken(payload) {
 export function isValidTokenFormat(token) {
   return typeof token === 'string' && token.length >= 20 && token.length <= 256 && /^[a-f0-9]+$/i.test(token);
 }
+
+/**
+ * Creates a signed, expiring token used to share a member's digital card
+ * through a public link (for example via WhatsApp). The signature prevents
+ * anyone from forging a link for another member.
+ */
+export function createCardShareToken(memberId, ttlSeconds = 60 * 60 * 24 * 7) {
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const payload = Buffer.from(JSON.stringify({ m: memberId, e: exp }), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getSecret()).update(payload).digest('base64url');
+  return { token: `${payload}.${sig}`, expiresAt: new Date(exp * 1000) };
+}
+
+/**
+ * Verifies a card share token and returns the member id, or null when the
+ * token is malformed, tampered with or expired.
+ */
+export function verifyCardShareToken(token) {
+  if (typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, signature] = parts;
+  if (!payload || !signature) return null;
+
+  let expected;
+  try {
+    expected = crypto.createHmac('sha256', getSecret()).update(payload).digest('base64url');
+  } catch {
+    return null;
+  }
+
+  const provided = Buffer.from(signature, 'utf8');
+  const computed = Buffer.from(expected, 'utf8');
+  if (provided.length !== computed.length || !crypto.timingSafeEqual(provided, computed)) {
+    return null;
+  }
+
+  let data;
+  try {
+    data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+
+  if (!data || typeof data.m !== 'string' || typeof data.e !== 'number') return null;
+  if (data.e < Math.floor(Date.now() / 1000)) return null;
+  return data.m;
+}

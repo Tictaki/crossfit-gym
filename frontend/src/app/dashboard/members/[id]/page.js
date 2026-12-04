@@ -50,6 +50,7 @@ export default function MemberDetailsPage({ params }) {
   const [qrData, setQrData] = useState(null);
   const [qrLoading, setQrLoading] = useState(false);
   const [qrError, setQrError] = useState(null);
+  const [qrSharing, setQrSharing] = useState(false);
   
 
   useEffect(() => {
@@ -194,6 +195,28 @@ export default function MemberDetailsPage({ params }) {
       setQrError('Erro ao revogar o cartão QR.');
     } finally {
       setQrLoading(false);
+    }
+  };
+
+  const shareQrCardWhatsApp = async () => {
+    if (!member) return;
+    setQrSharing(true);
+    try {
+      const response = await membersAPI.getQRCodeShareLink(id);
+      const url = response.data?.url;
+      if (!url) throw new Error('missing share url');
+
+      const phone = (response.data?.phone || member.whatsapp || member.phone || '').replace(/[^0-9]/g, '');
+      const message =
+        `Olá *${member.name}*!\n\n` +
+        `Aqui está o seu cartão de acesso digital da *Crosstraining Gym*. ` +
+        `Apresente este QR code na recepção para fazer o check-in:\n\n${url}`;
+      const target = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
+      window.open(`${target}?text=${encodeURIComponent(message)}`, '_blank');
+    } catch (err) {
+      toast.error('Não foi possível preparar a partilha do cartão.');
+    } finally {
+      setQrSharing(false);
     }
   };
 
@@ -633,7 +656,15 @@ export default function MemberDetailsPage({ params }) {
                     <p className="text-center text-xs text-dark-400 mt-3 font-medium">
                       Apresente este código no scanner da recepção.
                     </p>
-                    <div className="grid grid-cols-2 gap-3 mt-6">
+                    <button
+                      onClick={shareQrCardWhatsApp}
+                      disabled={qrLoading || qrSharing}
+                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-green-600 py-3 text-xs font-bold uppercase tracking-widest text-white transition-all hover:bg-green-500 active:scale-95 disabled:opacity-50"
+                    >
+                      <ShareIcon className="h-5 w-5" />
+                      {qrSharing ? 'A preparar…' : 'Partilhar pelo WhatsApp'}
+                    </button>
+                    <div className="grid grid-cols-2 gap-3 mt-3">
                       <button onClick={issueQrCard} disabled={qrLoading} className="py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
                         Substituir
                       </button>

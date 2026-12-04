@@ -64,6 +64,7 @@ export const membersAPI = {
   suspend: (id) => api.put(`/members/${id}/suspend`),
   activate: (id) => api.put(`/members/${id}/activate`),
   getQRCode: (id) => api.get(`/members/${id}/qrcode`),
+  getQRCodeShareLink: (id) => api.get(`/members/${id}/qrcode/share`),
   issueQRCode: (id) => api.post(`/members/${id}/qrcode`),
   revokeQRCode: (id) => api.delete(`/members/${id}/qrcode`),
   delete: (id) => api.delete(`/members/${id}`),

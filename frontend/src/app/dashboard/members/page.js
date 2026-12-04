@@ -9,7 +9,8 @@ import {
   EyeIcon,
   PencilSquareIcon,
   QrCodeIcon,
-  XMarkIcon
+  XMarkIcon,
+  ShareIcon
 } from '@heroicons/react/24/outline';
 import { getImageUrl } from '@/lib/api';
 import { useDebounce } from '@/lib/utils';
@@ -31,6 +32,7 @@ export default function MembersPage() {
   const [cardData, setCardData] = useState(null);
   const [cardLoading, setCardLoading] = useState(false);
   const [cardError, setCardError] = useState(null);
+  const [cardSharing, setCardSharing] = useState(false);
 
   const deferredSearch = useDeferredValue(search);
   const debouncedSearch = useDebounce(deferredSearch, 500);
@@ -146,6 +148,28 @@ export default function MembersPage() {
       setCardError('Erro ao revogar o cartão QR.');
     } finally {
       setCardLoading(false);
+    }
+  };
+
+  const shareCardWhatsApp = async () => {
+    if (!cardMember || !cardInfo) return;
+    setCardSharing(true);
+    try {
+      const response = await membersAPI.getQRCodeShareLink(cardMember.id);
+      const url = response.data?.url;
+      if (!url) throw new Error('missing share url');
+
+      const phone = (response.data?.phone || cardInfo.whatsapp || cardInfo.phone || '').replace(/[^0-9]/g, '');
+      const message =
+        `Olá *${cardInfo.name}*!\n\n` +
+        `Aqui está o seu cartão de acesso digital da *Crosstraining Gym*. ` +
+        `Apresente este QR code na recepção para fazer o check-in:\n\n${url}`;
+      const target = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
+      window.open(`${target}?text=${encodeURIComponent(message)}`, '_blank');
+    } catch (err) {
+      toast.error('Não foi possível preparar a partilha do cartão.');
+    } finally {
+      setCardSharing(false);
     }
   };
 
@@ -411,7 +435,15 @@ export default function MembersPage() {
                     <p className="text-center text-xs text-dark-400 mt-3 font-medium">
                       Apresente este código no scanner da recepção.
                     </p>
-                    <div className="grid grid-cols-2 gap-3 mt-6">
+                    <button
+                      onClick={shareCardWhatsApp}
+                      disabled={cardLoading || cardSharing}
+                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-green-600 py-3 text-xs font-bold uppercase tracking-widest text-white transition-all hover:bg-green-500 active:scale-95 disabled:opacity-50"
+                    >
+                      <ShareIcon className="h-5 w-5" />
+                      {cardSharing ? 'A preparar…' : 'Partilhar pelo WhatsApp'}
+                    </button>
+                    <div className="grid grid-cols-2 gap-3 mt-3">
                       <button onClick={replaceCard} disabled={cardLoading} className="py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
                         Substituir
                       </button>
