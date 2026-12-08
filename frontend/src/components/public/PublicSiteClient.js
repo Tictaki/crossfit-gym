@@ -81,78 +81,80 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
 
         {/* Floating Top Navigation */}
         <header className="relative z-30 w-full max-w-[1440px] mx-auto px-5 sm:px-10 pt-6 pb-4 flex items-center justify-between gap-4">
-          {/* Left Navigation Links */}
-          <nav className="hidden md:flex items-center">
-            <DropdownNavigation
-              navItems={[
-                {
-                  id: 1,
-                  label: 'Coaches',
-                  link: '#coaches',
-                },
-                {
-                  id: 2,
-                  label: 'Espaços',
-                  subMenus: [
-                    {
-                      title: 'O Ginásio',
-                      items: (spaces.length ? spaces : [{ name: 'Área de Treino', description: 'Conheça o nosso espaço' }]).slice(0, 3).map((space) => ({
-                        label: space.name || 'Espaço',
-                        description: space.description || 'Ver detalhes do espaço',
-                        icon: MapPin,
-                        href: '#espacos',
-                      })),
-                    },
-                  ],
-                },
-                {
-                  id: 3,
-                  label: 'Planos',
-                  subMenus: [
-                    {
-                      title: 'Mensalidades',
-                      items: (plans.length ? plans : [{ name: 'Planos', description: 'Ver opções disponíveis', price: null }]).slice(0, 3).map((plan) => ({
-                        label: plan.name || 'Plano',
-                        description: plan.price ? `${formatCurrency(plan.price)} / mês` : (plan.description || 'Ver detalhes do plano'),
-                        icon: Dumbbell,
-                        href: '#planos',
-                      })),
-                    },
-                  ],
-                },
-                {
-                  id: 4,
-                  label: 'Eventos',
-                  link: '#eventos',
-                },
-              ]}
-            />
-          </nav>
+          <div className="flex items-center gap-4 md:gap-8 min-w-0">
+            {/* Mobile Menu Trigger */}
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden p-2 rounded-xl bg-white/10 border border-white/15 text-white"
+              aria-label="Abrir navega??o"
+            >
+              <Bars3Icon className="h-5 w-5" />
+            </button>
 
-          {/* Mobile Menu Trigger */}
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="md:hidden p-2 rounded-xl bg-white/10 border border-white/15 text-white"
-            aria-label="Abrir navegação"
-          >
-            <Bars3Icon className="h-5 w-5" />
-          </button>
+            {/* Brand Identity */}
+            <a href="#" className="flex items-center gap-2.5 group shrink-0">
+              {gymLogo ? (
+                <img
+                  src={gymLogo} loading="eager" decoding="async"
+                  alt={config.brandName}
+                  className="h-7 w-7 object-contain brightness-0 invert"
+                />
+              ) : (
+                <BrandDotMark size={24} className="group-hover:rotate-45 transition-transform duration-500" />
+              )}
+              <span className="text-xs sm:text-sm font-bold tracking-[0.22em] uppercase text-white whitespace-nowrap">
+                {config.brandName}
+              </span>
+            </a>
 
-          {/* Center Brand Identity */}
-          <a href="#" className="flex items-center gap-2.5 group">
-            {gymLogo ? (
-              <img
-                src={gymLogo} loading="eager" decoding="async"
-                alt={config.brandName}
-                className="h-7 w-7 object-contain brightness-0 invert"
+            {/* Navigation Links */}
+            <nav className="hidden md:flex items-center">
+              <DropdownNavigation
+                navItems={[
+                  {
+                    id: 1,
+                    label: 'Coaches',
+                    link: '#coaches',
+                  },
+                  {
+                    id: 2,
+                    label: 'Espa?os',
+                    subMenus: [
+                      {
+                        title: 'O Gin?sio',
+                        items: (spaces.length ? spaces : [{ name: '?rea de Treino', description: 'Conhe?a o nosso espa?o' }]).slice(0, 3).map((space) => ({
+                          label: space.name || 'Espa?o',
+                          description: space.description || 'Ver detalhes do espa?o',
+                          icon: MapPin,
+                          href: '#espacos',
+                        })),
+                      },
+                    ],
+                  },
+                  {
+                    id: 3,
+                    label: 'Planos',
+                    subMenus: [
+                      {
+                        title: 'Mensalidades',
+                        items: (plans.length ? plans : [{ name: 'Planos', description: 'Ver op??es dispon?veis', price: null }]).slice(0, 3).map((plan) => ({
+                          label: plan.name || 'Plano',
+                          description: plan.price ? `${formatCurrency(plan.price)} / m?s` : (plan.description || 'Ver detalhes do plano'),
+                          icon: Dumbbell,
+                          href: '#planos',
+                        })),
+                      },
+                    ],
+                  },
+                  {
+                    id: 4,
+                    label: 'Eventos',
+                    link: '#eventos',
+                  },
+                ]}
               />
-            ) : (
-              <BrandDotMark size={24} className="group-hover:rotate-45 transition-transform duration-500" />
-            )}
-            <span className="text-xs sm:text-sm font-bold tracking-[0.22em] uppercase text-white">
-              {config.brandName}
-            </span>
-          </a>
+            </nav>
+          </div>
 
           {/* Right Contact + Admin Link */}
           <div className="flex items-center gap-3 sm:gap-5">
