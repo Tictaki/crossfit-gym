@@ -522,7 +522,7 @@ export default function ProductsPOSPage() {
             Ponto de Venda
           </h1>
           <p className="text-gray-500 dark:text-dark-300 mt-2 font-medium">
-            Registe vendas rapidamente, controle stock e consulte o histÃ³rico.
+            Registe vendas rapidamente, controle stock e consulte o histórico.
           </p>
         </div>
 
@@ -532,7 +532,7 @@ export default function ProductsPOSPage() {
             <p className="text-xl font-black text-dark-900 dark:text-white mt-1">{formatCurrency(todayStats.total)}</p>
           </div>
           <div className="card-glass !p-4 min-w-[110px]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-dark-400">TransaÃ§Ãµes</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-dark-400">Transações</p>
             <p className="text-xl font-black text-dark-900 dark:text-white mt-1">{todayStats.count}</p>
           </div>
           <div className="card-glass !p-4 min-w-[110px] col-span-2 sm:col-span-1">
@@ -547,8 +547,8 @@ export default function ProductsPOSPage() {
         <div className="flex bg-white/20 dark:bg-dark-800/30 p-1 rounded-2xl w-full sm:w-fit border border-white/20 dark:border-dark-700/50 backdrop-blur-md overflow-x-auto no-scrollbar">
           {[
             { id: 'pos', label: 'POS', icon: ShoppingCartIcon },
-            { id: 'inventory', label: 'InventÃ¡rio', icon: ArchiveBoxIcon },
-            { id: 'sales', label: 'HistÃ³rico', icon: TicketIcon },
+            { id: 'inventory', label: 'Inventário', icon: ArchiveBoxIcon },
+            { id: 'sales', label: 'Histórico', icon: TicketIcon },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -768,11 +768,11 @@ export default function ProductsPOSPage() {
                   <div className="space-y-1 mb-4">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-dark-400">{product.category || 'Sem categoria'}</p>
                     <h3 className="text-lg font-bold text-dark-900 dark:text-white line-clamp-1">{product.name}</h3>
-                    <p className="text-xs text-gray-500 dark:text-dark-300 line-clamp-2 min-h-[2rem]">{product.description || 'Sem descriÃ§Ã£o'}</p>
+                    <p className="text-xs text-gray-500 dark:text-dark-300 line-clamp-2 min-h-[2rem]">{product.description || 'Sem descrição'}</p>
                   </div>
                   <div className="flex justify-between items-end bg-dark-50/50 dark:bg-dark-800/30 p-3 rounded-2xl border border-white/10">
                     <div>
-                      <p className="text-[9px] font-bold text-dark-400 uppercase tracking-widest mb-0.5">PreÃ§o</p>
+                      <p className="text-[9px] font-bold text-dark-400 uppercase tracking-widest mb-0.5">Preço</p>
                       <p className="text-lg font-black text-primary-600 dark:text-primary-400 leading-none">{formatCurrency(product.price)}</p>
                     </div>
                     <div className="text-right">
@@ -828,9 +828,9 @@ export default function ProductsPOSPage() {
                       <th className="px-6 py-4 text-left text-xs font-bold text-dark-400 uppercase tracking-widest">Produto</th>
                       <th className="px-6 py-4 text-center text-xs font-bold text-dark-400 uppercase tracking-widest">Qtd</th>
                       <th className="px-6 py-4 text-center text-xs font-bold text-dark-400 uppercase tracking-widest">Total</th>
-                      <th className="px-6 py-4 text-right text-xs font-bold text-dark-400 uppercase tracking-widest">MÃ©todo</th>
+                      <th className="px-6 py-4 text-right text-xs font-bold text-dark-400 uppercase tracking-widest">Método</th>
                       {userRole === 'ADMIN' && (
-                        <th className="px-6 py-4 text-center text-xs font-bold text-dark-400 uppercase tracking-widest">AÃ§Ãµes</th>
+                        <th className="px-6 py-4 text-center text-xs font-bold text-dark-400 uppercase tracking-widest">Ações</th>
                       )}
                     </tr>
                   </thead>
@@ -866,13 +866,13 @@ export default function ProductsPOSPage() {
                           <td className="px-6 py-5 text-center" data-label="Total">
                             <span className="text-sm font-black text-primary-600 dark:text-primary-400">{formatCurrency(sale.totalAmount)}</span>
                           </td>
-                          <td className="px-6 py-5 text-right" data-label="MÃ©todo">
+                          <td className="px-6 py-5 text-right" data-label="Método">
                             <span className="px-2.5 py-1 bg-white/50 dark:bg-dark-800/50 border border-white/20 dark:border-dark-700 rounded-lg text-[9px] font-black uppercase tracking-widest text-dark-600 dark:text-dark-300">
                               {paymentLabel(sale.paymentMethod)}
                             </span>
                           </td>
                           {userRole === 'ADMIN' && (
-                            <td className="px-6 py-5 text-center" data-label="AÃ§Ãµes">
+                            <td className="px-6 py-5 text-center" data-label="Ações">
                               <button
                                 onClick={() => handleReverseSale(sale)}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 rounded-xl text-red-600 dark:text-red-400 text-[10px] font-bold uppercase tracking-widest hover:bg-red-100 dark:hover:bg-red-900/40 active:scale-95 transition-all"
