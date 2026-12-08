@@ -1,7 +1,7 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useDeferredValue, useMemo } from 'react';
-import { productsAPI, scannerAPI, getImageUrl } from '@/lib/api';
+import { productsAPI, scannerAPI, getImageUrl, getOptimizedImageUrl } from '@/lib/api';
 import {
   ShoppingBagIcon,
   PlusIcon,
@@ -121,7 +121,7 @@ export default function ProductsPOSPage() {
   useEffect(() => {
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab]);
+  }, []);
 
   const loadData = async () => {
     setLoading(true);
@@ -416,7 +416,14 @@ export default function ProductsPOSPage() {
                 <div className="flex items-start gap-3">
                   <div className="h-12 w-12 rounded-xl bg-gray-100 dark:bg-dark-800 overflow-hidden flex items-center justify-center shrink-0">
                     {item.product.photo ? (
-                      <img src={getImageUrl(item.product.photo)} alt="" className="h-full w-full object-cover" />
+                      <img
+                        src={getOptimizedImageUrl(item.product.photo, { width: 96, height: 96 })}
+                        alt={item.product.name || 'Produto'}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                        sizes="48px"
+                      />
                     ) : (
                       <ShoppingBagIcon className="h-5 w-5 text-dark-300" />
                     )}
@@ -646,9 +653,13 @@ export default function ProductsPOSPage() {
                     <div className="aspect-[4/3] bg-gray-100 dark:bg-dark-900 flex items-center justify-center overflow-hidden relative">
                       {product.photo ? (
                         <img
-                          src={getImageUrl(product.photo)}
+                          src={getOptimizedImageUrl(product.photo, { width: 480, height: 360 })}
                           alt={product.name}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          loading="lazy"
+                          decoding="async"
+                          fetchPriority="low"
+                          sizes="(min-width: 1536px) 20vw, (min-width: 768px) 25vw, 45vw"
                           onError={(e) => {
                             e.currentTarget.style.display = 'none';
                           }}
@@ -746,9 +757,13 @@ export default function ProductsPOSPage() {
                   <div className="aspect-square w-full bg-gray-100 dark:bg-dark-900 flex items-center justify-center overflow-hidden rounded-2xl mb-4 relative shadow-inner">
                     {product.photo ? (
                       <img
-                        src={getImageUrl(product.photo)}
+                        src={getOptimizedImageUrl(product.photo, { width: 640, height: 640 })}
                         alt={product.name}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        loading="lazy"
+                        decoding="async"
+                        fetchPriority="low"
+                        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
                         onError={(e) => { e.currentTarget.style.display = 'none'; }}
                       />
                     ) : (
@@ -849,14 +864,21 @@ export default function ProductsPOSPage() {
                             <div className="flex items-center">
                               <div className="h-10 w-10 rounded-xl bg-gray-100 dark:bg-dark-800 flex items-center justify-center overflow-hidden mr-3 shadow-sm border border-white/20 shrink-0">
                                 {sale.product?.photo ? (
-                                  <img src={getImageUrl(sale.product.photo)} alt="" className="w-full h-full object-cover" />
+                                  <img
+                                    src={getOptimizedImageUrl(sale.product.photo, { width: 80, height: 80 })}
+                                    alt={sale.product?.name || 'Produto'}
+                                    className="w-full h-full object-cover"
+                                    loading="lazy"
+                                    decoding="async"
+                                    sizes="40px"
+                                  />
                                 ) : (
                                   <ShoppingBagIcon className="h-5 w-5 text-dark-300" />
                                 )}
                               </div>
                               <div className="text-left">
                                 <p className="font-bold text-dark-900 dark:text-white leading-tight truncate max-w-[160px] sm:max-w-none">{sale.product?.name}</p>
-                                <p className="text-[9px] text-dark-400 font-bold uppercase tracking-widest mt-0.5">Por: {sale.seller?.name?.split(' ')[0] || 'â€”'}</p>
+                                <p className="text-[9px] text-dark-400 font-bold uppercase tracking-widest mt-0.5">Por: {sale.seller?.name?.split(' ')[0] || '—'}</p>
                               </div>
                             </div>
                           </td>

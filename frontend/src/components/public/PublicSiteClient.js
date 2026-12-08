@@ -68,7 +68,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
         <div className="absolute inset-0 z-0">
           {config.heroImage && (
             <img
-              src={config.heroImage}
+              src={config.heroImage} loading="eager" fetchPriority="high" decoding="async"
               alt={config.brandName}
               className="w-full h-full object-cover object-center scale-[1.02] brightness-[0.68] contrast-[1.08]"
             />
@@ -108,7 +108,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           <a href="#" className="flex items-center gap-2.5 group">
             {gymLogo ? (
               <img
-                src={gymLogo}
+                src={gymLogo} loading="eager" decoding="async"
                 alt={config.brandName}
                 className="h-7 w-7 object-contain brightness-0 invert"
               />
@@ -201,7 +201,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                     {coaches.slice(0, 2).map((coach, idx) => (
                       <img
                         key={coach.id || idx}
-                        src={coach.image}
+                        src={coach.image} loading="lazy" decoding="async"
                         alt={coach.name}
                         className="h-7 w-7 rounded-full object-cover border border-black ring-1 ring-white/30"
                       />
@@ -246,7 +246,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
             {config.heroCardImage && (
               <div className="h-20 w-full rounded-xl overflow-hidden mb-3 border border-white/10">
                 <img
-                  src={config.heroCardImage}
+                  src={config.heroCardImage} loading="lazy" decoding="async"
                   alt={config.heroCardTitle}
                   className="w-full h-full object-cover"
                 />
@@ -329,7 +329,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
         <div className="absolute inset-0 z-0">
           {config.energyImage && (
             <img
-              src={config.energyImage}
+              src={config.energyImage} loading="lazy" decoding="async"
               alt={config.energyTitle}
               className="w-full h-full object-cover object-center brightness-[0.55] contrast-[1.12]"
             />
@@ -415,6 +415,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   <img
                     src={coach.image}
                     alt={coach.name}
+                    loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 brightness-[0.82]"
                   />
                 )}
@@ -518,6 +520,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 key={activeSpace.id || activeSpace.name}
                 src={activeSpace.image}
                 alt={activeSpace.name}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover object-center brightness-[0.65] transition-opacity duration-500"
               />
             )}
@@ -601,7 +605,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                         }`}
                       >
                         <img
-                          src={space.image}
+                          src={space.image} loading="lazy" decoding="async"
                           alt={space.name}
                           className="w-full h-full object-cover"
                         />

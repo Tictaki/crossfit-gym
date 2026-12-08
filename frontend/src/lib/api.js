@@ -5,28 +5,47 @@ const API_URL = '/api';
 
 const getImageUrl = (path) => {
   if (!path) return null;
-  
-  // Cloudinary or absolute URLs — return as-is
+
+  // Cloudinary or absolute URLs: return as-is
   if (path.startsWith('http://') || path.startsWith('https://')) {
     return path;
   }
-  
+
   // Relative paths (legacy local uploads)
   let normalizedPath = path.replace(/\\/g, '/');
   if (!normalizedPath.startsWith('/')) normalizedPath = '/' + normalizedPath;
-  
+
   // Point to Backend for legacy uploads
   const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:3001';
   return `${BACKEND_URL}${normalizedPath}`;
 };
 
+// Optimize Cloudinary delivery URLs for faster loading (no-op for non-Cloudinary URLs)
+const optimizeImageUrl = (url, { width, height, quality = 'auto', format = 'auto', crop = 'fill' } = {}) => {
+  if (!url || typeof url !== 'string') return url;
+  if (!url.includes('res.cloudinary.com/') || !url.includes('/upload/')) return url;
+  if (/\/upload\/(f_auto|q_auto|w_|h_|c_)/.test(url)) return url;
+
+  const transforms = [
+    `f_${format}`,
+    `q_${quality}`,
+    crop ? `c_${crop}` : null,
+    width ? `w_${Math.round(width)}` : null,
+    height ? `h_${Math.round(height)}` : null,
+  ].filter(Boolean).join(',');
+
+  return url.replace('/upload/', `/upload/${transforms}/`);
+};
+
+const getOptimizedImageUrl = (path, opts) => optimizeImageUrl(getImageUrl(path), opts);
+
 const api = axios.create({
   baseURL: API_URL,
 });
 
-export { API_URL, getImageUrl };
+export { API_URL, getImageUrl, optimizeImageUrl, getOptimizedImageUrl };
 
-// Request interceptor — no longer sends JWT Bearer tokens (Supabase cookies handle auth)
+// Request interceptor: no longer sends JWT Bearer tokens (Supabase cookies handle auth)
 // Kept for backward compatibility with any components that still set localStorage token
 api.interceptors.request.use(
   (config) => config,
@@ -92,7 +111,7 @@ export const paymentsAPI = {
 export const checkinsAPI = {
   list: (params) => api.get('/checkins', { params }),
   create: (data) => api.post('/checkins', data),
-  // Secure QR check-in — sends the opaque QR token + idempotency key.
+  // Secure QR check-in: sends the opaque QR token + idempotency key.
   createQr: ({ token, idempotencyKey, method = 'QR' }) =>
     api.post('/checkins', { qrToken: token, idempotencyKey, method }),
   frequency: (memberId, params) => api.get(`/checkins/frequency/${memberId}`, { params }),
