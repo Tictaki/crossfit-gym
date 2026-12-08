@@ -32,7 +32,7 @@ const navigation = [
   { name: 'Contabilidade', href: '/dashboard/accounting', icon: BanknotesIcon },
   { name: 'Pagamentos', href: '/dashboard/payments', icon: CreditCardIcon },
   { name: 'Relatórios', href: '/dashboard/reports', icon: ChartBarIcon },
-  { name: 'Produtos', href: '/dashboard/products', icon: ShoppingBagIcon },
+  { name: 'Ponto de Venda (POS)', href: '/dashboard/products', icon: ShoppingBagIcon },
   { name: 'Utilizadores', href: '/dashboard/users', icon: UserGroupIcon },
   { name: 'Configurações', href: '/dashboard/settings', icon: CogIcon },
 ];
