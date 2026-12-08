@@ -180,7 +180,7 @@ export default function MembersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-dark-900 dark:text-white leading-tight">Clientes / Membros</h1>
-          <p className="text-dark-500 dark:text-dark-300 mt-1 text-sm font-medium">Gest?o de clientes e membros do gin?sio</p>
+          <p className="text-dark-500 dark:text-dark-300 mt-1 text-sm font-medium">Gestão de clientes e membros do ginásio</p>
         </div>
         <Link href="/dashboard/members/new" className="btn-primary w-full sm:w-auto justify-center">
           <PlusIcon className="h-5 w-5" />
