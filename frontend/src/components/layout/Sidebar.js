@@ -25,7 +25,7 @@ import { settingsAPI } from '@/lib/api';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
-  { name: 'Membros', href: '/dashboard/members', icon: UsersIcon },
+  { name: 'Clientes / Membros', href: '/dashboard/members', icon: UsersIcon },
   { name: 'Presenças', href: '/dashboard/checkins', icon: ClipboardDocumentCheckIcon },
   { name: 'Scanner', href: '/dashboard/scanner', icon: QrCodeIcon },
   { name: 'Inadimplentes', href: '/dashboard/defaulters', icon: ExclamationTriangleIcon },
