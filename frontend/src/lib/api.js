@@ -182,4 +182,15 @@ export const notificationsAPI = {
   clearAll: () => api.delete('/notifications/clear-all'),
 };
 
+
+// Public Website API
+export const publicSiteAPI = {
+  get: () => api.get('/public-site'),
+  save: (data) => api.put('/public-site', data),
+  uploadImage: (formData) => api.post('/public-site/upload', formData),
+  listBookings: () => api.get('/public-site/bookings'),
+  updateBookingStatus: (id, status) => api.patch('/public-site/bookings', { id, status }),
+  deleteBooking: (id) => api.delete(`/public-site/bookings?id=${encodeURIComponent(id)}`),
+};
+
 export default api;

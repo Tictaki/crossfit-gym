@@ -17,6 +17,7 @@ import {
   ShoppingBagIcon,
   ClipboardDocumentCheckIcon,
   QrCodeIcon,
+  GlobeAltIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
 import { memo, useMemo, useCallback, useState, useEffect } from 'react';
@@ -34,6 +35,7 @@ const navigation = [
   { name: 'Relatórios', href: '/dashboard/reports', icon: ChartBarIcon },
   { name: 'Ponto de Venda (POS)', href: '/dashboard/products', icon: ShoppingBagIcon },
   { name: 'Utilizadores', href: '/dashboard/users', icon: UserGroupIcon },
+  { name: 'Site Público', href: '/dashboard/website', icon: GlobeAltIcon },
   { name: 'Configurações', href: '/dashboard/settings', icon: CogIcon },
 ];
 
@@ -74,7 +76,7 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
   const filteredNavigation = useMemo(() => {
     return navigation.filter(item => {
       if (user?.role === 'RECEPTIONIST') {
-        return !['Dashboard', 'Contabilidade', 'Relatórios', 'Pagamentos', 'Utilizadores'].includes(item.name);
+        return !['Dashboard', 'Contabilidade', 'Relatórios', 'Pagamentos', 'Utilizadores', 'Site Público'].includes(item.name);
       }
       return true;
     });

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authAPI } from '@/lib/api';
 import { UserIcon, LockClosedIcon, ArrowRightIcon, SparklesIcon } from '@heroicons/react/24/outline';
@@ -197,9 +198,17 @@ export default function LoginPage() {
           </div>
 
           {/* Footer */}
-          <p className="text-center text-gray-500 text-xs mt-6 font-medium">
-            © 2026 Crosstraining Gym. Powered by <span className="text-primary-400 font-bold">IDesignmoz</span>
-          </p>
+          <div className="text-center mt-6 space-y-2">
+            <Link
+              href="/"
+              className="inline-block text-xs font-semibold text-gray-300 hover:text-primary-400 transition-colors"
+            >
+              ← Ver Site Público
+            </Link>
+            <p className="text-gray-500 text-xs font-medium">
+              (c) 2026 Crosstraining Gym. Powered by <span className="text-primary-400 font-bold">IDesignmoz</span>
+            </p>
+          </div>
         </div>
       </div>
 
