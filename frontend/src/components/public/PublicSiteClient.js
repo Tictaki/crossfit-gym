@@ -80,26 +80,58 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
         {/* Floating Top Navigation */}
         <header className="relative z-30 w-full max-w-[1440px] mx-auto px-5 sm:px-10 pt-6 pb-4 flex items-center justify-between gap-4">
           {/* Left Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7 text-xs font-medium tracking-wide text-white/85">
-            <a href="#coaches" className="hover:text-primary-500 transition-colors">
-              Coaches
-            </a>
-            <a href="#espacos" className="hover:text-primary-500 transition-colors">
-              Espaços
-            </a>
-            <a href="#planos" className="hover:text-primary-500 transition-colors">
-              Planos
-            </a>
-            <a href="#eventos" className="hover:text-primary-500 transition-colors">
-              Eventos
-            </a>
+          <nav className="hidden md:flex items-center">
+            <DropdownNavigation
+              navItems={[
+                {
+                  id: 1,
+                  label: 'Coaches',
+                  link: '#coaches',
+                },
+                {
+                  id: 2,
+                  label: 'Espa?os',
+                  subMenus: [
+                    {
+                      title: 'O Gin?sio',
+                      items: (spaces.length ? spaces : [{ name: '?rea de Treino', description: 'Conhe?a o nosso espa?o' }]).slice(0, 3).map((space) => ({
+                        label: space.name || 'Espa?o',
+                        description: space.description || 'Ver detalhes do espa?o',
+                        icon: MapPin,
+                        href: '#espacos',
+                      })),
+                    },
+                  ],
+                },
+                {
+                  id: 3,
+                  label: 'Planos',
+                  subMenus: [
+                    {
+                      title: 'Mensalidades',
+                      items: (plans.length ? plans : [{ name: 'Planos', description: 'Ver op??es dispon?veis', price: null }]).slice(0, 3).map((plan) => ({
+                        label: plan.name || 'Plano',
+                        description: plan.price ? `${formatCurrency(plan.price)} / m?s` : (plan.description || 'Ver detalhes do plano'),
+                        icon: Dumbbell,
+                        href: '#planos',
+                      })),
+                    },
+                  ],
+                },
+                {
+                  id: 4,
+                  label: 'Eventos',
+                  link: '#eventos',
+                },
+              ]}
+            />
           </nav>
 
           {/* Mobile Menu Trigger */}
           <button
             onClick={() => setMobileMenuOpen(true)}
             className="md:hidden p-2 rounded-xl bg-white/10 border border-white/15 text-white"
-            aria-label="Abrir navegação"
+            aria-label="Abrir navega??o"
           >
             <Bars3Icon className="h-5 w-5" />
           </button>
@@ -169,8 +201,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 Eventos
               </a>
               <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="text-primary-500">
-                Aceder ao Painel →
-              </Link>
+                Aceder ao Painel ?</Link>
             </div>
             <button
               onClick={() => {
