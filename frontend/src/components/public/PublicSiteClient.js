@@ -16,8 +16,10 @@ import {
   ClockIcon,
   CheckIcon,
 } from '@heroicons/react/24/outline';
+import { Dumbbell, MapPin } from 'lucide-react';
 import BrandDotMark from './BrandDotMark';
 import BookingModal from './BookingModal';
+import { DropdownNavigation } from '@/components/ui/dropdown-navigation';
 import { formatCurrency } from '@/lib/utils';
 
 export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
