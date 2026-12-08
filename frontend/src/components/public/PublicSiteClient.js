@@ -90,13 +90,13 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 },
                 {
                   id: 2,
-                  label: 'Espa?os',
+                  label: 'Espaços',
                   subMenus: [
                     {
-                      title: 'O Gin?sio',
-                      items: (spaces.length ? spaces : [{ name: '?rea de Treino', description: 'Conhe?a o nosso espa?o' }]).slice(0, 3).map((space) => ({
-                        label: space.name || 'Espa?o',
-                        description: space.description || 'Ver detalhes do espa?o',
+                      title: 'O Ginásio',
+                      items: (spaces.length ? spaces : [{ name: 'Área de Treino', description: 'Conheça o nosso espaço' }]).slice(0, 3).map((space) => ({
+                        label: space.name || 'Espaço',
+                        description: space.description || 'Ver detalhes do espaço',
                         icon: MapPin,
                         href: '#espacos',
                       })),
@@ -109,9 +109,9 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   subMenus: [
                     {
                       title: 'Mensalidades',
-                      items: (plans.length ? plans : [{ name: 'Planos', description: 'Ver op??es dispon?veis', price: null }]).slice(0, 3).map((plan) => ({
+                      items: (plans.length ? plans : [{ name: 'Planos', description: 'Ver opções disponíveis', price: null }]).slice(0, 3).map((plan) => ({
                         label: plan.name || 'Plano',
-                        description: plan.price ? `${formatCurrency(plan.price)} / m?s` : (plan.description || 'Ver detalhes do plano'),
+                        description: plan.price ? `${formatCurrency(plan.price)} / mês` : (plan.description || 'Ver detalhes do plano'),
                         icon: Dumbbell,
                         href: '#planos',
                       })),
@@ -131,7 +131,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           <button
             onClick={() => setMobileMenuOpen(true)}
             className="md:hidden p-2 rounded-xl bg-white/10 border border-white/15 text-white"
-            aria-label="Abrir navega??o"
+            aria-label="Abrir navegação"
           >
             <Bars3Icon className="h-5 w-5" />
           </button>
@@ -201,7 +201,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 Eventos
               </a>
               <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="text-primary-500">
-                Aceder ao Painel ?</Link>
+                Aceder ao Painel →</Link>
             </div>
             <button
               onClick={() => {
