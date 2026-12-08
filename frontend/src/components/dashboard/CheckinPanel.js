@@ -133,7 +133,7 @@ export default function CheckinPanel({ isOpen, onClose }) {
                     <button
                       key={member.id}
                       onClick={() => handleSelectMember(member)}
-                      className="w-full flex items-center p-3 rounded-2xl hover:bg-gray-50 dark:hover:bg-dark-800 border border-transparent hover:border-gray-200 dark:hover:border-dark-700 transition-all text-left group"
+                      className="w-full flex items-center p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-dark-800 border border-transparent hover:border-gray-200 dark:hover:border-dark-700 transition-all text-left group"
                     >
                       <div className="h-12 w-12 rounded-full overflow-hidden bg-gray-100 dark:bg-dark-800 mr-4 shadow-inner border border-gray-200 dark:border-dark-700 flex items-center justify-center text-gray-400 font-bold">
                         {member.photo ? (
@@ -165,7 +165,7 @@ export default function CheckinPanel({ isOpen, onClose }) {
               {/* Selected Member Detail & Action */}
               {selectedMember && (
                 <div className="animate-fade-in space-y-6">
-                  <div className="p-6 rounded-3xl bg-gray-50 dark:bg-dark-800 border border-gray-100 dark:border-dark-700 text-center">
+                  <div className="p-6 rounded-xl bg-gray-50 dark:bg-dark-800 border border-gray-100 dark:border-dark-700 text-center">
                     <div className="h-28 w-28 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-3xl font-bold mx-auto mb-4 border-4 border-white dark:border-dark-700 shadow-2xl overflow-hidden relative">
                       {selectedMember.photo ? (
                         <img 
@@ -185,14 +185,14 @@ export default function CheckinPanel({ isOpen, onClose }) {
                     <p className="text-sm text-gray-500 dark:text-dark-300 mb-4">{selectedMember.phone}</p>
                     
                     <div className="grid grid-cols-2 gap-3 text-left">
-                      <div className="p-3 bg-white dark:bg-dark-900 rounded-2xl shadow-sm border border-gray-100 dark:border-dark-700">
+                      <div className="p-3 bg-white dark:bg-dark-900 rounded-lg shadow-sm border border-gray-100 dark:border-dark-700">
                         <p className="text-[10px] text-gray-400 font-bold uppercase mb-1">Estado</p>
                         <div className="flex items-center gap-2">
                            <div className={`h-2 w-2 rounded-full ${selectedMember.status === 'ACTIVE' ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}></div>
                            <span className="text-sm font-bold text-dark-800 dark:text-white">{selectedMember.status === 'ACTIVE' ? 'Ativo' : 'Pendente'}</span>
                         </div>
                       </div>
-                      <div className="p-3 bg-white dark:bg-dark-900 rounded-2xl shadow-sm border border-gray-100 dark:border-dark-700">
+                      <div className="p-3 bg-white dark:bg-dark-900 rounded-lg shadow-sm border border-gray-100 dark:border-dark-700">
                         <p className="text-[10px] text-gray-400 font-bold uppercase mb-1">Vencimento</p>
                         <div className="flex items-center gap-2">
                            <CalendarIcon className="h-4 w-4 text-primary-500" />
@@ -206,14 +206,14 @@ export default function CheckinPanel({ isOpen, onClose }) {
 
                   {/* Status Messages */}
                   {checkinStatus === 'success' && (
-                    <div className="p-4 rounded-2xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800/50 flex items-center gap-3 animate-fade-in shadow-sm shadow-green-500/10">
+                    <div className="p-4 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800/50 flex items-center gap-3 animate-fade-in shadow-sm shadow-green-500/10">
                       <CheckCircleIcon className="h-6 w-6 text-green-600 dark:text-green-500" />
                       <p className="text-green-700 dark:text-green-400 font-bold text-sm">{message}</p>
                     </div>
                   )}
 
                   {checkinStatus === 'error' && (
-                    <div className="p-4 rounded-2xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 flex items-center gap-3 animate-fade-in shadow-sm shadow-red-500/10">
+                    <div className="p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 flex items-center gap-3 animate-fade-in shadow-sm shadow-red-500/10">
                       <ExclamationTriangleIcon className="h-6 w-6 text-red-600 dark:text-red-500" />
                       <div>
                         <p className="text-red-700 dark:text-red-400 font-bold text-sm">Entrada Negada</p>

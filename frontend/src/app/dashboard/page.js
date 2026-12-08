@@ -50,7 +50,7 @@ const COLORS = ['#f50707', '#3b82f6', '#10b981', '#f59e0b'];
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-dark-900/95 backdrop-blur-md border border-white/10 p-4 rounded-2xl shadow-2xl">
+      <div className="bg-dark-900/95 backdrop-blur-md border border-white/10 p-4 rounded-lg shadow-2xl">
         <p className="text-white font-bold mb-3 border-b border-white/10 pb-2">{label}</p>
         <div className="space-y-2">
           {payload.map((entry, index) => (
@@ -139,7 +139,7 @@ export default function DashboardPage() {
           <p className="text-dark-500 dark:text-dark-300 mt-1 md:mt-2 text-sm md:text-base font-medium">Bem-vindo ao painel de controlo do seu ginásio.</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="relative group glass-button rounded-2xl flex items-center overflow-hidden h-10 w-40">
+          <div className="relative group glass-button rounded-lg flex items-center overflow-hidden h-10 w-40">
             <div className="absolute inset-0 bg-gradient-to-r from-primary-500/10 to-primary-600/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
             <div className="pl-3.5 pointer-events-none group-hover:text-primary-500 transition-colors z-10 flex-shrink-0">
               <CalendarDaysIcon className="h-4 w-4 text-dark-400 dark:text-dark-300" />

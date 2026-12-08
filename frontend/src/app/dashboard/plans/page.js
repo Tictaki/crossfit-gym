@@ -206,7 +206,7 @@ export default function PlansPage() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-dark-950/60 backdrop-blur-md animate-fade-in" onClick={handleCloseModal} />
           
-          <div className="relative w-full max-w-lg bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[2.5rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
+          <div className="relative w-full max-w-lg bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[1.25rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
             <div className="p-8 pb-0 flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-dark-900 dark:text-white">
@@ -330,7 +330,7 @@ export default function PlansPage() {
                   </div>
 
                   {editingPlan && (
-                    <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-dark-800/50 rounded-2xl border border-gray-100 dark:border-dark-700/50">
+                    <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-dark-800/50 rounded-lg border border-gray-100 dark:border-dark-700/50">
                       <div className="flex-1">
                         <p className="text-sm font-bold text-dark-900 dark:text-white">Estado do Plano</p>
                         <p className="text-xs text-dark-400 dark:text-dark-300">Planos inativos não podem ser atribuídos a novos membros.</p>

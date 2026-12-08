@@ -203,7 +203,7 @@ export default function BarcodeScanner({ onScanSuccess, onClose, title = 'Leitor
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-[calc(1rem+env(safe-area-inset-top,0px))]">
       <div className="absolute inset-0 bg-dark-950/80 backdrop-blur-md animate-fade-in" onClick={onClose} />
-      <div className="relative w-full max-w-md bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[2.5rem] shadow-glass-premium overflow-hidden animate-scale-in border border-white/40 dark:border-white/10 max-h-full flex flex-col">
+      <div className="relative w-full max-w-md bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[1.25rem] shadow-glass-premium overflow-hidden animate-scale-in border border-white/40 dark:border-white/10 max-h-full flex flex-col">
         {/* Header */}
         <div className="p-6 pb-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -268,7 +268,7 @@ export default function BarcodeScanner({ onScanSuccess, onClose, title = 'Leitor
             </div>
           ) : (
             status === 'processing' && (
-              <div className="mt-4 flex items-center gap-3 px-4 py-3 rounded-2xl border border-primary-500/30 bg-primary-500/10">
+              <div className="mt-4 flex items-center gap-3 px-4 py-3 rounded-lg border border-primary-500/30 bg-primary-500/10">
                 <div className="h-4 w-4 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
                 <p className="text-sm font-bold text-primary-600 dark:text-primary-400">A validar código…</p>
               </div>

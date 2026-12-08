@@ -147,7 +147,7 @@ export default function ScannerPage() {
     <div className="h-dvh w-full bg-dark-950 text-white flex flex-col items-center justify-center p-6 relative overflow-hidden">
       {/* Header Stat */}
       <div className="fixed top-0 left-0 right-0 px-6 pt-[env(safe-area-inset-top,2rem)] flex justify-between items-center z-50">
-        <div className="flex items-center gap-3 bg-white/5 backdrop-blur-xl px-4 py-2 rounded-2xl border border-white/10">
+        <div className="flex items-center gap-3 bg-white/5 backdrop-blur-xl px-4 py-2 rounded-lg border border-white/10">
           <div className={`w-2 h-2 rounded-full animate-pulse ${isConnected ? 'bg-green-500 shadow-[0_0_10px_#22c55e]' : 'bg-red-500'}`} />
           <span className="text-xs font-bold uppercase tracking-widest">
             {isConnected ? 'Conectado' : 'Desconectado'}
@@ -164,7 +164,7 @@ export default function ScannerPage() {
       <div className="w-full max-w-sm space-y-8 animate-fade-in text-center">
         <div className="relative inline-block">
           <div className="absolute inset-0 bg-primary-500 blur-3xl opacity-20" />
-          <div className="relative p-6 rounded-[2.5rem] bg-dark-900 border border-white/10 shadow-2xl">
+          <div className="relative p-6 rounded-[1.25rem] bg-dark-900 border border-white/10 shadow-2xl">
             <WifiIcon className="h-16 w-16 text-primary-500 mx-auto" />
           </div>
         </div>

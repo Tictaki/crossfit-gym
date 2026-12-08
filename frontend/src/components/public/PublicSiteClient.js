@@ -236,7 +236,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
         {/* Hero Bottom HUD Row */}
         <div className="relative z-20 w-full max-w-[1440px] mx-auto px-5 sm:px-10 pb-8 pt-4 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
           {/* Bottom-Left Floating Glass Stat Card */}
-          <div className="w-full max-w-[260px] rounded-2xl bg-black/55 backdrop-blur-2xl border border-white/15 p-3.5 shadow-[0_20px_45px_rgba(0,0,0,0.65)]">
+          <div className="w-full max-w-[260px] rounded-lg bg-black/55 backdrop-blur-2xl border border-white/15 p-3.5 shadow-[0_20px_45px_rgba(0,0,0,0.65)]">
             <div className="flex items-start justify-between gap-2 mb-2.5">
               <p className="text-xs font-medium text-white leading-tight max-w-[130px]">
                 {config.heroCardTitle}
@@ -647,7 +647,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           </div>
 
           {plans.length === 0 ? (
-            <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-10 text-center">
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-10 text-center">
               <p className="text-sm text-white/65 mb-4">
                 Consulte os nossos planos diretamente com a recepção.
               </p>
@@ -754,7 +754,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
               {events.map((ev, idx) => (
                 <div
                   key={ev.id || idx}
-                  className="rounded-3xl bg-black border border-white/12 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-primary-500/60 transition-colors"
+                  className="rounded-xl bg-black border border-white/12 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-primary-500/60 transition-colors"
                 >
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">

@@ -411,7 +411,7 @@ export default function ProductsPOSPage() {
             return (
               <div
                 key={item.product.id}
-                className="rounded-2xl border border-white/10 dark:border-dark-700/50 bg-white/40 dark:bg-dark-800/30 p-3"
+                className="rounded-lg border border-white/10 dark:border-dark-700/50 bg-white/40 dark:bg-dark-800/30 p-3"
               >
                 <div className="flex items-start gap-3">
                   <div className="h-12 w-12 rounded-xl bg-gray-100 dark:bg-dark-800 overflow-hidden flex items-center justify-center shrink-0">
@@ -551,7 +551,7 @@ export default function ProductsPOSPage() {
 
       {/* Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex bg-white/20 dark:bg-dark-800/30 p-1 rounded-2xl w-full sm:w-fit border border-white/20 dark:border-dark-700/50 backdrop-blur-md overflow-x-auto no-scrollbar">
+        <div className="flex bg-white/20 dark:bg-dark-800/30 p-1 rounded-lg w-full sm:w-fit border border-white/20 dark:border-dark-700/50 backdrop-blur-md overflow-x-auto no-scrollbar">
           {[
             { id: 'pos', label: 'POS', icon: ShoppingCartIcon },
             { id: 'inventory', label: 'Inventário', icon: ArchiveBoxIcon },
@@ -771,10 +771,10 @@ export default function ProductsPOSPage() {
                     )}
                     {userRole === 'ADMIN' && (
                       <div className="absolute top-3 right-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-20">
-                        <button onClick={() => handleOpenModal(product)} className="p-3 bg-white/90 dark:bg-dark-800/90 backdrop-blur-md rounded-2xl text-blue-500 shadow-lg border border-white/20 active:scale-90 transition-all">
+                        <button onClick={() => handleOpenModal(product)} className="p-3 bg-white/90 dark:bg-dark-800/90 backdrop-blur-md rounded-lg text-blue-500 shadow-lg border border-white/20 active:scale-90 transition-all">
                           <PencilSquareIcon className="h-5 w-5" />
                         </button>
-                        <button onClick={() => handleDelete(product.id)} className="p-3 bg-white/90 dark:bg-dark-800/90 backdrop-blur-md rounded-2xl text-red-500 shadow-lg border border-white/20 active:scale-90 transition-all">
+                        <button onClick={() => handleDelete(product.id)} className="p-3 bg-white/90 dark:bg-dark-800/90 backdrop-blur-md rounded-lg text-red-500 shadow-lg border border-white/20 active:scale-90 transition-all">
                           <TrashIcon className="h-5 w-5" />
                         </button>
                       </div>
@@ -785,7 +785,7 @@ export default function ProductsPOSPage() {
                     <h3 className="text-lg font-bold text-dark-900 dark:text-white line-clamp-1">{product.name}</h3>
                     <p className="text-xs text-gray-500 dark:text-dark-300 line-clamp-2 min-h-[2rem]">{product.description || 'Sem descrição'}</p>
                   </div>
-                  <div className="flex justify-between items-end bg-dark-50/50 dark:bg-dark-800/30 p-3 rounded-2xl border border-white/10">
+                  <div className="flex justify-between items-end bg-dark-50/50 dark:bg-dark-800/30 p-3 rounded-lg border border-white/10">
                     <div>
                       <p className="text-[9px] font-bold text-dark-400 uppercase tracking-widest mb-0.5">Preço</p>
                       <p className="text-lg font-black text-primary-600 dark:text-primary-400 leading-none">{formatCurrency(product.price)}</p>
@@ -952,7 +952,7 @@ export default function ProductsPOSPage() {
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center">
           <div className="absolute inset-0 bg-dark-950/60 backdrop-blur-md animate-fade-in" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-2xl bg-white/80 dark:bg-dark-900/80 backdrop-blur-3xl rounded-t-[2.5rem] md:rounded-[2.5rem] shadow-glass-premium overflow-hidden animate-slide-up md:animate-scale-in border border-white/40 dark:border-white/10 max-h-[92dvh] overflow-y-auto">
+          <div className="relative w-full max-w-2xl bg-white/80 dark:bg-dark-900/80 backdrop-blur-3xl rounded-t-[2.5rem] md:rounded-[1.25rem] shadow-glass-premium overflow-hidden animate-slide-up md:animate-scale-in border border-white/40 dark:border-white/10 max-h-[92dvh] overflow-y-auto">
             <div className="p-8 pb-0 flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-dark-900 dark:text-white">
@@ -989,7 +989,7 @@ export default function ProductsPOSPage() {
                         </div>
                       ) : (
                         <>
-                          <div className="p-4 rounded-2xl bg-white dark:bg-dark-800 shadow-sm border border-gray-100 dark:border-dark-700 mb-2 group-hover:scale-110 transition-transform">
+                          <div className="p-4 rounded-lg bg-white dark:bg-dark-800 shadow-sm border border-gray-100 dark:border-dark-700 mb-2 group-hover:scale-110 transition-transform">
                             <PhotoIcon className="h-6 w-6 text-dark-400" />
                           </div>
                           <p className="text-[10px] font-bold text-dark-400 uppercase tracking-widest">Clique para enviar</p>
@@ -1053,7 +1053,7 @@ export default function ProductsPOSPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 bg-gray-50 dark:bg-dark-800/40 rounded-3xl border border-gray-100 dark:border-dark-700/50">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 bg-gray-50 dark:bg-dark-800/40 rounded-xl border border-gray-100 dark:border-dark-700/50">
                 <div className="space-y-4">
                   <label className="text-[10px] font-bold text-green-500 uppercase tracking-[0.2em]">Preços e Venda</label>
                   <div className="relative group">
@@ -1169,7 +1169,7 @@ export default function ProductsPOSPage() {
       {/* Pairing Modal */}
       {isPairingOpen && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-dark-950/60 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-sm bg-white/80 dark:bg-dark-900/80 backdrop-blur-3xl rounded-[2.5rem] shadow-glass-premium p-8 text-center animate-scale-in border border-white/40 dark:border-white/10">
+          <div className="relative w-full max-w-sm bg-white/80 dark:bg-dark-900/80 backdrop-blur-3xl rounded-[1.25rem] shadow-glass-premium p-8 text-center animate-scale-in border border-white/40 dark:border-white/10">
             <button
               onClick={() => setIsPairingOpen(false)}
               className="absolute top-6 right-6 p-2 rounded-xl bg-dark-100 dark:bg-dark-800 text-dark-500"
@@ -1186,7 +1186,7 @@ export default function ProductsPOSPage() {
               Leia o QR Code abaixo com o seu telemóvel para o usar como leitor de código de barras.
             </p>
 
-            <div className="bg-white p-6 rounded-3xl inline-block shadow-inner mb-8 border border-gray-100">
+            <div className="bg-white p-6 rounded-xl inline-block shadow-inner mb-8 border border-gray-100">
               <QRCodeCanvas
                 value={
                   typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')

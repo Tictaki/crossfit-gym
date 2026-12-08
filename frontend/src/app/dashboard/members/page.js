@@ -229,7 +229,7 @@ export default function MembersPage() {
           </div>
         ) : error ? (
           <div className="text-center py-12 px-4">
-            <div className="bg-red-500/10 text-red-600 p-4 rounded-2xl border border-red-500/20 max-w-md mx-auto mb-4">
+            <div className="bg-red-500/10 text-red-600 p-4 rounded-lg border border-red-500/20 max-w-md mx-auto mb-4">
               <p className="font-bold">{error}</p>
             </div>
             <button 
@@ -363,7 +363,7 @@ export default function MembersPage() {
       {cardOpen && cardInfo && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 pb-20 sm:pb-6">
           <div className="absolute inset-0 bg-dark-950/60 backdrop-blur-md animate-fade-in" onClick={() => setCardOpen(false)} />
-          <div className="relative w-full max-w-sm bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[2.5rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
+          <div className="relative w-full max-w-sm bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[1.25rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
             <div className="p-8 pb-0 flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-dark-900 dark:text-white">Cartão de Acesso</h2>
@@ -429,7 +429,7 @@ export default function MembersPage() {
                   </div>
                 ) : cardData?.hasCredential && cardData?.qrCode ? (
                   <>
-                    <div className="bg-white p-5 rounded-3xl inline-block shadow-inner border border-gray-100 mx-auto flex justify-center">
+                    <div className="bg-white p-5 rounded-xl inline-block shadow-inner border border-gray-100 mx-auto flex justify-center">
                       <img src={cardData.qrCode} alt="Cartão QR" className="h-52 w-52" />
                     </div>
                     <p className="text-center text-xs text-dark-400 mt-3 font-medium">

@@ -440,7 +440,7 @@ export default function ReportsPage() {
               initial={{ scale: 0.95, opacity: 0, y: 10 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 10 }}
-              className="relative w-full max-w-lg bg-white dark:bg-dark-900 rounded-3xl p-6 md:p-8 shadow-2xl border border-gray-100 dark:border-dark-700/60 z-10 space-y-6"
+              className="relative w-full max-w-lg bg-white dark:bg-dark-900 rounded-xl p-6 md:p-8 shadow-2xl border border-gray-100 dark:border-dark-700/60 z-10 space-y-6"
             >
               <div className="flex items-center justify-between border-b border-gray-100 dark:border-dark-700/50 pb-4">
                 <div className="flex items-center gap-3">

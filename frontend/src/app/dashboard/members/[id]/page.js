@@ -469,7 +469,7 @@ export default function MemberDetailsPage({ params }) {
               {member.checkins && member.checkins.length > 0 ? (
                 <div className="space-y-4">
                   {member.checkins.slice(0, 5).map((checkin) => (
-                    <div key={checkin.id} className="flex items-center justify-between p-4 rounded-2xl bg-white/30 dark:bg-dark-800/20 border border-white/20 dark:border-dark-700/50 hover:bg-white/50 dark:hover:bg-dark-800/40 transition-colors group">
+                    <div key={checkin.id} className="flex items-center justify-between p-4 rounded-lg bg-white/30 dark:bg-dark-800/20 border border-white/20 dark:border-dark-700/50 hover:bg-white/50 dark:hover:bg-dark-800/40 transition-colors group">
                       <div className="flex items-center gap-4">
                         <div className="p-3 bg-green-500/10 text-green-500 rounded-xl group-hover:scale-110 transition-transform">
                           <CheckCircleIcon className="h-6 w-6" />
@@ -582,7 +582,7 @@ export default function MemberDetailsPage({ params }) {
       {isQrOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 pb-20 sm:pb-6">
           <div className="absolute inset-0 bg-dark-950/60 backdrop-blur-md animate-fade-in" onClick={() => setIsQrOpen(false)} />
-          <div className="relative w-full max-w-sm bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[2.5rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
+          <div className="relative w-full max-w-sm bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[1.25rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
             <div className="p-8 pb-0 flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-dark-900 dark:text-white">Cartão de Acesso</h2>
@@ -650,7 +650,7 @@ export default function MemberDetailsPage({ params }) {
                   </div>
                 ) : qrData?.hasCredential && qrData?.qrCode ? (
                   <>
-                    <div className="bg-white p-5 rounded-3xl inline-block shadow-inner border border-gray-100 mx-auto flex justify-center">
+                    <div className="bg-white p-5 rounded-xl inline-block shadow-inner border border-gray-100 mx-auto flex justify-center">
                       <img src={qrData.qrCode} alt="Cartão QR" className="h-52 w-52" />
                     </div>
                     <p className="text-center text-xs text-dark-400 mt-3 font-medium">
@@ -695,7 +695,7 @@ export default function MemberDetailsPage({ params }) {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 pb-20 sm:pb-6">
           <div className="absolute inset-0 bg-dark-950/60 backdrop-blur-md animate-fade-in" onClick={() => setIsModalOpen(false)} />
           
-          <div className="relative w-full max-w-2xl bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[2.5rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
+          <div className="relative w-full max-w-2xl bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[1.25rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
             <div className="p-8 pb-0 flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-dark-900 dark:text-white">Atribuir Novo Plano</h2>

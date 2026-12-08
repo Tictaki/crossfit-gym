@@ -272,7 +272,7 @@ export default function NotificationsModal({ isOpen, onClose, onUpdate }) {
                   <button 
                     onClick={handleLoadMore}
                     disabled={loading}
-                    className="w-full py-3 rounded-2xl border border-dashed border-gray-200 dark:border-dark-700 text-sm font-bold text-gray-500 dark:text-dark-400 hover:bg-gray-50 dark:hover:bg-dark-800 transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 rounded-lg border border-dashed border-gray-200 dark:border-dark-700 text-sm font-bold text-gray-500 dark:text-dark-400 hover:bg-gray-50 dark:hover:bg-dark-800 transition-all flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />

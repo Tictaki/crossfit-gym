@@ -279,7 +279,7 @@ export default function SettingsPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           {/* Gym Logo */}
           <div className="flex flex-col items-center gap-4">
-            <div className="h-28 w-28 rounded-2xl overflow-hidden bg-white border-2 border-dashed border-dark-200 dark:border-dark-700 flex items-center justify-center relative group p-4 shadow-inner">
+            <div className="h-28 w-28 rounded-lg overflow-hidden bg-white border-2 border-dashed border-dark-200 dark:border-dark-700 flex items-center justify-center relative group p-4 shadow-inner">
               {gymLogo ? (
                 <img src={getImageUrl(gymLogo)} alt="Gym Logo" className="w-full h-full object-contain" />
               ) : (
@@ -434,7 +434,7 @@ export default function SettingsPage() {
             </label>
           </div>
 
-          <div className="p-4 glass-strong rounded-2xl">
+          <div className="p-4 glass-strong rounded-lg">
             <p className="font-bold text-dark-900 dark:text-white mb-2">Imagem de Fundo (Modo Claro)</p>
             <p className="text-sm text-gray-500 dark:text-dark-300 dark:text-dark-400">Personalize o fundo do dashboard para o modo claro. No modo escuro, o sistema utilizará automaticamente o fundo preto profundo.</p>
             

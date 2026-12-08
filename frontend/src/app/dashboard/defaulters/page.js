@@ -186,7 +186,7 @@ export default function DefaultersPage() {
 
       {/* Helpful Tips */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="p-6 rounded-3xl bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800/50">
+        <div className="p-6 rounded-xl bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800/50">
           <h4 className="flex items-center gap-2 text-blue-800 dark:text-blue-400 font-bold mb-3">
             <ArrowTopRightOnSquareIcon className="h-5 w-5" />
             Estratégia de Recuperação

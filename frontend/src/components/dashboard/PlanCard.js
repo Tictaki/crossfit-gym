@@ -81,7 +81,7 @@ const PlanCard = ({
           <span className="text-sm text-dark-400 dark:text-dark-300 font-bold ml-1 uppercase">MZN</span>
         </div>
 
-        <div className="bg-white/50 dark:bg-dark-950/40 backdrop-blur-sm rounded-2xl p-4 mb-6 min-h-[80px] border border-white/20 dark:border-dark-800/50">
+        <div className="bg-white/50 dark:bg-dark-950/40 backdrop-blur-sm rounded-lg p-4 mb-6 min-h-[80px] border border-white/20 dark:border-dark-800/50">
           <p className="text-dark-600 dark:text-dark-300 text-sm font-medium leading-relaxed">{plan.description || 'Sem descrição definida.'}</p>
         </div>
 
@@ -99,7 +99,7 @@ const PlanCard = ({
             {onDelete && (
               <button 
                 onClick={() => onDelete(plan.id)}
-                className="p-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 rounded-2xl transition-all border border-transparent hover:border-red-100 dark:hover:border-red-900/50"
+                className="p-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 rounded-lg transition-all border border-transparent hover:border-red-100 dark:hover:border-red-900/50"
                 title="Eliminar Plano"
               >
                 <TrashIcon className="h-5 w-5" />

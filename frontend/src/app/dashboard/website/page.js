@@ -342,7 +342,7 @@ export default function WebsiteAdminPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-strong cursor-pointer">
+          <label className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-lg glass-strong cursor-pointer">
             <input
               type="checkbox"
               className="sr-only peer"
@@ -1097,7 +1097,7 @@ export default function WebsiteAdminPage() {
               {(config.events || []).map((ev, idx) => (
                 <div
                   key={ev.id || idx}
-                  className="p-4 rounded-2xl glass-subtle space-y-4 border border-white/15"
+                  className="p-4 rounded-lg glass-subtle space-y-4 border border-white/15"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm text-dark-900 dark:text-white">
@@ -1200,7 +1200,7 @@ export default function WebsiteAdminPage() {
                 return (
                   <div
                     key={booking.id}
-                    className="p-4 rounded-2xl glass-strong flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                    className="p-4 rounded-lg glass-strong flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                   >
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2.5">

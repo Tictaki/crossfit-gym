@@ -63,7 +63,7 @@ export default function LoginPage() {
           <div className="mb-12 flex justify-center">
             <div className="relative group">
               <div className="absolute inset-0 bg-gradient-to-r from-primary-500 to-red-500 rounded-3xl blur-2xl opacity-50 group-hover:opacity-75 transition-opacity duration-500" />
-              <div className="relative h-32 w-32 bg-white/10 backdrop-blur-xl rounded-3xl p-6 border border-white/20 shadow-2xl transform group-hover:scale-110 transition-transform duration-500">
+              <div className="relative h-32 w-32 bg-white/10 backdrop-blur-xl rounded-xl p-6 border border-white/20 shadow-2xl transform group-hover:scale-110 transition-transform duration-500">
                 <img 
                   src="/logo.png" 
                   alt="Logo" 
@@ -97,14 +97,14 @@ export default function LoginPage() {
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8 relative">
         <div className="w-full max-w-md relative z-10">
           {/* Glass Card */}
-          <div className="bg-white/10 backdrop-blur-2xl rounded-3xl p-6 sm:p-10 border border-white/20 shadow-2xl">
+          <div className="bg-white/10 backdrop-blur-2xl rounded-xl p-6 sm:p-10 border border-white/20 shadow-2xl">
             {/* Header */}
             <div className="mb-8 text-center">
               {/* Mobile Logo */}
               <div className="lg:hidden flex justify-center mb-6">
                  <div className="relative group">
                     <div className="absolute inset-0 bg-gradient-to-r from-primary-500 to-red-500 rounded-2xl blur-xl opacity-30 group-hover:opacity-50 transition-opacity" />
-                    <div className="relative h-20 w-20 bg-white/10 backdrop-blur-xl rounded-2xl p-4 border border-white/20 shadow-xl overflow-hidden">
+                    <div className="relative h-20 w-20 bg-white/10 backdrop-blur-xl rounded-lg p-4 border border-white/20 shadow-xl overflow-hidden">
                       <img 
                         src="/logo.png" 
                         alt="Logo" 
@@ -124,7 +124,7 @@ export default function LoginPage() {
 
             {/* Error Alert */}
             {error && (
-              <div className="mb-6 p-4 bg-red-500/10 backdrop-blur-md border border-red-500/30 rounded-2xl flex items-center gap-3 animate-shake">
+              <div className="mb-6 p-4 bg-red-500/10 backdrop-blur-md border border-red-500/30 rounded-lg flex items-center gap-3 animate-shake">
                 <div className="h-10 w-10 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
                   <span className="text-xl font-bold text-red-300">!</span>
                 </div>

@@ -99,7 +99,7 @@
 
   /* Cards */
   .card {
-    @apply glass rounded-2xl md:rounded-3xl p-4 md:p-8 transition-all duration-300;
+    @apply glass rounded-lg md:rounded-xl p-4 md:p-8 transition-all duration-300;
   }
 
   .dark .card {
@@ -111,23 +111,23 @@
   }
 
   .glass {
-    @apply bg-white/20 dark:bg-dark-900/20 backdrop-blur-xl rounded-2xl border border-white/30 dark:border-white/10 shadow-lg;
+    @apply bg-white/20 dark:bg-dark-900/20 backdrop-blur-xl rounded-lg border border-white/30 dark:border-white/10 shadow-lg;
   }
 
   .glass-light {
-    @apply bg-white/50 dark:bg-dark-800/40 backdrop-blur-lg rounded-2xl border border-white/40 dark:border-dark-700/30 shadow-md;
+    @apply bg-white/50 dark:bg-dark-800/40 backdrop-blur-lg rounded-lg border border-white/40 dark:border-dark-700/30 shadow-md;
   }
 
   .glass-strong {
-    @apply bg-white/40 dark:bg-dark-900/30 backdrop-blur-3xl rounded-2xl border border-white/50 dark:border-white/20 shadow-xl;
+    @apply bg-white/40 dark:bg-dark-900/30 backdrop-blur-3xl rounded-lg border border-white/50 dark:border-white/20 shadow-xl;
   }
 
   .glass-subtle {
-    @apply bg-white/20 dark:bg-dark-950/20 backdrop-blur-md rounded-xl border border-white/20 dark:border-white/5 shadow-sm;
+    @apply bg-white/20 dark:bg-dark-950/20 backdrop-blur-md rounded-md border border-white/20 dark:border-white/5 shadow-sm;
   }
 
   .dropdown-glass {
-    @apply bg-white/40 dark:bg-dark-900/50 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white/40 dark:border-white/20 ring-1 ring-black/5;
+    @apply bg-white/40 dark:bg-dark-900/50 backdrop-blur-2xl rounded-lg shadow-2xl border border-white/40 dark:border-white/20 ring-1 ring-black/5;
   }
 
   .shadow-glass-premium {
@@ -200,7 +200,7 @@
     }
 
     .table-responsive-cards tbody tr {
-      @apply block mb-6 glass-strong p-5 hover:bg-white/60 dark:hover:bg-dark-800/60 transition-all border border-white/30 dark:border-white/10 rounded-3xl mt-2 mx-1 shadow-lg;
+      @apply block mb-6 glass-strong p-5 hover:bg-white/60 dark:hover:bg-dark-800/60 transition-all border border-white/30 dark:border-white/10 rounded-xl mt-2 mx-1 shadow-lg;
     }
 
     .table-responsive-cards tbody td {
@@ -299,7 +299,7 @@
 
   /* Premium Glassmorphism Components */
   .glass-panel {
-    @apply bg-white/10 dark:bg-dark-900/20 backdrop-blur-2xl rounded-3xl border border-white/20 dark:border-white/10 shadow-xl p-6 md:p-10;
+    @apply bg-white/10 dark:bg-dark-900/20 backdrop-blur-2xl rounded-xl border border-white/20 dark:border-white/10 shadow-xl p-6 md:p-10;
   }
 
   .glass-button {
@@ -311,7 +311,7 @@
   }
 
   .glass-alert {
-    @apply p-4 rounded-2xl bg-white/30 dark:bg-dark-900/30 backdrop-blur-xl border border-white/40 dark:border-white/20 shadow-md;
+    @apply p-4 rounded-lg bg-white/30 dark:bg-dark-900/30 backdrop-blur-xl border border-white/40 dark:border-white/20 shadow-md;
   }
 
   .glass-card-hover {
@@ -422,11 +422,11 @@
 
   /* Dashboard Components */
   .stat-card {
-    @apply p-6 rounded-2xl bg-white dark:bg-dark-800/50 border border-gray-100 dark:border-dark-700/50 transition-all duration-200 hover:shadow-md;
+    @apply p-6 rounded-lg bg-white dark:bg-dark-800/50 border border-gray-100 dark:border-dark-700/50 transition-all duration-200 hover:shadow-md;
   }
 
   .dashboard-section {
-    @apply rounded-2xl bg-white dark:bg-dark-800/50 border border-gray-100 dark:border-dark-700/50 p-6;
+    @apply rounded-lg bg-white dark:bg-dark-800/50 border border-gray-100 dark:border-dark-700/50 p-6;
   }
 
   .action-button {
@@ -470,6 +470,6 @@
   }
 
   .chart-container {
-    @apply glass-strong rounded-2xl p-6 relative overflow-hidden;
+    @apply glass-strong rounded-lg p-6 relative overflow-hidden;
   }
 }

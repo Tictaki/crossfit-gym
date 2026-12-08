@@ -70,7 +70,7 @@ const Header = ({ user, setSidebarOpen }) => {
           
             <button 
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="flex items-center gap-2 md:gap-3 p-1 rounded-2xl glass-button hover:bg-white/50 dark:hover:bg-dark-800/70 transition-all duration-300 group"
+              className="flex items-center gap-2 md:gap-3 p-1 rounded-lg glass-button hover:bg-white/50 dark:hover:bg-dark-800/70 transition-all duration-300 group"
               aria-label="Menu do perfil"
               aria-expanded={isDropdownOpen}
             >
@@ -96,7 +96,7 @@ const Header = ({ user, setSidebarOpen }) => {
 
           {/* Glass Dropdown Menu */}
           {isDropdownOpen && (
-            <div className="absolute top-full right-0 mt-3 w-56 glass-strong rounded-2xl animate-fade-in z-50 overflow-hidden border border-white/40 dark:border-white/10">
+            <div className="absolute top-full right-0 mt-3 w-56 glass-strong rounded-lg animate-fade-in z-50 overflow-hidden border border-white/40 dark:border-white/10">
               <div className="p-4 border-b border-white/30 dark:border-white/10">
                 <p className="text-sm font-bold text-dark-900 dark:text-white truncate">{user?.name}</p>
                 <p className="text-xs text-dark-500 dark:text-dark-400 truncate">{user?.email}</p>

@@ -31,7 +31,7 @@ function Shell({ children }) {
 function Message({ title, description }) {
   return (
     <Shell>
-      <div className="rounded-[2.5rem] border border-white/10 bg-white/5 backdrop-blur-xl p-8 text-center shadow-2xl">
+      <div className="rounded-[1.25rem] border border-white/10 bg-white/5 backdrop-blur-xl p-8 text-center shadow-2xl">
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-primary-500/15 text-primary-400">
           <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />

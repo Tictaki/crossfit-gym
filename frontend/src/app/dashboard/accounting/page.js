@@ -221,7 +221,7 @@ export default function AccountingPage() {
         
         <div className="flex items-center gap-3 flex-wrap">
           {/* Month filter */}
-          <div className="relative group glass-button rounded-2xl flex items-center overflow-hidden h-10 w-40">
+          <div className="relative group glass-button rounded-lg flex items-center overflow-hidden h-10 w-40">
             <div className="absolute inset-0 bg-gradient-to-r from-primary-500/10 to-primary-600/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
             <div className="pl-3.5 pointer-events-none group-hover:text-primary-500 transition-colors z-10 flex-shrink-0">
               <CalendarDaysIcon className="h-4 w-4 text-dark-400 dark:text-dark-300" />
@@ -535,7 +535,7 @@ export default function AccountingPage() {
             <h3 className="text-lg font-bold text-dark-900 dark:text-white uppercase tracking-tight mb-4">
               Dica Financeira
             </h3>
-            <div className="p-4 rounded-2xl bg-primary-500/5 border border-primary-500/20 text-sm font-medium text-dark-600 dark:text-dark-300">
+            <div className="p-4 rounded-lg bg-primary-500/5 border border-primary-500/20 text-sm font-medium text-dark-600 dark:text-dark-300">
               Mantenha as suas despesas operacionais abaixo de 40% da receita para garantir uma expansão saudável do negócio.
             </div>
           </div>
@@ -547,7 +547,7 @@ export default function AccountingPage() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-dark-950/60 backdrop-blur-xl animate-fade-in transition-all" onClick={() => setIsModalOpen(false)} />
           
-          <div className="relative w-full max-w-lg bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-t-[2.5rem] md:rounded-[2.5rem] shadow-glass-premium animate-slide-up border border-white/40 dark:border-white/10 max-h-[90dvh] overflow-y-auto">
+          <div className="relative w-full max-w-lg bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-t-[2.5rem] md:rounded-[1.25rem] shadow-glass-premium animate-slide-up border border-white/40 dark:border-white/10 max-h-[90dvh] overflow-y-auto">
             <div className="p-8 pb-0 flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-dark-900 dark:text-white">Nova Despesa</h2>
@@ -636,7 +636,7 @@ export default function AccountingPage() {
                   </button>
 
                   {isCategoryOpen && (
-                    <div className="absolute z-50 w-full mt-2 p-1 overflow-hidden bg-white/80 dark:bg-dark-900/90 backdrop-blur-xl border border-white/20 dark:border-dark-700/50 rounded-2xl shadow-xl animate-fade-in max-h-60 overflow-y-auto ring-1 ring-black/5">
+                    <div className="absolute z-50 w-full mt-2 p-1 overflow-hidden bg-white/80 dark:bg-dark-900/90 backdrop-blur-xl border border-white/20 dark:border-dark-700/50 rounded-lg shadow-xl animate-fade-in max-h-60 overflow-y-auto ring-1 ring-black/5">
                       {EXPENSE_CATEGORIES.map((cat) => (
                         <button
                           key={cat.value}
@@ -715,7 +715,7 @@ export default function AccountingPage() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-dark-950/60 backdrop-blur-xl animate-fade-in" onClick={() => setIsFixedCostModalOpen(false)} />
           
-          <div className="relative w-full max-w-lg bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[2.5rem] shadow-glass-premium animate-slide-up border border-white/40 dark:border-white/10 overflow-hidden">
+          <div className="relative w-full max-w-lg bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[1.25rem] shadow-glass-premium animate-slide-up border border-white/40 dark:border-white/10 overflow-hidden">
             <div className="p-8 pb-0 flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-dark-900 dark:text-white">Novo Custo Fixo</h2>
