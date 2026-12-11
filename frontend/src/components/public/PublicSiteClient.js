@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   PhoneIcon,
   ArrowUpRightIcon,
@@ -20,9 +21,11 @@ import { Dumbbell, MapPin } from 'lucide-react';
 import BrandDotMark from './BrandDotMark';
 import BookingModal from './BookingModal';
 import { DropdownNavigation } from '@/components/ui/dropdown-navigation';
+import { authAPI, getImageUrl } from '@/lib/api';
 import { formatCurrency } from '@/lib/utils';
 
 export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
+  const router = useRouter();
   const [activeSpaceIndex, setActiveSpaceIndex] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bookingState, setBookingState] = useState({
@@ -30,7 +33,63 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
     type: 'Aula Experimental',
     target: '',
   });
+  const [user, setUser] = useState(null);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const coachesTrackRef = useRef(null);
+  const userMenuRef = useRef(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadUser = async () => {
+      try {
+        const stored = localStorage.getItem('user');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (mounted && parsed) setUser(parsed);
+        }
+      } catch {}
+
+      try {
+        const res = await authAPI.me();
+        const me = res?.data?.user;
+        if (!mounted) return;
+        if (me) {
+          setUser(me);
+          localStorage.setItem('user', JSON.stringify(me));
+        } else {
+          setUser(null);
+          localStorage.removeItem('user');
+          localStorage.removeItem('token');
+        }
+      } catch {}
+    };
+    loadUser();
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setUserMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (e) {
+      console.error('Logout error:', e);
+    }
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setUser(null);
+    setUserMenuOpen(false);
+    setMobileMenuOpen(false);
+    router.refresh();
+  };
 
   const spaces = config.spaces?.length ? config.spaces : [];
   const activeSpace = spaces[activeSpaceIndex] || spaces[0];
