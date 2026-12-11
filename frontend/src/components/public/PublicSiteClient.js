@@ -27,7 +27,7 @@ import { Dumbbell, MapPin } from 'lucide-react';
 import BrandDotMark from './BrandDotMark';
 import BookingModal from './BookingModal';
 import { DropdownNavigation } from '@/components/ui/dropdown-navigation';
-import { authAPI, getImageUrl } from '@/lib/api';
+import { getImageUrl } from '@/lib/api';
 import { formatCurrency } from '@/lib/utils';
 
 export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
@@ -47,18 +47,36 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
   useEffect(() => {
     let mounted = true;
     const loadUser = async () => {
+      // Public site must never force auth/redirect. Only check session when a local session hint exists.
+      let hasLocalSession = false;
       try {
         const stored = localStorage.getItem('user');
+        const token = localStorage.getItem('token');
+        hasLocalSession = Boolean(stored || token);
         if (stored) {
           const parsed = JSON.parse(stored);
           if (mounted && parsed) setUser(parsed);
         }
       } catch {}
 
+      if (!hasLocalSession) return;
+
       try {
-        const res = await authAPI.me();
-        const me = res?.data?.user;
+        const res = await fetch('/api/auth/me', {
+          method: 'GET',
+          credentials: 'include',
+          headers: { Accept: 'application/json' },
+        });
         if (!mounted) return;
+        if (!res.ok) {
+          // Invalid/expired session: clear local hints but keep public site accessible.
+          setUser(null);
+          localStorage.removeItem('user');
+          localStorage.removeItem('token');
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        const me = data?.user;
         if (me) {
           setUser(me);
           localStorage.setItem('user', JSON.stringify(me));
@@ -67,7 +85,9 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           localStorage.removeItem('user');
           localStorage.removeItem('token');
         }
-      } catch {}
+      } catch {
+        // keep local user fallback if API check fails transiently
+      }
     };
     loadUser();
     return () => { mounted = false; };
