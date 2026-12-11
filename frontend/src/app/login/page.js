@@ -192,7 +192,7 @@ export default function LoginPage() {
             </form>
 
             <p className="mt-6 text-center text-sm text-gray-400">
-              N?o tem conta?{' '}
+              Não tem conta?{' '}
               <Link href="/signup" className="font-semibold text-primary-400 hover:text-primary-300 transition-colors">
                 Criar conta
               </Link>
