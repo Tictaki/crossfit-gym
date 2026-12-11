@@ -156,23 +156,84 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
             </nav>
           </div>
 
-          {/* Right Contact + Admin Link */}
+          {/* Right Contact + User */}
           <div className="flex items-center gap-3 sm:gap-5">
             {config.phone && (
               <a
                 href={`tel:${config.phone.replace(/\s+/g, '')}`}
-                className="hidden sm:inline-flex items-center gap-2 text-xs font-medium text-white/85 hover:text-primary-500 transition-colors"
+                className="hidden lg:inline-flex items-center gap-2 text-xs font-medium text-white/85 hover:text-primary-500 transition-colors"
               >
                 <span>{config.phone}</span>
                 <PhoneIcon className="h-3.5 w-3.5 text-primary-500" />
               </a>
             )}
-            <Link
-              href="/login"
-              className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-primary-500 border border-white/15 hover:border-primary-500 text-[11px] font-bold uppercase tracking-wider text-white transition-all"
-            >
-              Painel
-            </Link>
+
+            {user ? (
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((v) => !v)}
+                  className="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-all"
+                  aria-label="Menu do utilizador"
+                  aria-expanded={userMenuOpen}
+                >
+                  <div className="h-8 w-8 rounded-full overflow-hidden bg-primary-500/20 border border-white/15 flex items-center justify-center">
+                    {user.photo ? (
+                      <img src={getImageUrl(user.photo)} alt={user.name || 'Utilizador'} className="h-full w-full object-cover" />
+                    ) : (
+                      <UserCircleIcon className="h-5 w-5 text-white/90" />
+                    )}
+                  </div>
+                  <span className="hidden sm:inline text-xs font-semibold text-white/90 max-w-[120px] truncate">
+                    {(user.name || 'Utilizador').split(' ')[0]}
+                  </span>
+                  <ChevronDownIcon className={`h-3.5 w-3.5 text-white/60 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {userMenuOpen && (
+                  <div className="absolute top-full right-0 mt-3 w-60 rounded-2xl bg-black/90 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.55)] overflow-hidden z-50">
+                    <div className="px-4 py-3 border-b border-white/10">
+                      <p className="text-sm font-semibold text-white truncate">{user.name || 'Utilizador'}</p>
+                      <p className="text-xs text-white/50 truncate">{user.email || ''}</p>
+                    </div>
+                    <div className="p-2">
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                      >
+                        <Squares2X2Icon className="h-4 w-4 text-white/60" />
+                        Painel
+                      </Link>
+                      <Link
+                        href="/dashboard/settings"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                      >
+                        <Cog6ToothIcon className="h-4 w-4 text-white/60" />
+                        Defini??es
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-300 hover:bg-red-500/10 hover:text-red-200 transition-colors"
+                      >
+                        <ArrowLeftStartOnRectangleIcon className="h-4 w-4" />
+                        Sair
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-primary-500 border border-white/15 hover:border-primary-500 text-[11px] font-bold uppercase tracking-wider text-white transition-all"
+              >
+                <ArrowRightOnRectangleIcon className="h-4 w-4" />
+                <span>Login</span>
+              </Link>
+            )}
           </div>
         </header>
 
@@ -204,9 +265,24 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
               <a href="#eventos" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary-500">
                 Eventos
               </a>
-              <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="text-primary-500">
-                Aceder ao Painel →</Link>
-            </div>
+                            {user ? (
+                <>
+                  <div className="pt-4 border-t border-white/10">
+                    <p className="text-sm font-semibold text-white">{user.name || 'Utilizador'}</p>
+                    <p className="text-xs text-white/50 mt-1">{user.email || ''}</p>
+                  </div>
+                  <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className="text-primary-500">
+                    Painel
+                  </Link>
+                  <button type="button" onClick={handleLogout} className="text-left text-white/80 hover:text-primary-500">
+                    Sair
+                  </button>
+                </>
+              ) : (
+                <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="text-primary-500">
+                  Login
+                </Link>
+              )}</div>
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
