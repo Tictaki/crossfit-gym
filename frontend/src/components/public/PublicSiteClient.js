@@ -16,6 +16,12 @@ import {
   MapPinIcon,
   ClockIcon,
   CheckIcon,
+  UserCircleIcon,
+  ArrowRightOnRectangleIcon,
+  ArrowLeftStartOnRectangleIcon,
+  Cog6ToothIcon,
+  Squares2X2Icon,
+  ChevronDownIcon,
 } from '@heroicons/react/24/outline';
 import { Dumbbell, MapPin } from 'lucide-react';
 import BrandDotMark from './BrandDotMark';
