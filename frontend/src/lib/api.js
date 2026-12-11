@@ -70,6 +70,7 @@ api.interceptors.response.use(
 // Auth API
 export const authAPI = {
   login: (email, password) => api.post('/auth/login', { email, password }),
+  signup: ({ name, email, password }) => api.post('/auth/signup', { name, email, password }),
   logout: () => api.post('/auth/logout'),
   me: () => api.get('/auth/me'),
 };

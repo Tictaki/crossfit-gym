@@ -191,6 +191,13 @@ export default function LoginPage() {
               </button>
             </form>
 
+            <p className="mt-6 text-center text-sm text-gray-400">
+              N?o tem conta?{' '}
+              <Link href="/signup" className="font-semibold text-primary-400 hover:text-primary-300 transition-colors">
+                Criar conta
+              </Link>
+            </p>
+
           </div>
 
           {/* Footer */}
