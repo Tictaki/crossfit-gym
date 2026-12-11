@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authAPI } from '@/lib/api';
-import { UserIcon, LockClosedIcon, ArrowRightIcon, SparklesIcon } from '@heroicons/react/24/outline';
+import { UserIcon, LockClosedIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -114,10 +114,6 @@ export default function LoginPage() {
                  </div>
               </div>
 
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary-500/10 rounded-full border border-primary-500/20 mb-4">
-                <SparklesIcon className="h-4 w-4 text-primary-400" />
-                <span className="text-xs font-bold text-primary-300 uppercase tracking-wider">Acesso Seguro</span>
-              </div>
               <h2 className="text-3xl font-black text-white mb-2">Bem-vindo!</h2>
               <p className="text-gray-400 font-medium">Inicie sessão para continuar</p>
             </div>
