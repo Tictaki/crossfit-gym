@@ -17,6 +17,7 @@ export default function DashboardLayout({ children }) {
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [backgroundImage, setBackgroundImage] = useState(null);
+  const [bgOverlayOpacity, setBgOverlayOpacity] = useState(3.75);
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -105,10 +106,28 @@ export default function DashboardLayout({ children }) {
       if (response.data?.background_image) {
         setBackgroundImage(getImageUrl(response.data.background_image));
       }
+      if (response.data?.background_overlay_opacity !== undefined && response.data?.background_overlay_opacity !== null && response.data?.background_overlay_opacity !== '') {
+        const n = Number(response.data.background_overlay_opacity);
+        if (!Number.isNaN(n)) setBgOverlayOpacity(Math.min(100, Math.max(0, n)));
+      }
     } catch (error) {
       console.error('Error loading settings:', error);
     }
   };
+
+  useEffect(() => {
+    const handleSettingsUpdate = (e) => {
+      if (e.detail?.key === 'background_overlay_opacity') {
+        const n = Number(e.detail?.value);
+        if (!Number.isNaN(n)) setBgOverlayOpacity(Math.min(100, Math.max(0, n)));
+      }
+      if (e.detail?.key === 'background_image') {
+        setBackgroundImage(e.detail?.value ? getImageUrl(e.detail.value) : null);
+      }
+    };
+    window.addEventListener('settingsUpdate', handleSettingsUpdate);
+    return () => window.removeEventListener('settingsUpdate', handleSettingsUpdate);
+  }, []);
 
   if (loading) {
     return (
@@ -127,11 +146,12 @@ export default function DashboardLayout({ children }) {
       {/* Background Image */}
       {backgroundImage && (
         <div
-          className="fixed inset-0 z-0 opacity-[0.0375] dark:opacity-[0.025] pointer-events-none transition-opacity duration-1000"
+          className="fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000"
           style={{
             backgroundImage: `url('${backgroundImage}')`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
+            opacity: Math.min(1, Math.max(0, (Number(bgOverlayOpacity) || 0) / 100)) * (isDarkMode ? 0.67 : 1),
           }}
         />
       )}

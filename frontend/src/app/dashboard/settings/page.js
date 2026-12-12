@@ -28,6 +28,8 @@ export default function SettingsPage() {
   const [gymName, setGymName] = useState('Crosstraining Gym');
   const [gymLogo, setGymLogo] = useState(null);
   const [isUpdatingInfo, setIsUpdatingInfo] = useState(false);
+  const [bgOverlayOpacity, setBgOverlayOpacity] = useState(3.75);
+  const [savingOverlay, setSavingOverlay] = useState(false);
 
   // User profile state
   const [userData, setUserData] = useState(null);
@@ -117,6 +119,10 @@ export default function SettingsPage() {
       }
       if (response.data.gym_logo) {
         setGymLogo(response.data.gym_logo);
+      }
+      if (response.data.background_overlay_opacity !== undefined && response.data.background_overlay_opacity !== null && response.data.background_overlay_opacity !== '') {
+        const n = Number(response.data.background_overlay_opacity);
+        if (!Number.isNaN(n)) setBgOverlayOpacity(Math.min(100, Math.max(0, n)));
       }
     } catch (error) {
       console.error('Error loading settings:', error);
@@ -222,6 +228,21 @@ export default function SettingsPage() {
     } catch (error) {
       console.error('Error downloading backup:', error);
       toast.error('Erro ao descarregar cópia de segurança.');
+    }
+  };
+
+  const handleOverlaySave = async (value = bgOverlayOpacity) => {
+    const n = Math.min(100, Math.max(0, Number(value)));
+    try {
+      setSavingOverlay(true);
+      await settingsAPI.updateSetting('background_overlay_opacity', String(n));
+      window.dispatchEvent(new CustomEvent('settingsUpdate', { detail: { key: 'background_overlay_opacity', value: n } }));
+      toast.success('Transparência do fundo atualizada.');
+    } catch (error) {
+      console.error('Error saving overlay opacity:', error);
+      toast.error('Erro ao salvar transparência do fundo.');
+    } finally {
+      setSavingOverlay(false);
     }
   };
 
@@ -456,10 +477,39 @@ export default function SettingsPage() {
                 </div>
               </div>
               
-              <div className="flex-1 space-y-2">
+              <div className="flex-1 space-y-3">
                 <p className="text-xs text-dark-400 dark:text-dark-300 leading-relaxed">
                   Recomendamos imagens de alta resolução (Full HD ou 4K). O sistema aplicará efeitos de desfoque.
                 </p>
+
+                {userRole === 'ADMIN' && (
+                  <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div className="flex items-center justify-between gap-4 mb-2">
+                      <label className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-dark-300">Transparência do fundo (overlay)</label>
+                      <span className="text-xs font-semibold text-primary-500">{Math.round(bgOverlayOpacity)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value={bgOverlayOpacity}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        setBgOverlayOpacity(v);
+                        window.dispatchEvent(new CustomEvent('settingsUpdate', { detail: { key: 'background_overlay_opacity', value: v } }));
+                      }}
+                      onMouseUp={(e) => handleOverlaySave(e.currentTarget.value)}
+                      onTouchEnd={(e) => handleOverlaySave(e.currentTarget.value)}
+                      className="w-full accent-primary-500"
+                    />
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-dark-400 dark:text-dark-300">
+                      <span>Mais transparente</span>
+                      <span>{savingOverlay ? 'A guardar...' : 'Mais visível'}</span>
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex items-center gap-4">
                   {uploadingBackground && (
                     <div className="flex items-center gap-2 text-primary-500 text-xs font-bold animate-pulse">
