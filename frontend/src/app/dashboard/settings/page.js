@@ -45,17 +45,23 @@ export default function SettingsPage() {
   const [userRole, setUserRole] = useState(null);
 
   useEffect(() => {
-    loadSettings();
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       const parsedUser = JSON.parse(storedUser);
       setUserData(parsedUser);
       setUserRole(parsedUser.role);
+      if (parsedUser.role !== 'ADMIN') {
+        router.replace(parsedUser.role === 'MEMBER' ? '/dashboard/members' : '/dashboard');
+        return;
+      }
       setProfileData({
         ...profileData,
         name: parsedUser.name || '',
         email: parsedUser.email || '',
       });
+      loadSettings();
+    } else {
+      router.replace('/login');
     }
   }, []);
 

@@ -18,11 +18,11 @@ export async function POST(request) {
   let user;
   try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
   try {
-    const { key, value } = await request.json();
-    if (!key || value === undefined) return NextResponse.json({ error: 'key and value are required' }, { status: 400 });
-    if (key === 'background_overlay_opacity' && user.role !== 'ADMIN') {
+    if (user.role !== 'ADMIN') {
       return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
     }
+    const { key, value } = await request.json();
+    if (!key || value === undefined) return NextResponse.json({ error: 'key and value are required' }, { status: 400 });
     const setting = await prisma.setting.upsert({ where: { key }, update: { value: String(value) }, create: { key, value: String(value) } });
     return NextResponse.json(setting);
   } catch (error) {

@@ -76,7 +76,7 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
   const filteredNavigation = useMemo(() => {
     return navigation.filter(item => {
       if (user?.role === 'RECEPTIONIST') {
-        return !['Dashboard', 'Contabilidade', 'Relatórios', 'Pagamentos', 'Utilizadores', 'Site Público'].includes(item.name);
+        return !['Dashboard', 'Contabilidade', 'Relatórios', 'Pagamentos', 'Utilizadores', 'Site Público', 'Configurações'].includes(item.name);
       }
       if (user?.role === 'MEMBER') {
         return ['Clientes / Membros', 'Presenças'].includes(item.name);

@@ -12,7 +12,9 @@ async function getSettingValue(key) {
 }
 
 export async function POST(request) {
-  try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  let user;
+  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  if (user.role !== 'ADMIN') return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   try {
     const contentType = request.headers.get('content-type') || '';
     let body, photoUrl = null, key = 'background_image';
@@ -46,7 +48,9 @@ export async function POST(request) {
 }
 
 export async function DELETE(request) {
-  try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  let user;
+  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  if (user.role !== 'ADMIN') return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   try {
     const { searchParams } = request.nextUrl;
     const key = searchParams.get('key') || 'background_image';
