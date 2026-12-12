@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { authAPI } from '@/lib/api';
-import { UserIcon, LockClosedIcon, ArrowRightIcon, EnvelopeIcon } from '@heroicons/react/24/outline';
+import { UserIcon, LockClosedIcon, ArrowRightIcon, EnvelopeIcon, EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 
 export default function SignupPage() {
@@ -14,6 +14,8 @@ export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
@@ -200,14 +202,23 @@ export default function SignupPage() {
                   <div className="relative flex items-center">
                     <LockClosedIcon className="absolute left-4 h-5 w-5 text-gray-400 group-hover:text-primary-400 transition-colors" />
                     <input
-                      type="password"
+                      type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="input-glass pl-12"
-                      placeholder="Mínimo 6 caracteres"
+                      className="input-glass pl-12 pr-12"
+                      placeholder="********"
                       required
                       minLength={6}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-3 p-2 text-gray-400 hover:text-white transition-colors"
+                      aria-label={showPassword ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
+                      title={showPassword ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
+                    >
+                      {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -219,14 +230,23 @@ export default function SignupPage() {
                   <div className="relative flex items-center">
                     <LockClosedIcon className="absolute left-4 h-5 w-5 text-gray-400 group-hover:text-primary-400 transition-colors" />
                     <input
-                      type="password"
+                      type={showConfirmPassword ? 'text' : 'password'}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="input-glass pl-12"
-                      placeholder="Repita a palavra-passe"
+                      className="input-glass pl-12 pr-12"
+                      placeholder="********"
                       required
                       minLength={6}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((v) => !v)}
+                      className="absolute right-3 p-2 text-gray-400 hover:text-white transition-colors"
+                      aria-label={showConfirmPassword ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
+                      title={showConfirmPassword ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
+                    >
+                      {showConfirmPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+                    </button>
                   </div>
                 </div>
               </div>
