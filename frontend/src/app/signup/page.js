@@ -98,7 +98,7 @@ export default function SignupPage() {
           </h1>
 
           <p className="text-xl text-gray-300 text-center leading-relaxed mb-8 font-light">
-            Crie a sua conta para aceder ao sistema de gestão do ginásio
+            Disciplina hoje, Liberdade amanhã
           </p>
 
           <div className="flex flex-wrap gap-3 justify-center">
@@ -231,7 +231,7 @@ export default function SignupPage() {
                 className="relative w-full mt-8 group overflow-hidden"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-primary-600 via-primary-500 to-red-500 rounded-2xl blur-lg opacity-75 group-hover:opacity-100 transition-opacity" />
-                <div className="relative bg-gradient-to-r from-primary-600 to-red-500 rounded-2xl py-4 px-6 font-bold text-white shadow-xl transform group-hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3">
+                <div className="relative bg-gradient-to-r from-primary-600 to-red-500 rounded-2xl py-3 px-[18px] font-bold text-white shadow-xl transform group-hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3">
                   {loading ? (
                     <>
                       <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -272,7 +272,7 @@ export default function SignupPage() {
               href="/"
               className="inline-block text-xs font-semibold text-gray-300 hover:text-primary-400 transition-colors"
             >
-              ← Ver Site Público
+              ← Voltar ao site Site Público
             </Link>
             <p className="text-gray-500 text-xs font-medium">
               (c) 2026 Crosstraining Gym. Powered by <span className="text-primary-400 font-bold">IDesignmoz</span>
