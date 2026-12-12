@@ -160,8 +160,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
               className="w-full h-full object-cover object-center scale-[1.02] brightness-[0.68] contrast-[1.08]"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/35 to-black" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(245,7,7,0.18),transparent_55%)]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/50" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(245,7,7,0.09),transparent_55%)]" />
         </div>
 
         {/* Floating Top Navigation */}
@@ -530,8 +530,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
               className="w-full h-full object-cover object-center brightness-[0.55] contrast-[1.12]"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-black via-black/45 to-black" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(245,7,7,0.16),transparent_60%)]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-black/50" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(245,7,7,0.08),transparent_60%)]" />
         </div>
 
         <p className="relative z-10 text-[11px] sm:text-xs text-white/75 text-center max-w-md tracking-wide">
@@ -616,7 +616,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                     className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 brightness-[0.82]"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/20 to-black/30" />
 
                 <div className="relative z-10 h-full p-5 sm:p-7 flex flex-col justify-between">
                   {/* Card Top */}
@@ -721,7 +721,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 className="w-full h-full object-cover object-center brightness-[0.65] transition-opacity duration-500"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/25 to-black/90" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/15 to-black/45" />
           </div>
 
           {/* Top Bar */}
@@ -805,7 +805,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                           alt={space.name}
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
                         <span className="absolute bottom-2 left-2.5 right-2.5 text-[10px] font-bold uppercase tracking-wider text-white truncate">
                           {space.name}
                         </span>
