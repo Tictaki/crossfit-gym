@@ -127,7 +127,7 @@ export default function DashboardLayout({ children }) {
       {/* Background Image */}
       {backgroundImage && (
         <div
-          className="fixed inset-0 z-0 opacity-15 dark:opacity-10 pointer-events-none transition-opacity duration-1000"
+          className="fixed inset-0 z-0 opacity-[0.0375] dark:opacity-[0.025] pointer-events-none transition-opacity duration-1000"
           style={{
             backgroundImage: `url('${backgroundImage}')`,
             backgroundSize: 'cover',
