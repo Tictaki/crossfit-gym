@@ -153,6 +153,13 @@ export default function UsersPage() {
         </span>
       );
     }
+    if (role === 'MEMBER') {
+      return (
+        <span className="badge bg-emerald-100 text-emerald-700 border-emerald-200 flex items-center gap-1">
+          <UserIcon className="h-3 w-3" /> Membro
+        </span>
+      );
+    }
     return (
       <span className="badge bg-blue-100 text-blue-700 border-blue-200 flex items-center gap-1">
         <UserIcon className="h-3 w-3" /> Staff
@@ -308,7 +315,19 @@ export default function UsersPage() {
 
               <div className="space-y-2">
                 <label className="text-[10px] font-bold text-dark-400 dark:text-dark-300 uppercase tracking-widest px-2">Função / Permissões</label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, role: 'MEMBER' })}
+                    className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 ${
+                      formData.role === 'MEMBER'
+                        ? 'border-emerald-500 bg-emerald-500/5 text-emerald-600'
+                        : 'border-transparent bg-dark-50 dark:bg-dark-800 text-dark-400'
+                    }`}
+                  >
+                    <UserIcon className="h-6 w-6" />
+                    <span className="font-bold text-xs">MEMBRO</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, role: 'RECEPTIONIST' })}

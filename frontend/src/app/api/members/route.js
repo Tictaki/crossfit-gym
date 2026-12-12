@@ -10,7 +10,12 @@ import { grantCreditBatch } from '@/lib/credits';
 import { ensureQrCredential } from '@/lib/qr-card';
 
 export async function GET(request) {
-  try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  let user;
+  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  if (user.role === 'MEMBER') {
+    const me = await prisma.member.findFirst({ where: { email: user.email }, include: { plan: true }, orderBy: { createdAt: 'desc' } });
+    return NextResponse.json({ members: me ? [me] : [], pagination: { total: me ? 1 : 0, page: 1, limit: 20, pages: me ? 1 : 0 } });
+  }
 
   try {
     try { await updateMemberStatuses(); } catch {}

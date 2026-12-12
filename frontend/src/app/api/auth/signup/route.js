@@ -79,14 +79,13 @@ export async function POST(request) {
       where: { email: user.email || email },
       update: {
         name,
-        ...(isAdminEmail ? { role: 'ADMIN' } : {}),
       },
       create: {
         id: user.id,
         email: user.email || email,
         name,
         password: '',
-        role: isAdminEmail ? 'ADMIN' : 'RECEPTIONIST',
+        role: isAdminEmail ? 'ADMIN' : 'MEMBER',
       },
       select: { id: true, name: true, email: true, role: true, photo: true },
     });

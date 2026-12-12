@@ -66,6 +66,7 @@ export async function PUT(request, { params }) {
     }
 
     const { name, email, role, password } = body;
+    if (role && !['ADMIN','RECEPTIONIST','MEMBER'].includes(role)) return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
     const updateData = { name, email, role };
     if (password) updateData.password = await bcrypt.hash(password, 10);
     if (photoUrl) updateData.photo = photoUrl;

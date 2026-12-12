@@ -67,17 +67,11 @@ export async function GET(request) {
             name: user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0],
             photo: user.user_metadata?.avatar_url || null,
             password: '', // Password not used for OAuth
-            role: isAdminEmail ? 'ADMIN' : 'RECEPTIONIST'
+            role: isAdminEmail ? 'ADMIN' : 'MEMBER'
           }
         });
       } else {
-        // Update Admin role if it was a legacy regular user
-        if (isAdminEmail && dbUser.role !== 'ADMIN') {
-          dbUser = await prisma.user.update({
-            where: { id: dbUser.id },
-            data: { role: 'ADMIN' }
-          });
-        }
+        // Role promotion is managed only by admins.
         // Update photo if we have it from Google and we didn't have one
         if (!dbUser.photo && user.user_metadata?.avatar_url) {
            await prisma.user.update({

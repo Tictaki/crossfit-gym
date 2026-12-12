@@ -8,7 +8,8 @@ import { replaceFile, deleteFile } from '@/lib/storage';
 import { getCreditState } from '@/lib/credits';
 
 export async function GET(request, { params }) {
-  try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  let user;
+  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
 
   try {
     const now = new Date();
@@ -33,6 +34,9 @@ export async function GET(request, { params }) {
     ]);
 
     if (!member) return NextResponse.json({ error: 'Member not found' }, { status: 404 });
+    if (user.role === 'MEMBER' && member.email !== user.email) {
+      return NextResponse.json({ error: 'Acesso negado' }, { status: 403 });
+    }
 
     const granted = creditTotals._sum?.creditsGranted ?? 0;
     const used = creditTotals._sum?.creditsUsed ?? 0;

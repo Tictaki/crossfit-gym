@@ -290,6 +290,7 @@ model FixedCost {
 enum Role {
   ADMIN
   RECEPTIONIST
+  MEMBER
 }
 
 enum Gender {

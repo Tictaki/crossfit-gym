@@ -45,6 +45,7 @@ export async function POST(request) {
 
     const { name, email, password, role } = body;
     if (!name || !email || !password || !role) return NextResponse.json({ error: 'Missing required fields', required: ['name', 'email', 'password', 'role'] }, { status: 400 });
+    if (!['ADMIN','RECEPTIONIST','MEMBER'].includes(role)) return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = await prisma.user.create({ 

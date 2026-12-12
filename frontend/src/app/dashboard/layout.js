@@ -38,6 +38,9 @@ export default function DashboardLayout({ children }) {
           const fetchedUser = response.data.user;
           localStorage.setItem('user', JSON.stringify(fetchedUser));
           setUser(fetchedUser);
+          if (fetchedUser.role === 'MEMBER' && window.location.pathname === '/dashboard') {
+            router.replace('/dashboard/members');
+          }
           loadSettings();
         } else if (storedUser) {
           // Fallback to local storage if API check specifically didn't return a user but we have one
