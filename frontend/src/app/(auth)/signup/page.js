@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { authAPI } from '@/lib/api';
 import { UserIcon, LockClosedIcon, ArrowRightIcon, EnvelopeIcon } from '@heroicons/react/24/outline';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
@@ -113,7 +114,12 @@ export default function SignupPage() {
 
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8 relative">
         <div className="w-full max-w-md relative z-10">
-          <div className="bg-white/10 backdrop-blur-2xl rounded-xl p-6 sm:p-10 border border-white/20 shadow-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="bg-white/10 backdrop-blur-2xl rounded-xl p-6 sm:p-10 border border-white/20 shadow-2xl"
+          >
             <div className="mb-8 text-center">
               <div className="lg:hidden flex justify-center mb-6">
                 <div className="relative group">
@@ -265,7 +271,7 @@ export default function SignupPage() {
                 Iniciar sessão
               </Link>
             </p>
-          </div>
+          </motion.div>
 
           <div className="text-center mt-6 space-y-2">
             <Link

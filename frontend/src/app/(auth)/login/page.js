@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { authAPI } from '@/lib/api';
 import { UserIcon, LockClosedIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
@@ -80,7 +81,8 @@ export default function LoginPage() {
           </h1>
           
           <p className="text-xl text-gray-300 text-center leading-relaxed mb-8 font-light">
-            Disciplina hoje, Liberdade amanhã          </p>
+            Sistema de gest?o premium para controlo total do seu gin?sio
+          </p>
 
           {/* Feature Pills */}
           <div className="flex flex-wrap gap-3 justify-center">
@@ -97,7 +99,12 @@ export default function LoginPage() {
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8 relative">
         <div className="w-full max-w-md relative z-10">
           {/* Glass Card */}
-          <div className="bg-white/10 backdrop-blur-2xl rounded-xl p-6 sm:p-10 border border-white/20 shadow-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="bg-white/10 backdrop-blur-2xl rounded-xl p-6 sm:p-10 border border-white/20 shadow-2xl"
+          >
             {/* Header */}
             <div className="mb-8 text-center">
               {/* Mobile Logo */}
@@ -161,7 +168,7 @@ export default function LoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="input-glass pl-12"
-                      placeholder="••••••••"
+                      placeholder="????????"
                       required
                     />
                   </div>
@@ -210,7 +217,7 @@ export default function LoginPage() {
               </Link>
             </p>
 
-          </div>
+          </motion.div>
 
           {/* Footer */}
           <div className="text-center mt-6 space-y-2">
