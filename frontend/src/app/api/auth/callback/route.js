@@ -4,6 +4,32 @@ import prisma from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
+async function ensureMemberForUser({ id, name, email }) {
+  if (!email) return;
+  const existing = await prisma.member.findFirst({ where: { email } });
+  if (existing) return existing;
+
+  // Member schema requires phone (unique), birthDate and gender. Use safe placeholders
+  // for self-signup accounts; staff can complete the profile later.
+  const placeholderPhone = `PENDENTE-${String(id).replace(/-/g, '').slice(0, 16)}`;
+  try {
+    return await prisma.member.create({
+      data: {
+        name: name || email.split('@')[0],
+        email,
+        phone: placeholderPhone,
+        birthDate: new Date('2000-01-01T00:00:00.000Z'),
+        gender: 'MALE',
+        status: 'INACTIVE',
+        notes: 'Conta criada automaticamente no registo online. Completar perfil na receção.',
+      },
+    });
+  } catch (e) {
+    console.warn('ensureMemberForUser skipped:', e?.message || e);
+    return null;
+  }
+}
+
 export async function GET(request) {
   try {
     const { searchParams, origin } = new URL(request.url);
@@ -60,6 +86,13 @@ export async function GET(request) {
            });
         }
       }
+
+      // Default: new public users also get a member account/profile.
+      await ensureMemberForUser({
+        id: user.id,
+        name: dbUser?.name || user.user_metadata?.full_name || user.email?.split('@')[0],
+        email: user.email,
+      });
 
       // Successful OAuth flow and Sync
       // Forward to next route which will be /dashboard
