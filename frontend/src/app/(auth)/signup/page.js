@@ -115,9 +115,9 @@ export default function SignupPage() {
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8 relative">
         <div className="w-full max-w-md relative z-10">
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            initial={{ opacity: 0, y: 10, scale: 0.995 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="bg-white/10 backdrop-blur-2xl rounded-xl p-6 sm:p-10 border border-white/20 shadow-2xl"
           >
             <div className="mb-8 text-center">
