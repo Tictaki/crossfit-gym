@@ -5,21 +5,47 @@ import prisma from '@/lib/prisma';
 import { requireAuth } from '@/lib/auth';
 import { notify } from '@/lib/notifier';
 import { replaceFile, deleteFile } from '@/lib/storage';
+import { getCreditState } from '@/lib/credits';
 
 export async function GET(request, { params }) {
   try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
 
   try {
-    const member = await prisma.member.findUnique({
-      where: { id: params.id },
-      include: {
-        plan: true,
-        payments: { include: { plan: true, user: { select: { name: true } } }, orderBy: { paymentDate: 'desc' } },
-        checkins: { orderBy: { checkinDatetime: 'desc' }, take: 50 }
-      }
-    });
+    const now = new Date();
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    const monthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+
+    const [member, creditState, monthCheckinsCount, creditTotals] = await Promise.all([
+      prisma.member.findUnique({
+        where: { id: params.id },
+        include: {
+          plan: true,
+          payments: { include: { plan: true, user: { select: { name: true } } }, orderBy: { paymentDate: 'desc' } },
+          checkins: { orderBy: { checkinDatetime: 'desc' }, take: 200 }
+        }
+      }),
+      getCreditState(prisma, params.id, now),
+      prisma.checkin.count({ where: { memberId: params.id, checkinDatetime: { gte: monthStart, lt: monthEnd } } }),
+      prisma.memberCreditBatch.aggregate({
+        where: { memberId: params.id, expiresAt: { gt: now } },
+        _sum: { creditsGranted: true, creditsUsed: true },
+      }),
+    ]);
+
     if (!member) return NextResponse.json({ error: 'Member not found' }, { status: 404 });
-    return NextResponse.json(member);
+
+    const granted = creditTotals._sum?.creditsGranted ?? 0;
+    const used = creditTotals._sum?.creditsUsed ?? 0;
+
+    return NextResponse.json({
+      ...member,
+      creditState: {
+        ...creditState,
+        granted,
+        used,
+        monthCheckinsCount,
+      },
+    });
   } catch (error) {
     console.error('Error fetching member:', error);
     return NextResponse.json({ error: 'Erro ao carregar membro', message: error.message }, { status: 500 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { membersAPI, plansAPI, paymentsAPI, getImageUrl } from '@/lib/api';
@@ -22,7 +22,10 @@ import {
   ShareIcon,
   EyeIcon,
   DocumentMagnifyingGlassIcon,
-  XMarkIcon
+  XMarkIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FireIcon,
 } from '@heroicons/react/24/outline';
 import { useToast } from '@/context/ToastContext';
 import { useConfirm } from '@/context/ConfirmModalContext';
@@ -44,6 +47,10 @@ export default function MemberDetailsPage({ params }) {
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
 
   // QR Card State
   const [isQrOpen, setIsQrOpen] = useState(false);
@@ -346,6 +353,146 @@ export default function MemberDetailsPage({ params }) {
         </div>
       </div>
 
+
+      {/* Member panel: calendar + progress + balances */}
+      {(() => {
+        const credit = member.creditState || {};
+        const balance = credit.balance ?? 0;
+        const granted = credit.granted ?? 0;
+        const used = credit.used ?? 0;
+        const monthCount = credit.monthCheckinsCount ?? 0;
+        const monthTarget = Number(member.plan?.creditsPerPeriod) > 0 ? Number(member.plan.creditsPerPeriod) : 12;
+        const monthPct = Math.min(1, monthTarget ? monthCount / monthTarget : 0);
+        const balancePct = Math.min(1, granted ? balance / granted : 0);
+        const validityPct = (() => {
+          if (!member.expirationDate) return 0;
+          const start = member.startDate ? new Date(member.startDate).getTime() : (member.plan?.durationDays ? new Date(member.expirationDate).getTime() - member.plan.durationDays*86400000 : null);
+          if (!start) return 0;
+          const end = new Date(member.expirationDate).getTime();
+          const now = Date.now();
+          if (end <= start) return 0;
+          return Math.max(0, Math.min(1, (end - now) / (end - start)));
+        })();
+        const ring = (pct, color, label, value, sub) => {
+          const r = 34;
+          const c = 2 * Math.PI * r;
+          const off = c * (1 - pct);
+          return (
+            <div className="flex flex-col items-center gap-2">
+              <div className="relative h-24 w-24">
+                <svg viewBox="0 0 80 80" className="h-24 w-24 -rotate-90">
+                  <circle cx="40" cy="40" r={r} stroke="currentColor" className="text-white/10" strokeWidth="8" fill="none" />
+                  <circle cx="40" cy="40" r={r} stroke={color} strokeWidth="8" fill="none" strokeLinecap="round"
+                    strokeDasharray={c} strokeDashoffset={off} style={{ transition: 'stroke-dashoffset .6s ease' }} />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-lg font-bold text-white">{value}</span>
+                </div>
+              </div>
+              <div className="text-center">
+                <p className="text-xs font-semibold text-gray-200">{label}</p>
+                <p className="text-[11px] text-gray-400">{sub}</p>
+              </div>
+            </div>
+          );
+        };
+
+        const month = calendarMonth;
+        const year = month.getFullYear();
+        const m = month.getMonth();
+        const firstDay = new Date(year, m, 1);
+        const startWeekday = (firstDay.getDay() + 6) % 7; // Monday=0
+        const daysInMonth = new Date(year, m + 1, 0).getDate();
+        const byDate = new Map();
+        (member.checkins || []).forEach((c) => {
+          const d = new Date(c.checkinDatetime);
+          const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          byDate.set(key, (byDate.get(key) || 0) + 1);
+        });
+        const cells = [];
+        for (let i=0;i<startWeekday;i++) cells.push(null);
+        for (let day=1; day<=daysInMonth; day++) cells.push(day);
+        const monthLabel = month.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
+        const today = new Date();
+        const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+        return (
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div className="card-glass p-6 xl:col-span-1">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <FireIcon className="h-5 w-5 text-primary-500" />
+                  Progresso do membro
+                </h3>
+                <span className="text-xs text-gray-400">este mês</span>
+              </div>
+              <div className="flex items-start justify-around gap-2">
+                {ring(monthPct, '#f50707', 'Presenças', String(monthCount), `meta ${monthTarget}/mês`)}
+                {ring(balancePct, '#22c55e', 'Créditos', String(balance), granted ? `de ${granted} disponíveis` : 'sem plano ativo')}
+                {ring(validityPct, '#3b82f6', 'Validade', member.expirationDate ? `${Math.max(0, Math.ceil((new Date(member.expirationDate)-Date.now())/86400000))}d` : '—', member.expirationDate ? 'dias restantes' : 'sem expiração')}
+              </div>
+              <div className="mt-5 grid grid-cols-3 gap-3 text-center">
+                <div className="rounded-xl bg-white/5 border border-white/10 p-3">
+                  <p className="text-[11px] text-gray-400 uppercase tracking-wide">Saldo</p>
+                  <p className="text-xl font-bold text-white">{balance}</p>
+                </div>
+                <div className="rounded-xl bg-white/5 border border-white/10 p-3">
+                  <p className="text-[11px] text-gray-400 uppercase tracking-wide">Usados</p>
+                  <p className="text-xl font-bold text-white">{used}</p>
+                </div>
+                <div className="rounded-xl bg-white/5 border border-white/10 p-3">
+                  <p className="text-[11px] text-gray-400 uppercase tracking-wide">Válido até</p>
+                  <p className="text-sm font-semibold text-white mt-1">{credit.validUntil ? new Date(credit.validUntil).toLocaleDateString('pt-PT') : '—'}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="card-glass p-6 xl:col-span-2">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                    <CalendarIcon className="h-5 w-5 text-primary-500" />
+                    Calendário de presenças
+                  </h3>
+                  <p className="text-xs text-gray-400 mt-1 capitalize">{monthLabel}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setCalendarMonth(new Date(year, m - 1, 1))} className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300" aria-label="Mês anterior">
+                    <ChevronLeftIcon className="h-4 w-4" />
+                  </button>
+                  <button type="button" onClick={() => setCalendarMonth(new Date(today.getFullYear(), today.getMonth(), 1))} className="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-gray-300">Hoje</button>
+                  <button type="button" onClick={() => setCalendarMonth(new Date(year, m + 1, 1))} className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300" aria-label="Próximo mês">
+                    <ChevronRightIcon className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-7 gap-2 text-center mb-2">
+                {['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((d) => (
+                  <div key={d} className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 py-1">{d}</div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-2">
+                {cells.map((day, idx) => {
+                  if (!day) return <div key={`e-${idx}`} className="h-14 rounded-xl bg-transparent" />;
+                  const key = `${year}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                  const count = byDate.get(key) || 0;
+                  const isToday = key === todayKey;
+                  return (
+                    <div key={key} className={`h-14 rounded-xl border flex flex-col items-center justify-center relative ${count ? 'bg-primary-500/20 border-primary-500/40' : 'bg-white/[0.03] border-white/10'} ${isToday ? 'ring-1 ring-white/40' : ''}`}>
+                      <span className={`text-sm font-medium ${count ? 'text-white' : 'text-gray-400'}`}>{day}</span>
+                      {count > 0 && <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary-400" />}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-4 flex items-center gap-4 text-xs text-gray-400">
+                <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-primary-400" /> Dia com presença</span>
+                <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-white/20" /> Sem presença</span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Profile & Plan */}
         <div className="space-y-6">
