@@ -11,7 +11,7 @@ const mockSupabaseClient = {
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
     signInWithOAuth: async () => ({ 
       data: { url: '#' }, 
-      error: { message: 'Configuração do Supabase ausente. Verifique as variáveis de ambiente.' } 
+      error: { message: 'Configura??o do Supabase ausente. Verifique as vari?veis de ambiente.' } 
     }),
   },
   storage: { from: () => ({ upload: async () => ({ error: new Error('Mock client') }) }) },

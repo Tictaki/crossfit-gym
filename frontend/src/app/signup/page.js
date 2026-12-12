@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authAPI } from '@/lib/api';
 import { UserIcon, LockClosedIcon, ArrowRightIcon, EnvelopeIcon } from '@heroicons/react/24/outline';
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -245,6 +246,18 @@ export default function SignupPage() {
                 </div>
               </button>
             </form>
+
+            {/* Divider */}
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <div className="flex-1 h-px bg-gradient-to-r from-transparent to-white/20"></div>
+              <span className="text-gray-400 text-xs font-medium uppercase tracking-wider">Ou continue com</span>
+              <div className="flex-1 h-px bg-gradient-to-l from-transparent to-white/20"></div>
+            </div>
+
+            {/* Google Auth */}
+            <div className="mt-6">
+              <GoogleAuthButton isSignup={true} />
+            </div>
 
             <p className="mt-6 text-center text-sm text-gray-400">
               Já tem conta?{' '}

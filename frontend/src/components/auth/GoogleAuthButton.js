@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { SparklesIcon } from '@heroicons/react/24/outline'; // Or use an SVG for Google logo
 
 export default function GoogleAuthButton({ isSignup = false }) {
   const [loading, setLoading] = useState(false);
