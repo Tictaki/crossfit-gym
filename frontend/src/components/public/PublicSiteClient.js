@@ -43,6 +43,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const coachesTrackRef = useRef(null);
   const userMenuRef = useRef(null);
+  const userMenuButtonRef = useRef(null);
 
   useEffect(() => {
     let mounted = true;
@@ -99,8 +100,18 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
         setUserMenuOpen(false);
       }
     }
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setUserMenuOpen(false);
+        userMenuButtonRef.current?.focus();
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -171,7 +182,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
             <button
               onClick={() => setMobileMenuOpen(true)}
               className="md:hidden p-2 rounded-xl bg-white/10 border border-white/15 text-white"
-              aria-label="Abrir navega??o"
+              aria-label="Abrir navegação"
             >
               <Bars3Icon className="h-5 w-5" />
             </button>
@@ -203,13 +214,13 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   },
                   {
                     id: 2,
-                    label: 'Espa?os',
+                    label: 'Espaços',
                     subMenus: [
                       {
-                        title: 'O Gin?sio',
-                        items: (spaces.length ? spaces : [{ name: '?rea de Treino', description: 'Conhe?a o nosso espa?o' }]).slice(0, 3).map((space) => ({
-                          label: space.name || 'Espa?o',
-                          description: space.description || 'Ver detalhes do espa?o',
+                        title: 'O Ginásio',
+                        items: (spaces.length ? spaces : [{ name: 'Área de Treino', description: 'Conheça o nosso espaço' }]).slice(0, 3).map((space) => ({
+                          label: space.name || 'Espaço',
+                          description: space.description || 'Ver detalhes do espaço',
                           icon: MapPin,
                           href: '#espacos',
                         })),
@@ -222,9 +233,9 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                     subMenus: [
                       {
                         title: 'Mensalidades',
-                        items: (plans.length ? plans : [{ name: 'Planos', description: 'Ver op??es dispon?veis', price: null }]).slice(0, 3).map((plan) => ({
+                        items: (plans.length ? plans : [{ name: 'Planos', description: 'Ver opções disponíveis', price: null }]).slice(0, 3).map((plan) => ({
                           label: plan.name || 'Plano',
-                          description: plan.price ? `${formatCurrency(plan.price)} / m?s` : (plan.description || 'Ver detalhes do plano'),
+                          description: plan.price ? `${formatCurrency(plan.price)} / mês` : (plan.description || 'Ver detalhes do plano'),
                           icon: Dumbbell,
                           href: '#planos',
                         })),
@@ -256,11 +267,14 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
             {user ? (
               <div className="relative" ref={userMenuRef}>
                 <button
+                  ref={userMenuButtonRef}
                   type="button"
                   onClick={() => setUserMenuOpen((v) => !v)}
                   className="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-all"
                   aria-label="Menu do utilizador"
+                  aria-haspopup="menu"
                   aria-expanded={userMenuOpen}
+                  aria-controls="public-user-menu"
                 >
                   <div className="h-8 w-8 rounded-full overflow-hidden bg-primary-500/20 border border-white/15 flex items-center justify-center">
                     {user.photo ? (
@@ -276,7 +290,12 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute top-full right-0 mt-3 w-60 rounded-2xl bg-black/90 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.55)] overflow-hidden z-50">
+                  <div
+                    id="public-user-menu"
+                    role="menu"
+                    aria-label="Menu do utilizador"
+                    className="absolute top-full right-0 mt-3 w-60 rounded-2xl bg-black/90 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.55)] overflow-hidden z-50"
+                  >
                     <div className="px-4 py-3 border-b border-white/10">
                       <p className="text-sm font-semibold text-white truncate">{user.name || 'Utilizador'}</p>
                       <p className="text-xs text-white/50 truncate">{user.email || ''}</p>
@@ -284,22 +303,27 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                     <div className="p-2">
                       <Link
                         href="/dashboard"
+                        role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/85 hover:bg-white/10 hover:text-white transition-colors"
                       >
                         <Squares2X2Icon className="h-4 w-4 text-white/60" />
                         Painel
                       </Link>
-                      <Link
-                        href="/dashboard/settings"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/85 hover:bg-white/10 hover:text-white transition-colors"
-                      >
-                        <Cog6ToothIcon className="h-4 w-4 text-white/60" />
-                        Defini??es
-                      </Link>
+                      {user.role === 'ADMIN' && (
+                        <Link
+                          href="/dashboard/settings"
+                          role="menuitem"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                        >
+                          <Cog6ToothIcon className="h-4 w-4 text-white/60" />
+                          Definições
+                        </Link>
+                      )}
                       <button
                         type="button"
+                        role="menuitem"
                         onClick={handleLogout}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-300 hover:bg-red-500/10 hover:text-red-200 transition-colors"
                       >

@@ -82,7 +82,7 @@ export default function LoginPage() {
           </h1>
           
           <p className="text-xl text-gray-300 text-center leading-relaxed mb-8 font-light">
-            Sistema de gest?o premium para controlo total do seu gin?sio
+            Sistema de gestão premium para controlo total do seu ginásio
           </p>
 
           {/* Feature Pills */}
