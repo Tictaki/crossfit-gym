@@ -3,7 +3,7 @@ export const revalidate = 0;
 
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireAuth } from '@/lib/auth';
+import { guardStaff, requireAuth } from '@/lib/auth';
 import { PUBLIC_SITE_BOOKINGS_KEY, safeJsonParse } from '@/lib/publicSiteDefaults';
 
 const MAX_BOOKINGS = 200;
@@ -28,11 +28,7 @@ async function writeBookings(list) {
 }
 
 export async function GET() {
-  try {
-    await requireAuth();
-  } catch {
-    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-  }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; }
 
   try {
     const bookings = await readBookings();
@@ -85,11 +81,7 @@ export async function POST(request) {
 }
 
 export async function PATCH(request) {
-  try {
-    await requireAuth();
-  } catch {
-    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-  }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; }
 
   try {
     const { id, status } = await request.json();

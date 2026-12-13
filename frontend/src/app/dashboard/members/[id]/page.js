@@ -40,6 +40,9 @@ export default function MemberDetailsPage({ params }) {
   const [member, setMember] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
+
+  const isStaff = currentUser?.role === 'ADMIN' || currentUser?.role === 'RECEPTIONIST';
   
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -59,6 +62,14 @@ export default function MemberDetailsPage({ params }) {
   const [qrError, setQrError] = useState(null);
   const [qrSharing, setQrSharing] = useState(false);
   
+
+  useEffect(() => {
+    try {
+      setCurrentUser(JSON.parse(localStorage.getItem('user') || 'null'));
+    } catch {
+      setCurrentUser(null);
+    }
+  }, []);
 
   useEffect(() => {
     loadMember();
@@ -266,9 +277,11 @@ export default function MemberDetailsPage({ params }) {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Link href="/dashboard/members" className="p-2 rounded-full hover:bg-white/50 transition-colors">
-            <ArrowLeftIcon className="h-6 w-6 text-dark-500 dark:text-dark-200" />
-          </Link>
+          {isStaff && (
+            <Link href="/dashboard/members" className="p-2 rounded-full hover:bg-white/50 transition-colors">
+              <ArrowLeftIcon className="h-6 w-6 text-dark-500 dark:text-dark-200" />
+            </Link>
+          )}
           <div>
             <h1 className="text-3xl font-bold text-dark-900 dark:text-white flex items-center gap-3">
               {member.name}
@@ -300,56 +313,60 @@ export default function MemberDetailsPage({ params }) {
             <QrCodeIcon className="h-5 w-5" />
             Cartão QR
           </button>
-          <button 
-            onClick={() => {
-              const message = `Olá *${member.name}*!\n\nAqui é da *Crosstraining Gym*. Gostaríamos de entrar em contacto.`;
-              const targetPhone = (member.whatsapp || member.phone).replace(/[^0-9]/g, '');
-              window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`, '_blank');
-            }}
-            className="btn-secondary text-green-600 hover:bg-green-50 border-green-100"
-          >
-            <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.085.005.213.005.324.249l.454 1.109c.045.11.076.223.008.355-.077.15-.115.247-.231.38-.116.133-.242.297-.346.399-.113.111-.23.232-.1.455.13.223.578.953 1.24 1.541.856.762 1.577 1.001 1.808 1.112.23.111.364.093.5-.06.136-.153.579-.673.733-.903.154-.23.308-.192.52-.115.212.077 1.341.633 1.572.748.23.115.385.173.442.271.058.099.058.569-.086.974z"/>
-            </svg>
-            WhatsApp
-          </button>
-          <Link href={`/dashboard/members/${id}/edit`} className="btn-secondary text-blue-600 hover:bg-blue-50 border-blue-100">
-            <PencilSquareIcon className="h-5 w-5" />
-            Editar
-          </Link>
-          {member.status === 'SUSPENDED' ? (
-            <button onClick={handleActivate} className="btn-secondary text-green-600 hover:bg-green-50 border-green-100">
-              <CheckCircleIcon className="h-5 w-5" />
-              Reativar
-            </button>
-          ) : (
-            <button onClick={handleSuspend} className="btn-secondary text-yellow-600 hover:bg-yellow-50 border-yellow-100">
-              <NoSymbolIcon className="h-5 w-5" />
-              Suspender
-            </button>
+          {isStaff && (
+            <>
+              <button 
+                onClick={() => {
+                  const message = `Olá *${member.name}*!\n\nAqui é da *Crosstraining Gym*. Gostaríamos de entrar em contacto.`;
+                  const targetPhone = (member.whatsapp || member.phone).replace(/[^0-9]/g, '');
+                  window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`, '_blank');
+                }}
+                className="btn-secondary text-green-600 hover:bg-green-50 border-green-100"
+              >
+                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.085.005.213.005.324.249l.454 1.109c.045.11.076.223.008.355-.077.15-.115.247-.231.38-.116.133-.242.297-.346.399-.113.111-.23.232-.1.455.13.223.578.953 1.24 1.541.856.762 1.577 1.001 1.808 1.112.23.111.364.093.5-.06.136-.153.579-.673.733-.903.154-.23.308-.192.52-.115.212.077 1.341.633 1.572.748.23.115.385.173.442.271.058.099.058.569-.086.974z"/>
+                </svg>
+                WhatsApp
+              </button>
+              <Link href={`/dashboard/members/${id}/edit`} className="btn-secondary text-blue-600 hover:bg-blue-50 border-blue-100">
+                <PencilSquareIcon className="h-5 w-5" />
+                Editar
+              </Link>
+              {member.status === 'SUSPENDED' ? (
+                <button onClick={handleActivate} className="btn-secondary text-green-600 hover:bg-green-50 border-green-100">
+                  <CheckCircleIcon className="h-5 w-5" />
+                  Reativar
+                </button>
+              ) : (
+                <button onClick={handleSuspend} className="btn-secondary text-yellow-600 hover:bg-yellow-50 border-yellow-100">
+                  <NoSymbolIcon className="h-5 w-5" />
+                  Suspender
+                </button>
+              )}
+              <button 
+                onClick={async () => {
+                  if (await confirm({
+                    title: 'Eliminar Membro?',
+                    message: 'Tem a certeza que deseja eliminar este membro permanentemente? Esta ação não pode ser desfeita.',
+                    confirmText: 'Eliminar',
+                    variant: 'danger'
+                  })) {
+                    try {
+                      await membersAPI.delete(id);
+                      toast.success('Membro eliminado com sucesso');
+                      router.push('/dashboard/members');
+                    } catch (err) {
+                      toast.error('Erro ao eliminar membro');
+                    }
+                  }
+                }}
+                className="btn-secondary text-red-600 hover:bg-red-50 border-red-100"
+              >
+                <TrashIcon className="h-5 w-5" />
+                Apagar
+              </button>
+            </>
           )}
-          <button 
-            onClick={async () => {
-              if (await confirm({
-                title: 'Eliminar Membro?',
-                message: 'Tem a certeza que deseja eliminar este membro permanentemente? Esta ação não pode ser desfeita.',
-                confirmText: 'Eliminar',
-                variant: 'danger'
-              })) {
-                try {
-                  await membersAPI.delete(id);
-                  toast.success('Membro eliminado com sucesso');
-                  router.push('/dashboard/members');
-                } catch (err) {
-                  toast.error('Erro ao eliminar membro');
-                }
-              }
-            }}
-            className="btn-secondary text-red-600 hover:bg-red-50 border-red-100"
-          >
-            <TrashIcon className="h-5 w-5" />
-            Apagar
-          </button>
         </div>
       </div>
 
@@ -575,12 +592,14 @@ export default function MemberDetailsPage({ params }) {
                       </div>
                     </div>
                     
-                    <button 
-                      onClick={() => setIsModalOpen(true)}
-                      className="w-full py-4 bg-primary-600 hover:bg-primary-500 text-white rounded-2xl font-bold uppercase tracking-widest text-xs transition-all duration-300 shadow-lg shadow-primary-900/50 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2"
-                    >
-                      Renovar Plano
-                    </button>
+                    {isStaff && (
+                      <button 
+                        onClick={() => setIsModalOpen(true)}
+                        className="w-full py-4 bg-primary-600 hover:bg-primary-500 text-white rounded-2xl font-bold uppercase tracking-widest text-xs transition-all duration-300 shadow-lg shadow-primary-900/50 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2"
+                      >
+                        Renovar Plano
+                      </button>
+                    )}
                   </div>
                 </>
               ) : (
@@ -589,12 +608,14 @@ export default function MemberDetailsPage({ params }) {
                     <CreditCardIcon className="h-8 w-8 text-dark-400 dark:text-dark-300" />
                   </div>
                   <p className="text-dark-400 dark:text-dark-300 font-medium mb-6">Nenhum plano ativo encontrado</p>
-                  <button 
-                    onClick={() => setIsModalOpen(true)}
-                    className="w-full py-4 bg-white text-dark-900 rounded-2xl font-bold uppercase tracking-widest text-xs transition-all duration-300 hover:bg-primary-500 hover:text-white"
-                  >
-                    Atribuir Plano
-                  </button>
+                  {isStaff && (
+                    <button 
+                      onClick={() => setIsModalOpen(true)}
+                      className="w-full py-4 bg-white text-dark-900 rounded-2xl font-bold uppercase tracking-widest text-xs transition-all duration-300 hover:bg-primary-500 hover:text-white"
+                    >
+                      Atribuir Plano
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -803,32 +824,40 @@ export default function MemberDetailsPage({ params }) {
                     <p className="text-center text-xs text-dark-400 mt-3 font-medium">
                       Apresente este código no scanner da recepção.
                     </p>
-                    <button
-                      onClick={shareQrCardWhatsApp}
-                      disabled={qrLoading || qrSharing}
-                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-green-600 py-3 text-xs font-bold uppercase tracking-widest text-white transition-all hover:bg-green-500 active:scale-95 disabled:opacity-50"
-                    >
-                      <ShareIcon className="h-5 w-5" />
-                      {qrSharing ? 'A preparar…' : 'Partilhar pelo WhatsApp'}
-                    </button>
-                    <div className="grid grid-cols-2 gap-3 mt-3">
-                      <button onClick={issueQrCard} disabled={qrLoading} className="py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
-                        Substituir
-                      </button>
-                      <button onClick={revokeQrCard} disabled={qrLoading} className="py-3 rounded-2xl border border-red-300 text-red-600 hover:bg-red-50 font-bold text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
-                        Revogar
-                      </button>
-                    </div>
+                    {isStaff && (
+                      <>
+                        <button
+                          onClick={shareQrCardWhatsApp}
+                          disabled={qrLoading || qrSharing}
+                          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-green-600 py-3 text-xs font-bold uppercase tracking-widest text-white transition-all hover:bg-green-500 active:scale-95 disabled:opacity-50"
+                        >
+                          <ShareIcon className="h-5 w-5" />
+                          {qrSharing ? 'A preparar…' : 'Partilhar pelo WhatsApp'}
+                        </button>
+                        <div className="grid grid-cols-2 gap-3 mt-3">
+                          <button onClick={issueQrCard} disabled={qrLoading} className="py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
+                            Substituir
+                          </button>
+                          <button onClick={revokeQrCard} disabled={qrLoading} className="py-3 rounded-2xl border border-red-300 text-red-600 hover:bg-red-50 font-bold text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
+                            Revogar
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </>
                 ) : (
                   <div className="text-center py-8">
                     <div className="inline-flex p-4 rounded-full bg-primary-50 dark:bg-primary-900/20 mb-4">
                       <QrCodeIcon className="h-10 w-10 text-primary-500" />
                     </div>
-                    <p className="text-dark-400 dark:text-dark-300 font-medium mb-2">Este membro ainda não tem cartão QR.</p>
-                    <button onClick={issueQrCard} disabled={qrLoading} className="mt-2 px-6 py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-sm uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
-                      Emitir Cartão
-                    </button>
+                    <p className="text-dark-400 dark:text-dark-300 font-medium mb-2">
+                      {isStaff ? 'Este membro ainda não tem cartão QR.' : 'Ainda não tem cartão QR atribuído. Contacte a receção.'}
+                    </p>
+                    {isStaff && (
+                      <button onClick={issueQrCard} disabled={qrLoading} className="mt-2 px-6 py-3 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-sm uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">
+                        Emitir Cartão
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

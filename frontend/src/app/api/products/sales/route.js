@@ -2,13 +2,13 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireAuth } from '@/lib/auth';
+import { guardStaff } from '@/lib/auth';
 import { notify } from '@/lib/notifier';
 
 // Record a sale (single item or batch cart checkout)
 export async function POST(request) {
   let user;
-  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; user = auth; }
 
   try {
     const body = await request.json();
@@ -99,7 +99,7 @@ export async function POST(request) {
 
 // List sales
 export async function GET() {
-  try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; }
   try {
     const sales = await prisma.sale.findMany({ include: { product: true, seller: { select: { name: true } } }, orderBy: { saleDate: 'desc' }, take: 100 });
     return NextResponse.json(sales);

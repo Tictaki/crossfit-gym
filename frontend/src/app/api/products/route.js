@@ -2,14 +2,14 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireAuth } from '@/lib/auth';
+import { guardStaff } from '@/lib/auth';
 import { notify } from '@/lib/notifier';
 import { uploadFile } from '@/lib/storage';
 import { networkInterfaces } from 'os';
 
 // List products
 export async function GET(request) {
-  try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; }
   try {
     const { searchParams } = request.nextUrl;
     const category = searchParams.get('category');
@@ -27,7 +27,7 @@ export async function GET(request) {
 // Create product
 export async function POST(request) {
   let user;
-  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; user = auth; }
   if (user.role !== 'ADMIN') return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
 
   try {

@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireAuth } from '@/lib/auth';
+import { guardStaff, requireAuth } from '@/lib/auth';
 import { notify } from '@/lib/notifier';
 import { updateMemberStatuses } from '@/lib/autoUpdateStatus';
 import { uploadFile } from '@/lib/storage';
@@ -13,7 +13,7 @@ export async function GET(request) {
   let user;
   try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
   if (user.role === 'MEMBER') {
-    const me = await prisma.member.findFirst({ where: { email: user.email }, include: { plan: true }, orderBy: { createdAt: 'desc' } });
+    const me = await prisma.member.findFirst({ where: { email: { equals: user.email, mode: 'insensitive' } }, include: { plan: true }, orderBy: { createdAt: 'desc' } });
     return NextResponse.json({ members: me ? [me] : [], pagination: { total: me ? 1 : 0, page: 1, limit: 20, pages: me ? 1 : 0 } });
   }
 
@@ -52,7 +52,7 @@ export async function GET(request) {
 
 export async function POST(request) {
   let user;
-  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; user = auth; }
 
   try {
     const contentType = request.headers.get('content-type') || '';

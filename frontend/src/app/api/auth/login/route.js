@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import prisma from '@/lib/prisma';
+import { getMemberIdForEmail } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -41,7 +42,8 @@ export async function POST(request) {
           email: authData.user.email,
           name: authData.user.user_metadata?.name || email.split('@')[0],
           password: '', // We don't store passwords anymore
-          role: isAdminEmail ? 'ADMIN' : 'RECEPTIONIST'
+          // Least privilege by default; staff roles are assigned by an admin.
+          role: isAdminEmail ? 'ADMIN' : 'MEMBER'
         }
       });
     } else if (isAdminEmail && dbUser.role !== 'ADMIN') {
@@ -52,6 +54,8 @@ export async function POST(request) {
       });
     }
 
+    const memberId = dbUser.role === 'MEMBER' ? await getMemberIdForEmail(dbUser.email) : null;
+
     return NextResponse.json({
       token: authData.session.access_token, // Map Supabase token to the expected token field
       user: {
@@ -59,7 +63,8 @@ export async function POST(request) {
         name: dbUser.name,
         email: dbUser.email,
         role: dbUser.role,
-        photo: dbUser.photo
+        photo: dbUser.photo,
+        memberId
       }
     });
 

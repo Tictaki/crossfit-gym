@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireAuth } from '@/lib/auth';
+import { guardStaff } from '@/lib/auth';
 import { notify } from '@/lib/notifier';
 import { replaceFile, deleteFile } from '@/lib/storage';
 
@@ -13,7 +13,7 @@ async function getProductPhotoUrl(id) {
 }
 
 export async function GET(request, { params }) {
-  try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; }
 
   try {
     const product = await prisma.product.findUnique({
@@ -37,7 +37,7 @@ export async function GET(request, { params }) {
 
 export async function PUT(request, { params }) {
   let user;
-  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; user = auth; }
   if (user.role !== 'ADMIN') return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
 
   try {
@@ -78,7 +78,7 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
   let user;
-  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; user = auth; }
   if (user.role !== 'ADMIN') return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
 
   try {

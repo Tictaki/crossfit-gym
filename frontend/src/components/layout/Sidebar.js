@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import useSWR from 'swr';
 import {
   HomeIcon,
+  UserIcon,
   UsersIcon,
   CreditCardIcon,
   ChartBarIcon,
@@ -74,16 +75,18 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
   }, [settings]);
 
   const filteredNavigation = useMemo(() => {
+    if (user?.role === 'MEMBER') {
+      // Members only see their own panel (stats, progress, credits).
+      if (!user?.memberId) return [];
+      return [{ name: 'O Meu Painel', href: `/dashboard/members/${user.memberId}`, icon: UserIcon }];
+    }
     return navigation.filter(item => {
       if (user?.role === 'RECEPTIONIST') {
         return !['Dashboard', 'Contabilidade', 'Relatórios', 'Pagamentos', 'Utilizadores', 'Site Público', 'Configurações'].includes(item.name);
       }
-      if (user?.role === 'MEMBER') {
-        return ['Clientes / Membros', 'Presenças'].includes(item.name);
-      }
       return true;
     });
-  }, [user?.role]);
+  }, [user?.role, user?.memberId]);
 
   const handleNavClick = useCallback(() => {
     setIsOpen(false);

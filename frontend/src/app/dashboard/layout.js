@@ -39,9 +39,6 @@ export default function DashboardLayout({ children }) {
           const fetchedUser = response.data.user;
           localStorage.setItem('user', JSON.stringify(fetchedUser));
           setUser(fetchedUser);
-          if (fetchedUser.role === 'MEMBER' && window.location.pathname === '/dashboard') {
-            router.replace('/dashboard/members');
-          }
           loadSettings();
         } else if (storedUser) {
           // Fallback to local storage if API check specifically didn't return a user but we have one
@@ -129,6 +126,17 @@ export default function DashboardLayout({ children }) {
     return () => window.removeEventListener('settingsUpdate', handleSettingsUpdate);
   }, []);
 
+  // Members only have access to their own detail panel (stats, progress, credits).
+  const isMember = user?.role === 'MEMBER';
+  const memberHome = isMember && user?.memberId ? `/dashboard/members/${user.memberId}` : null;
+
+  useEffect(() => {
+    if (!isMember || !memberHome) return;
+    if (pathname !== memberHome) {
+      router.replace(memberHome);
+    }
+  }, [isMember, memberHome, pathname, router]);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -139,6 +147,39 @@ export default function DashboardLayout({ children }) {
 
   if (!user) {
     return null;
+  }
+
+  if (isMember) {
+    if (!memberHome) {
+      return (
+        <div className="dashboard-root min-h-screen bg-gray-50 dark:bg-dark-950 flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white dark:bg-dark-900 border border-gray-200 dark:border-dark-700 rounded-2xl p-8 text-center shadow-sm">
+            <h1 className="text-xl font-bold text-dark-900 dark:text-white mb-3">Perfil de membro não encontrado</h1>
+            <p className="text-sm text-dark-600 dark:text-dark-300 mb-6">
+              A sua conta ainda não está associada a um perfil de membro. Contacte a receção do ginásio para ativar o acesso ao painel.
+            </p>
+            <button
+              onClick={() => {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                router.push('/login');
+              }}
+              className="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-500 text-white text-sm font-semibold transition-colors"
+            >
+              Terminar sessão
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (pathname !== memberHome) {
+      return (
+        <div className="flex items-center justify-center h-screen">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-500"></div>
+        </div>
+      );
+    }
   }
 
   return (

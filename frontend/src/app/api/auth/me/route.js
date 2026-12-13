@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAuthenticatedUser } from '@/lib/auth';
+import { getAuthenticatedUser, getMemberIdForEmail } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +13,9 @@ export async function GET() {
       }, { status: 401 });
     }
 
-    return NextResponse.json({ user, authenticated: true });
+    const memberId = user.role === 'MEMBER' ? await getMemberIdForEmail(user.email) : null;
+
+    return NextResponse.json({ user: { ...user, memberId }, authenticated: true });
   } catch (error) {
     console.error('CRITICAL Error in auth/me:', error);
     return NextResponse.json({ 

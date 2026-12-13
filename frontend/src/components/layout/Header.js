@@ -102,13 +102,15 @@ const Header = ({ user, setSidebarOpen }) => {
                 <p className="text-xs text-dark-500 dark:text-dark-400 truncate">{user?.email}</p>
               </div>
               <div className="p-2">
-                <button 
-                  onClick={() => { router.push('/dashboard/settings'); setIsDropdownOpen(false); }}
-                  className="w-full flex items-center gap-3 px-3 py-2 text-sm text-dark-700 dark:text-dark-300 glass-button rounded-xl transition-all duration-200 group hover:bg-white/50 dark:hover:bg-dark-700/70"
-                >
-                  <Cog6ToothIcon className="h-5 w-5 text-dark-400 dark:text-dark-300 group-hover:text-dark-900 dark:group-hover:text-white transition-colors" />
-                  Configurações
-                </button>
+                {user?.role === 'ADMIN' && (
+                  <button 
+                    onClick={() => { router.push('/dashboard/settings'); setIsDropdownOpen(false); }}
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-dark-700 dark:text-dark-300 glass-button rounded-xl transition-all duration-200 group hover:bg-white/50 dark:hover:bg-dark-700/70"
+                  >
+                    <Cog6ToothIcon className="h-5 w-5 text-dark-400 dark:text-dark-300 group-hover:text-dark-900 dark:group-hover:text-white transition-colors" />
+                    Configurações
+                  </button>
+                )}
                 <button 
                   onClick={handleLogout}
                   className="w-full flex items-center gap-3 px-3 py-2 text-sm text-red-600 dark:text-red-400 glass-button rounded-xl transition-all duration-200 group hover:bg-red-100/60 dark:hover:bg-red-950/40"

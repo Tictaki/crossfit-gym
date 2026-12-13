@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireAuth } from '@/lib/auth';
+import { guardStaff, requireAuth } from '@/lib/auth';
 import { registerCheckin, registerManualCheckin } from '@/lib/checkin';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -14,11 +14,7 @@ function requireOperator(user) {
 }
 
 export async function GET(request) {
-  try {
-    await requireAuth();
-  } catch {
-    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-  }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; }
   try {
     const { searchParams } = request.nextUrl;
     const memberId = searchParams.get('memberId');

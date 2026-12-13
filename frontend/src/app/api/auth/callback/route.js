@@ -82,15 +82,18 @@ export async function GET(request) {
       }
 
       // Default: new public users also get a member account/profile.
-      await ensureMemberForUser({
+      const member = await ensureMemberForUser({
         id: user.id,
         name: dbUser?.name || user.user_metadata?.full_name || user.email?.split('@')[0],
         email: user.email,
       });
 
-      // Successful OAuth flow and Sync
-      // Forward to next route which will be /dashboard
-      return NextResponse.redirect(`${origin}${next}`);
+      // Successful OAuth flow and Sync.
+      // Members land directly on their own panel (stats, progress, credits).
+      const target = dbUser?.role === 'MEMBER' && member?.id
+        ? `/dashboard/members/${member.id}`
+        : next;
+      return NextResponse.redirect(`${origin}${target}`);
     }
 
     // No code provided

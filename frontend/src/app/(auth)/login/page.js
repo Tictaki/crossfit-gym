@@ -23,9 +23,14 @@ export default function LoginPage() {
 
     try {
       const response = await authAPI.login(email, password);
+      const loggedUser = response.data.user;
       localStorage.setItem('token', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-      router.push('/dashboard');
+      localStorage.setItem('user', JSON.stringify(loggedUser));
+      if (loggedUser?.role === 'MEMBER' && loggedUser?.memberId) {
+        router.push(`/dashboard/members/${loggedUser.memberId}`);
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err) {
       console.error('Login error:', err);
       setError(err.response?.data?.error || err.message || 'Erro ao fazer login');

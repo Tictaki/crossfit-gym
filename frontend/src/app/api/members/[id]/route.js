@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireAuth } from '@/lib/auth';
+import { guardStaff, requireAuth } from '@/lib/auth';
 import { notify } from '@/lib/notifier';
 import { replaceFile, deleteFile } from '@/lib/storage';
 import { getCreditState } from '@/lib/credits';
@@ -34,7 +34,7 @@ export async function GET(request, { params }) {
     ]);
 
     if (!member) return NextResponse.json({ error: 'Member not found' }, { status: 404 });
-    if (user.role === 'MEMBER' && member.email !== user.email) {
+    if (user.role === 'MEMBER' && member.email?.toLowerCase() !== user.email?.toLowerCase()) {
       return NextResponse.json({ error: 'Acesso negado' }, { status: 403 });
     }
 
@@ -64,7 +64,7 @@ async function getMemberPhotoUrl(id) {
 
 export async function PUT(request, { params }) {
   let user;
-  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; user = auth; }
 
   try {
     const contentType = request.headers.get('content-type') || '';
@@ -108,7 +108,7 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
   let user;
-  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; user = auth; }
 
   try {
     const { id } = params;

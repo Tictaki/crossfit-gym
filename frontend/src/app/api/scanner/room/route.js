@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/auth';
+import { guardStaff } from '@/lib/auth';
 import { randomUUID } from 'crypto';
 
 // Issues a fresh, unpredictable and short-lived pairing token for the remote
@@ -9,12 +9,9 @@ import { randomUUID } from 'crypto';
 const ROOM_TTL_MS = 30 * 60 * 1000;
 
 export async function GET() {
-  let user;
-  try {
-    user = await requireAuth();
-  } catch {
-    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-  }
+  const auth = await guardStaff();
+  if (auth instanceof NextResponse) return auth;
+  const user = auth;
 
   return NextResponse.json({
     roomId: randomUUID(),

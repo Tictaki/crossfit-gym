@@ -2,17 +2,13 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireAuth } from '@/lib/auth';
+import { guardStaff } from '@/lib/auth';
 import PDFDocument from 'pdfkit/js/pdfkit.standalone.js';
 import path from 'path';
 import fs from 'fs';
 
 export async function GET(request) {
-  try { 
-    await requireAuth(); 
-  } catch { 
-    return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); 
-  }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; }
 
   try {
     const { searchParams } = request.nextUrl;

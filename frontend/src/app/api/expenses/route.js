@@ -2,11 +2,11 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireAuth } from '@/lib/auth';
+import { guardStaff } from '@/lib/auth';
 import { notify } from '@/lib/notifier';
 
 export async function GET(request) {
-  try { await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; }
   try {
     const { searchParams } = request.nextUrl;
     const startDate = searchParams.get('startDate');
@@ -30,7 +30,7 @@ export async function GET(request) {
 
 export async function POST(request) {
   let user;
-  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
+  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; user = auth; }
   try {
     const { description, amount, category, date, invoiceNumber, dueDate } = await request.json();
     const expense = await prisma.expense.create({

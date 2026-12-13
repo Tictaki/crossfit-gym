@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireAuth } from '@/lib/auth';
+import { requireAuth, isStaff } from '@/lib/auth';
 import { generateQrToken, hashQrToken, encryptToken, decryptToken } from '@/lib/qr-security';
 import QRCode from 'qrcode';
 import { getCreditState } from '@/lib/credits';
@@ -25,8 +25,9 @@ async function renderQr(credential) {
 
 // View the member's active permanent QR card (does NOT re-issue automatically).
 export async function GET(request, { params }) {
+  let user;
   try {
-    await requireAuth();
+    user = await requireAuth();
   } catch {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
@@ -38,12 +39,16 @@ export async function GET(request, { params }) {
         id: true,
         name: true,
         photo: true,
+        email: true,
         plan: { select: { name: true } },
         expirationDate: true,
         status: true,
       },
     });
     if (!member) return NextResponse.json({ error: 'Member not found' }, { status: 404 });
+    if (!isStaff(user) && member.email?.toLowerCase() !== user.email?.toLowerCase()) {
+      return NextResponse.json({ error: 'Acesso negado' }, { status: 403 });
+    }
 
     const credits = await getCreditState(prisma, member.id);
     const cardMember = { ...member, credits };
