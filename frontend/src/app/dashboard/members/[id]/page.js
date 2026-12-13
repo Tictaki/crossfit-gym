@@ -704,21 +704,23 @@ export default function MemberDetailsPage({ params }) {
                         </td>
                         <td className="px-6 py-4 text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                const token = localStorage.getItem('token');
-                                const pdfUrl = `/api/payments/${payment.id}/receipt?token=${token}`;
-                                const message = `Olá *${member.name}*!\n\nAqui está o recibo do seu pagamento na *Crosstraining Gym*. Obrigado pela preferência e bons treinos!\n\n*Aceda à sua fatura aqui:*\n${pdfUrl}`;
-                                const phone = member.phone.replace(/[^0-9]/g, '');
-                                window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
-                              }}
-                              className="p-2 rounded-xl bg-green-500/10 text-green-600 hover:bg-green-500 hover:text-white transition-all group"
-                              title="Partilhar WhatsApp"
-                            >
-                              <ShareIcon className="h-5 w-5" />
-                            </button>
+                            {isStaff && (
+                              <button
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  const token = localStorage.getItem('token');
+                                  const pdfUrl = `/api/payments/${payment.id}/receipt?token=${token}`;
+                                  const message = `Olá *${member.name}*!\n\nAqui está o recibo do seu pagamento na *Crosstraining Gym*. Obrigado pela preferência e bons treinos!\n\n*Aceda à sua fatura aqui:*\n${pdfUrl}`;
+                                  const phone = member.phone.replace(/[^0-9]/g, '');
+                                  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+                                }}
+                                className="p-2 rounded-xl bg-green-500/10 text-green-600 hover:bg-green-500 hover:text-white transition-all group"
+                                title="Partilhar WhatsApp"
+                              >
+                                <ShareIcon className="h-5 w-5" />
+                              </button>
+                            )}
                             <button
                               onClick={(e) => {
                                 e.preventDefault();
