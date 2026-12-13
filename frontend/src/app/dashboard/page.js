@@ -57,14 +57,14 @@ const CustomTooltip = ({ active, payload, label }) => {
             <div key={index} className="flex items-center justify-between gap-8">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }}></div>
-                <span className="text-xs text-dark-300 font-medium">{entry.name}</span>
+                <span className="text-xs text-white/70 font-medium">{entry.name}</span>
               </div>
               <span className="text-xs font-bold text-white">{formatCurrency(entry.value)}</span>
             </div>
           ))}
           {payload.length >= 2 && (
             <div className="pt-2 mt-2 border-t border-white/5 flex items-center justify-between text-[10px]">
-              <span className="text-dark-400">Total Acumulado</span>
+              <span className="text-white/70">Total Acumulado</span>
               <span className="font-bold text-white">
                 {formatCurrency(payload.reduce((acc, entry) => acc + (entry.value || 0), 0))}
               </span>
@@ -221,7 +221,7 @@ export default function DashboardPage() {
               <p className={`text-2xl md:text-3xl font-bold mt-1 ${stats?.lowStockCount > 0 ? 'text-amber-500' : 'text-dark-900 dark:text-white'}`}>
                 {stats?.lowStockCount || 0}
               </p>
-              <span className="text-[9px] md:text-xs text-dark-400 dark:text-dark-500 font-medium mt-2 block">Produtos p/ Repor</span>
+              <span className="text-[9px] md:text-xs text-dark-400 dark:text-dark-400 font-medium mt-2 block">Produtos p/ Repor</span>
             </div>
             <div className={`stat-card-icon h-10 w-10 md:h-12 md:w-12 !p-2 md:!p-3 shadow-amber-500/30 ${stats?.lowStockCount > 0 ? 'from-amber-400 to-amber-600' : 'from-gray-400 to-gray-600'}`}>
               <ShoppingBagIcon className="h-5 w-5 md:h-6 md:w-6 text-white" />
@@ -385,7 +385,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs font-bold text-dark-900 dark:text-white">{p.quantity} unid.</p>
-                  <p className="text-[10px] text-gray-500 uppercase tracking-wider">Vendas</p>
+                  <p className="text-[10px] text-gray-500 dark:text-dark-300 uppercase tracking-wider">Vendas</p>
                 </div>
               </div>
             ))}
@@ -467,7 +467,7 @@ export default function DashboardPage() {
                    <div className="h-10 w-10 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-600 flex items-center justify-center font-bold">{m.name.charAt(0)}</div>
                    <div>
                      <p className="text-sm font-bold text-dark-900 dark:text-white">{m.name}</p>
-                     <p className="text-[10px] text-gray-500">{m.plan?.name}</p>
+                     <p className="text-[10px] text-gray-500 dark:text-dark-300">{m.plan?.name}</p>
                    </div>
                  </div>
                  <p className="text-xs font-bold text-dark-700 dark:text-dark-200">{new Date(m.expirationDate).toLocaleDateString()}</p>
@@ -489,7 +489,7 @@ export default function DashboardPage() {
                    <div className="h-10 w-10 rounded-lg bg-green-100 dark:bg-green-900/20 text-green-600 flex items-center justify-center"><BanknotesIcon className="h-5 w-5" /></div>
                    <div>
                      <p className="text-sm font-bold text-dark-900 dark:text-white">{r.member?.name}</p>
-                     <p className="text-[10px] text-gray-400">{r.plan?.name}</p>
+                     <p className="text-[10px] text-gray-400 dark:text-dark-300">{r.plan?.name}</p>
                    </div>
                  </div>
                  <p className="text-xs font-bold text-green-600">{formatCurrency(r.amount)}</p>

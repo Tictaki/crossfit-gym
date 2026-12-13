@@ -38,7 +38,7 @@ function Message({ title, description }) {
           </svg>
         </div>
         <h1 className="text-xl font-bold">{title}</h1>
-        <p className="mt-2 text-sm text-white/60">{description}</p>
+        <p className="mt-2 text-sm text-white/75">{description}</p>
       </div>
     </Shell>
   );
@@ -140,7 +140,7 @@ export default async function CardPage({ params }) {
               </div>
               <div className="min-w-0">
                 <p className="truncate text-lg font-black leading-tight">{member.name}</p>
-                <p className="text-xs text-white/60">{member.plan?.name || 'Sem plano'}</p>
+                <p className="text-xs text-white/75">{member.plan?.name || 'Sem plano'}</p>
                 {isInactive && (
                   <span className="mt-1 inline-block rounded-full bg-red-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-300">
                     {isExpired ? 'Subscrição expirada' : 'Inativo'}
@@ -151,16 +151,16 @@ export default async function CardPage({ params }) {
 
             <div className="flex items-end justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">Créditos</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-white/75">Créditos</p>
                 <p className="text-3xl font-black leading-none">{credits.balance ?? 0}</p>
               </div>
               <div className="text-right">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">Válidos até</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-white/75">Válidos até</p>
                 <p className="text-xs font-bold text-primary-400">{formatDate(credits.validUntil)}</p>
               </div>
             </div>
 
-            <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/60">
+            <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/75">
               <span>Validade do plano</span>
               <span className="text-primary-400">{formatDate(member.expirationDate)}</span>
             </div>
@@ -175,7 +175,7 @@ export default async function CardPage({ params }) {
           </p>
         </div>
 
-        <p className="text-center text-[11px] text-white/40">
+        <p className="text-center text-[11px] text-white/75">
           Link pessoal e temporário. Não partilhe com outras pessoas.
         </p>
       </div>

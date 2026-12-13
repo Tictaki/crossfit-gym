@@ -165,7 +165,7 @@
   }
 
   .input-icon {
-    @apply absolute left-4 text-dark-500 dark:text-dark-200 w-5 h-5;
+    @apply absolute left-4 text-dark-600 dark:text-dark-200 w-5 h-5;
   }
 
   .input-with-icon {
@@ -209,7 +209,7 @@
 
     .table-responsive-cards tbody td::before {
       content: attr(data-label);
-      @apply font-bold text-dark-400 dark:text-dark-300 text-[9px] uppercase tracking-wider mr-4 text-left;
+      @apply font-bold text-dark-600 dark:text-dark-300 text-[9px] uppercase tracking-wider mr-4 text-left;
     }
     
     .table-responsive-cards tbody td[data-label="Ações"] {
@@ -226,7 +226,7 @@
   }
 
   .table th {
-    @apply px-4 md:px-8 py-4 md:py-5 text-left text-[10px] md:text-xs font-semibold text-dark-500 dark:text-dark-200 uppercase tracking-wider;
+    @apply px-4 md:px-8 py-4 md:py-5 text-left text-[10px] md:text-xs font-semibold text-dark-600 dark:text-dark-200 uppercase tracking-wider;
   }
 
   .dark .table th {
@@ -472,4 +472,31 @@
   .chart-container {
     @apply glass-strong rounded-lg p-6 relative overflow-hidden;
   }
+}
+
+/* ------------------------------------------------------------------
+   Legibilidade do texto cinzento (modo claro)
+   A escala "dark-*" funciona como cinzas neutros. Em modo claro os
+   valores 200 a 500 ficavam demasiado claros sobre os cartões de vidro
+   (branco translúcido) e tornavam-se praticamente invisíveis.
+   ------------------------------------------------------------------ */
+html:not(.dark) .dashboard-root .text-dark-200,
+html:not(.dark) .dashboard-root .text-dark-300,
+html:not(.dark) .dashboard-root .text-dark-400 {
+  color: #64748b; /* slate-500 - contraste ~4.6:1 sobre fundo claro */
+}
+
+html:not(.dark) .dashboard-root .text-dark-500 {
+  color: #475569; /* slate-600 - contraste ~7:1 */
+}
+
+html:not(.dark) .dashboard-root .text-gray-300,
+html:not(.dark) .dashboard-root .text-gray-400 {
+  color: #6b7280; /* gray-500 - contraste ~4.5:1 */
+}
+
+html:not(.dark) .dashboard-root input::placeholder,
+html:not(.dark) .dashboard-root textarea::placeholder {
+  color: #6b7280;
+  opacity: 1;
 }

@@ -665,7 +665,7 @@ export default function ProductsPOSPage() {
                           }}
                         />
                       ) : (
-                        <div className="flex flex-col items-center gap-2 text-dark-300 dark:text-dark-600">
+                        <div className="flex flex-col items-center gap-2 text-dark-300 dark:text-dark-400">
                           <ShoppingBagIcon className="h-10 w-10" />
                         </div>
                       )}

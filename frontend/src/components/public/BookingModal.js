@@ -142,7 +142,7 @@ export default function BookingModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-1.5">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-white/75 mb-1.5">
                     Nome Completo *
                   </label>
                   <input
@@ -155,7 +155,7 @@ export default function BookingModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-1.5">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-white/75 mb-1.5">
                     Telefone / WhatsApp *
                   </label>
                   <input
@@ -171,7 +171,7 @@ export default function BookingModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-1.5">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-white/75 mb-1.5">
                     Tipo de Reserva
                   </label>
                   <select
@@ -186,7 +186,7 @@ export default function BookingModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-1.5">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-white/75 mb-1.5">
                     Data / Horário Preferido
                   </label>
                   <input
@@ -209,7 +209,7 @@ export default function BookingModal({
               )}
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-white/75 mb-1.5">
                   Email (opcional)
                 </label>
                 <input
@@ -222,7 +222,7 @@ export default function BookingModal({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-white/75 mb-1.5">
                   Observações
                 </label>
                 <textarea

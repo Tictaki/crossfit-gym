@@ -19,7 +19,7 @@ export default function Loading() {
         <h2 className="text-xl font-black text-dark-900 dark:text-white uppercase tracking-widest animate-pulse">
           Prepando o Seu Espaço
         </h2>
-        <p className="text-dark-400 dark:text-dark-300 text-xs font-bold mt-2 uppercase tracking-wide opacity-80">
+        <p className="text-dark-600 dark:text-dark-300 text-xs font-bold mt-2 uppercase tracking-wide opacity-80">
           Crosstraining Gym Moz
         </p>
       </div>

@@ -277,7 +277,7 @@ export default function MemberDetailsPage({ params }) {
               </span>
             </h1>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
-              <p className="text-gray-500 dark:text-dark-300 dark:text-dark-400 mt-1 flex items-center gap-2">
+              <p className="text-gray-500 dark:text-dark-300 mt-1 flex items-center gap-2">
                 <PhoneIcon className="h-4 w-4" /> {member.phone}
               </p>
               {member.whatsapp && (
@@ -381,17 +381,17 @@ export default function MemberDetailsPage({ params }) {
             <div className="flex flex-col items-center gap-2">
               <div className="relative h-24 w-24">
                 <svg viewBox="0 0 80 80" className="h-24 w-24 -rotate-90">
-                  <circle cx="40" cy="40" r={r} stroke="currentColor" className="text-white/10" strokeWidth="8" fill="none" />
+                  <circle cx="40" cy="40" r={r} stroke="currentColor" className="text-dark-900/10 dark:text-white/10" strokeWidth="8" fill="none" />
                   <circle cx="40" cy="40" r={r} stroke={color} strokeWidth="8" fill="none" strokeLinecap="round"
                     strokeDasharray={c} strokeDashoffset={off} style={{ transition: 'stroke-dashoffset .6s ease' }} />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-lg font-bold text-white">{value}</span>
+                  <span className="text-lg font-bold text-dark-900 dark:text-white">{value}</span>
                 </div>
               </div>
               <div className="text-center">
-                <p className="text-xs font-semibold text-gray-200">{label}</p>
-                <p className="text-[11px] text-gray-400">{sub}</p>
+                <p className="text-xs font-semibold text-dark-700 dark:text-gray-200">{label}</p>
+                <p className="text-[11px] text-dark-500 dark:text-gray-400">{sub}</p>
               </div>
             </div>
           );
@@ -420,11 +420,11 @@ export default function MemberDetailsPage({ params }) {
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <div className="card-glass p-6 xl:col-span-1">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <h3 className="text-lg font-bold text-dark-900 dark:text-white flex items-center gap-2">
                   <FireIcon className="h-5 w-5 text-primary-500" />
                   Progresso do membro
                 </h3>
-                <span className="text-xs text-gray-400">este mês</span>
+                <span className="text-xs text-dark-500 dark:text-gray-400">este mês</span>
               </div>
               <div className="flex items-start justify-around gap-2">
                 {ring(monthPct, '#f50707', 'Presenças', String(monthCount), `meta ${monthTarget}/mês`)}
@@ -432,17 +432,17 @@ export default function MemberDetailsPage({ params }) {
                 {ring(validityPct, '#3b82f6', 'Validade', member.expirationDate ? `${Math.max(0, Math.ceil((new Date(member.expirationDate)-Date.now())/86400000))}d` : '—', member.expirationDate ? 'dias restantes' : 'sem expiração')}
               </div>
               <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3">
-                  <p className="text-[11px] text-gray-400 uppercase tracking-wide">Saldo</p>
-                  <p className="text-xl font-bold text-white">{balance}</p>
+                <div className="rounded-xl bg-dark-900/5 dark:bg-white/5 border border-dark-900/10 dark:border-white/10 p-3">
+                  <p className="text-[11px] text-dark-500 dark:text-gray-400 uppercase tracking-wide">Saldo</p>
+                  <p className="text-xl font-bold text-dark-900 dark:text-white">{balance}</p>
                 </div>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3">
-                  <p className="text-[11px] text-gray-400 uppercase tracking-wide">Usados</p>
-                  <p className="text-xl font-bold text-white">{used}</p>
+                <div className="rounded-xl bg-dark-900/5 dark:bg-white/5 border border-dark-900/10 dark:border-white/10 p-3">
+                  <p className="text-[11px] text-dark-500 dark:text-gray-400 uppercase tracking-wide">Usados</p>
+                  <p className="text-xl font-bold text-dark-900 dark:text-white">{used}</p>
                 </div>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3">
-                  <p className="text-[11px] text-gray-400 uppercase tracking-wide">Válido até</p>
-                  <p className="text-sm font-semibold text-white mt-1">{credit.validUntil ? new Date(credit.validUntil).toLocaleDateString('pt-PT') : '—'}</p>
+                <div className="rounded-xl bg-dark-900/5 dark:bg-white/5 border border-dark-900/10 dark:border-white/10 p-3">
+                  <p className="text-[11px] text-dark-500 dark:text-gray-400 uppercase tracking-wide">Válido até</p>
+                  <p className="text-sm font-semibold text-dark-900 dark:text-white mt-1">{credit.validUntil ? new Date(credit.validUntil).toLocaleDateString('pt-PT') : '—'}</p>
                 </div>
               </div>
             </div>
@@ -450,25 +450,25 @@ export default function MemberDetailsPage({ params }) {
             <div className="card-glass p-6 xl:col-span-2">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <h3 className="text-lg font-bold text-dark-900 dark:text-white flex items-center gap-2">
                     <CalendarIcon className="h-5 w-5 text-primary-500" />
                     Calendário de presenças
                   </h3>
-                  <p className="text-xs text-gray-400 mt-1 capitalize">{monthLabel}</p>
+                  <p className="text-xs text-dark-500 dark:text-gray-400 mt-1 capitalize">{monthLabel}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => setCalendarMonth(new Date(year, m - 1, 1))} className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300" aria-label="Mês anterior">
+                  <button type="button" onClick={() => setCalendarMonth(new Date(year, m - 1, 1))} className="p-2 rounded-lg bg-dark-900/5 dark:bg-white/5 hover:bg-dark-900/10 dark:hover:bg-white/10 border border-dark-900/10 dark:border-white/10 text-dark-600 dark:text-gray-300" aria-label="Mês anterior">
                     <ChevronLeftIcon className="h-4 w-4" />
                   </button>
-                  <button type="button" onClick={() => setCalendarMonth(new Date(today.getFullYear(), today.getMonth(), 1))} className="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-gray-300">Hoje</button>
-                  <button type="button" onClick={() => setCalendarMonth(new Date(year, m + 1, 1))} className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300" aria-label="Próximo mês">
+                  <button type="button" onClick={() => setCalendarMonth(new Date(today.getFullYear(), today.getMonth(), 1))} className="px-3 py-2 rounded-lg bg-dark-900/5 dark:bg-white/5 hover:bg-dark-900/10 dark:hover:bg-white/10 border border-dark-900/10 dark:border-white/10 text-xs text-dark-600 dark:text-gray-300">Hoje</button>
+                  <button type="button" onClick={() => setCalendarMonth(new Date(year, m + 1, 1))} className="p-2 rounded-lg bg-dark-900/5 dark:bg-white/5 hover:bg-dark-900/10 dark:hover:bg-white/10 border border-dark-900/10 dark:border-white/10 text-dark-600 dark:text-gray-300" aria-label="Próximo mês">
                     <ChevronRightIcon className="h-4 w-4" />
                   </button>
                 </div>
               </div>
               <div className="grid grid-cols-7 gap-2 text-center mb-2">
                 {['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((d) => (
-                  <div key={d} className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 py-1">{d}</div>
+                  <div key={d} className="text-[11px] font-semibold uppercase tracking-wide text-dark-500 dark:text-gray-400 py-1">{d}</div>
                 ))}
               </div>
               <div className="grid grid-cols-7 gap-2">
@@ -478,16 +478,16 @@ export default function MemberDetailsPage({ params }) {
                   const count = byDate.get(key) || 0;
                   const isToday = key === todayKey;
                   return (
-                    <div key={key} className={`h-14 rounded-xl border flex flex-col items-center justify-center relative ${count ? 'bg-primary-500/20 border-primary-500/40' : 'bg-white/[0.03] border-white/10'} ${isToday ? 'ring-1 ring-white/40' : ''}`}>
-                      <span className={`text-sm font-medium ${count ? 'text-white' : 'text-gray-400'}`}>{day}</span>
+                    <div key={key} className={`h-14 rounded-xl border flex flex-col items-center justify-center relative ${count ? 'bg-primary-500/20 border-primary-500/40' : 'bg-dark-900/[0.03] dark:bg-white/[0.03] border-dark-900/10 dark:border-white/10'} ${isToday ? 'ring-1 ring-dark-900/40 dark:ring-white/40' : ''}`}>
+                      <span className={`text-sm font-medium ${count ? 'text-dark-900 dark:text-white' : 'text-dark-500 dark:text-gray-400'}`}>{day}</span>
                       {count > 0 && <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary-400" />}
                     </div>
                   );
                 })}
               </div>
-              <div className="mt-4 flex items-center gap-4 text-xs text-gray-400">
+              <div className="mt-4 flex items-center gap-4 text-xs text-dark-500 dark:text-gray-400">
                 <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-primary-400" /> Dia com presença</span>
-                <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-white/20" /> Sem presença</span>
+                <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-dark-900/20 dark:bg-white/20" /> Sem presença</span>
               </div>
             </div>
           </div>
@@ -511,16 +511,16 @@ export default function MemberDetailsPage({ params }) {
                 )}
               </div>
               <h2 className="text-xl font-bold text-dark-900 dark:text-white">{member.name}</h2>
-              <p className="text-gray-500 dark:text-dark-300 dark:text-dark-300">{member.email || 'Sem email registado'}</p>
+              <p className="text-gray-500 dark:text-dark-300">{member.email || 'Sem email registado'}</p>
             </div>
             
             <div className="p-6 pt-0 space-y-4">
               <div className="flex justify-between items-center text-sm border-b border-white/10 dark:border-dark-700/50 pb-3">
-                <span className="text-dark-400 dark:text-dark-300 dark:text-dark-300">Género</span>
+                <span className="text-dark-400 dark:text-dark-300">Género</span>
                 <span className="font-bold text-dark-700 dark:text-dark-300">{member.gender === 'M' ? 'Masculino' : member.gender === 'F' ? 'Feminino' : 'MALE' ? 'Masculino' : 'FEMALE' ? 'Feminino' : member.gender}</span>
               </div>
               <div className="flex justify-between items-center text-sm border-b border-white/10 dark:border-dark-700/50 pb-3">
-                <span className="text-dark-400 dark:text-dark-300 dark:text-dark-300">Nascimento</span>
+                <span className="text-dark-400 dark:text-dark-300">Nascimento</span>
                 <span className="font-bold text-dark-700 dark:text-dark-300">
                   {member.birthDate ? new Date(member.birthDate).toLocaleDateString('pt-PT') : '-'}
                 </span>
@@ -559,11 +559,11 @@ export default function MemberDetailsPage({ params }) {
                   
                   <div className="space-y-6 mt-8">
                     <div>
-                      <div className="flex justify-between text-[10px] mb-2 text-dark-400 dark:text-dark-300 dark:text-dark-300 uppercase font-bold tracking-widest">
+                      <div className="flex justify-between text-[10px] mb-2 text-dark-400 dark:text-dark-300 uppercase font-bold tracking-widest">
                         <span>Início do Plano</span>
                         <span className="text-white">{member.startDate ? new Date(member.startDate).toLocaleDateString('pt-PT') : '-'}</span>
                       </div>
-                      <div className="flex justify-between text-[10px] mb-2 text-dark-400 dark:text-dark-300 dark:text-dark-300 uppercase font-bold tracking-widest">
+                      <div className="flex justify-between text-[10px] mb-2 text-dark-400 dark:text-dark-300 uppercase font-bold tracking-widest">
                         <span>Vencimento</span>
                         <span className="text-primary-400">{new Date(member.expirationDate).toLocaleDateString('pt-PT')}</span>
                       </div>
@@ -586,9 +586,9 @@ export default function MemberDetailsPage({ params }) {
               ) : (
                 <div className="text-center py-8">
                   <div className="inline-flex p-4 rounded-full bg-white/5 mb-4">
-                    <CreditCardIcon className="h-8 w-8 text-dark-400 dark:text-dark-300 dark:text-dark-300" />
+                    <CreditCardIcon className="h-8 w-8 text-dark-400 dark:text-dark-300" />
                   </div>
-                  <p className="text-dark-400 dark:text-dark-300 dark:text-dark-300 font-medium mb-6">Nenhum plano ativo encontrado</p>
+                  <p className="text-dark-400 dark:text-dark-300 font-medium mb-6">Nenhum plano ativo encontrado</p>
                   <button 
                     onClick={() => setIsModalOpen(true)}
                     className="w-full py-4 bg-white text-dark-900 rounded-2xl font-bold uppercase tracking-widest text-xs transition-all duration-300 hover:bg-primary-500 hover:text-white"
@@ -626,7 +626,7 @@ export default function MemberDetailsPage({ params }) {
                           <p className="text-xs text-dark-400 dark:text-dark-300 mt-0.5 font-medium uppercase tracking-wider">Acesso: {checkin.method || 'Biometria'}</p>
                         </div>
                       </div>
-                      <span className="text-xs font-bold text-dark-500 dark:text-dark-200 dark:text-dark-400 bg-white/50 dark:bg-dark-900/50 px-3 py-1.5 rounded-lg border border-white/50 dark:border-dark-700/50 shadow-sm">
+                      <span className="text-xs font-bold text-dark-500 dark:text-dark-200 bg-white/50 dark:bg-dark-900/50 px-3 py-1.5 rounded-lg border border-white/50 dark:border-dark-700/50 shadow-sm">
                         {new Date(checkin.checkinDatetime).toLocaleString('pt-PT')}
                       </span>
                     </div>
@@ -672,7 +672,7 @@ export default function MemberDetailsPage({ params }) {
                         <td className="px-6 py-4 font-bold text-dark-700 dark:text-dark-300">
                           {new Date(payment.paymentDate).toLocaleDateString('pt-PT')}
                         </td>
-                        <td className="px-6 py-4 text-sm font-medium text-dark-500 dark:text-dark-200 dark:text-dark-400">{payment.plan?.name}</td>
+                        <td className="px-6 py-4 text-sm font-medium text-dark-500 dark:text-dark-200">{payment.plan?.name}</td>
                         <td className="px-6 py-4 font-bold text-dark-900 dark:text-white">
                           {payment.amount?.toLocaleString()} MZN
                         </td>

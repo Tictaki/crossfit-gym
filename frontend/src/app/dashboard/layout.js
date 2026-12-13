@@ -142,7 +142,7 @@ export default function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-dark-950 font-sans">
+    <div className="dashboard-root min-h-screen bg-gray-50 dark:bg-dark-950 font-sans">
       {/* Background Image */}
       {backgroundImage && (
         <div

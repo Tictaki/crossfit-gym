@@ -180,7 +180,7 @@ export default function ScannerPage() {
           className={`w-full py-5 rounded-3xl font-black text-lg shadow-2xl transition-all active:scale-95 flex items-center justify-center gap-3
             ${isConnected
               ? 'bg-gradient-primary text-white shadow-primary-500/20 hover:shadow-glow'
-              : 'bg-dark-800 text-dark-500 border border-white/5 cursor-not-allowed'}`}
+              : 'bg-dark-800 text-white/60 border border-white/5 cursor-not-allowed'}`}
         >
           <LinkIcon className="h-6 w-6" />
           {isConnected ? 'Iniciar Scan' : 'Aguardando Ligação...'}

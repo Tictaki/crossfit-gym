@@ -156,7 +156,7 @@ export default function PlansPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-dark-900 dark:text-white">Planos de Membros</h1>
-          <p className="text-gray-500 dark:text-dark-300 dark:text-dark-400 mt-1">Gerir os pacotes de subscrição do ginásio</p>
+          <p className="text-gray-500 dark:text-dark-300 mt-1">Gerir os pacotes de subscrição do ginásio</p>
         </div>
         {userRole === 'ADMIN' && (
           <div className="flex items-center gap-3">
@@ -186,7 +186,7 @@ export default function PlansPage() {
         </div>
       ) : plans.length === 0 ? (
         <div className="text-center py-12 bg-white/50 dark:bg-dark-900/40 rounded-3xl border border-dashed border-gray-300 dark:border-dark-700">
-          <p className="text-gray-500 dark:text-dark-300 dark:text-dark-400">Não existem planos criados</p>
+          <p className="text-gray-500 dark:text-dark-300">Não existem planos criados</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

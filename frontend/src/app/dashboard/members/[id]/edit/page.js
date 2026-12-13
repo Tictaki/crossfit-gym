@@ -151,7 +151,7 @@ export default function EditMemberPage({ params }) {
           </Link>
           <div>
             <h1 className="text-3xl font-bold text-dark-900 dark:text-white">Editar Membro</h1>
-            <p className="text-gray-500 dark:text-dark-300 dark:text-dark-400 mt-1">Atualize as informações de {formData.name}</p>
+            <p className="text-gray-500 dark:text-dark-300 mt-1">Atualize as informações de {formData.name}</p>
           </div>
         </div>
       </div>
@@ -174,7 +174,7 @@ export default function EditMemberPage({ params }) {
         {/* Photo Upload Section */}
         <div className="md:col-span-1 space-y-6">
           <div className="card-glass p-6 flex flex-col items-center">
-            <h3 className="text-sm font-bold text-dark-500 dark:text-dark-200 dark:text-dark-400 uppercase tracking-widest mb-6 w-full text-center">Foto de Perfil</h3>
+            <h3 className="text-sm font-bold text-dark-500 dark:text-dark-200 uppercase tracking-widest mb-6 w-full text-center">Foto de Perfil</h3>
             
             <div 
               onClick={() => fileInputRef.current.click()}
@@ -189,7 +189,7 @@ export default function EditMemberPage({ params }) {
                 </>
               ) : (
                 <div className="text-center">
-                  <UserIcon className="h-12 w-12 text-dark-300 dark:text-dark-600 mx-auto" />
+                  <UserIcon className="h-12 w-12 text-dark-300 dark:text-dark-400 mx-auto" />
                   <span className="text-xs text-dark-400 dark:text-dark-300 mt-2 block font-medium">Trocar Foto</span>
                 </div>
               )}
@@ -215,7 +215,7 @@ export default function EditMemberPage({ params }) {
             <div className="grid grid-cols-1 gap-6">
               {/* Name */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-dark-500 dark:text-dark-200 dark:text-dark-400 uppercase tracking-wider flex items-center gap-2">
+                <label className="text-xs font-bold text-dark-500 dark:text-dark-200 uppercase tracking-wider flex items-center gap-2">
                   <UserIcon className="h-4 w-4" /> Nome Completo
                 </label>
                 <input 
@@ -342,7 +342,7 @@ export default function EditMemberPage({ params }) {
 
               {/* Gender */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-dark-500 dark:text-dark-200 dark:text-dark-400 uppercase tracking-wider mb-3 block">Género</label>
+                <label className="text-xs font-bold text-dark-500 dark:text-dark-200 uppercase tracking-wider mb-3 block">Género</label>
                 <div className="flex gap-4">
                   {[
                     { label: 'Masculino', value: 'MALE' },
@@ -355,7 +355,7 @@ export default function EditMemberPage({ params }) {
                       className={`flex-1 py-3 px-6 rounded-2xl border-2 transition-all duration-300 font-bold ${
                         formData.gender === option.value 
                           ? 'bg-primary-500 border-primary-500 text-white shadow-glow-sm' 
-                          : 'border-white/10 dark:border-dark-700/50 text-dark-500 dark:text-dark-200 dark:text-dark-400 hover:bg-white/40 dark:hover:bg-dark-800/40'
+                          : 'border-white/10 dark:border-dark-700/50 text-dark-500 dark:text-dark-200 hover:bg-white/40 dark:hover:bg-dark-800/40'
                       }`}
                     >
                       {option.label}
@@ -366,7 +366,7 @@ export default function EditMemberPage({ params }) {
 
               {/* Notes */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-dark-500 dark:text-dark-200 dark:text-dark-400 uppercase tracking-wider flex items-center gap-2">
+                <label className="text-xs font-bold text-dark-500 dark:text-dark-200 uppercase tracking-wider flex items-center gap-2">
                   <DocumentTextIcon className="h-4 w-4" /> Observações (Opcional)
                 </label>
                 <textarea 
@@ -383,7 +383,7 @@ export default function EditMemberPage({ params }) {
             <div className="mt-10 flex gap-4">
               <Link 
                 href={`/dashboard/members/${id}`}
-                className="flex-1 btn-ghost py-4 rounded-2xl text-dark-500 dark:text-dark-200 dark:text-dark-400 hover:bg-white/40 dark:hover:bg-dark-800/40 text-center font-bold"
+                className="flex-1 btn-ghost py-4 rounded-2xl text-dark-500 dark:text-dark-200 hover:bg-white/40 dark:hover:bg-dark-800/40 text-center font-bold"
               >
                 Cancelar
               </Link>

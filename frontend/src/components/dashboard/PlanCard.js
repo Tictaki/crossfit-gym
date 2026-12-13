@@ -60,7 +60,7 @@ const PlanCard = ({
         <div className="flex justify-between items-start mb-4">
           <div>
             <h3 className="text-xl font-bold text-dark-900 dark:text-white tracking-tight">{plan.name}</h3>
-            <p className="text-sm text-dark-500 dark:text-dark-200 dark:text-dark-400 font-bold uppercase tracking-wider">{plan.durationDays} dias de acesso</p>
+            <p className="text-sm text-dark-500 dark:text-dark-200 font-bold uppercase tracking-wider">{plan.durationDays} dias de acesso</p>
             <p className="text-xs text-dark-400 dark:text-dark-300 font-bold mt-1">
               {plan.creditsPerPeriod ?? 12} créditos · {plan.creditValidityDays ?? 30} dias de validade
             </p>

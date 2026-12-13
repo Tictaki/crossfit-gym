@@ -293,7 +293,7 @@ export default function SettingsPage() {
     <div className="space-y-8 animate-fade-in pb-10 max-w-4xl">
       <div>
         <h1 className="text-3xl font-bold text-dark-900 dark:text-white">Configurações</h1>
-        <p className="text-gray-500 dark:text-dark-300 dark:text-dark-400 mt-1">Gerir preferências da aplicação e informações do ginásio</p>
+        <p className="text-gray-500 dark:text-dark-300 mt-1">Gerir preferências da aplicação e informações do ginásio</p>
       </div>
 
       {/* Gym Info Section */}
@@ -361,7 +361,7 @@ export default function SettingsPage() {
                     className="w-full h-full object-cover object-center" 
                   />
                 ) : (
-                  <UserCircleIcon className="h-full w-full text-dark-300 dark:text-dark-600 p-4" />
+                  <UserCircleIcon className="h-full w-full text-dark-300 dark:text-dark-400 p-4" />
                 )}
                 <label className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer">
                   <span className="text-white text-xs font-bold uppercase">Alterar</span>
@@ -373,7 +373,7 @@ export default function SettingsPage() {
                   />
                 </label>
               </div>
-              <p className="text-[10px] text-gray-500 dark:text-dark-300 dark:text-dark-500 uppercase font-bold tracking-widest">Foto de Perfil</p>
+              <p className="text-[10px] text-gray-500 dark:text-dark-300 uppercase font-bold tracking-widest">Foto de Perfil</p>
             </div>
 
             {/* Personal Details */}
@@ -448,7 +448,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between p-4 glass-strong rounded-xl">
             <div>
               <p className="font-bold text-dark-900 dark:text-white">Tema Escuro</p>
-              <p className="text-sm text-gray-500 dark:text-dark-300 dark:text-dark-400">Ativar modo noturno na interface</p>
+              <p className="text-sm text-gray-500 dark:text-dark-300">Ativar modo noturno na interface</p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input 
@@ -463,7 +463,7 @@ export default function SettingsPage() {
 
           <div className="p-4 glass-strong rounded-lg">
             <p className="font-bold text-dark-900 dark:text-white mb-2">Imagem de Fundo (Modo Claro)</p>
-            <p className="text-sm text-gray-500 dark:text-dark-300 dark:text-dark-400">Personalize o fundo do dashboard para o modo claro. No modo escuro, o sistema utilizará automaticamente o fundo preto profundo.</p>
+            <p className="text-sm text-gray-500 dark:text-dark-300">Personalize o fundo do dashboard para o modo claro. No modo escuro, o sistema utilizará automaticamente o fundo preto profundo.</p>
             
             <div className="flex flex-col md:flex-row gap-6 items-start mt-4">
               <div className="w-full md:w-48 h-24 rounded-xl bg-dark-200 dark:bg-dark-700 overflow-hidden border-2 border-dashed border-dark-300 dark:border-dark-600 flex items-center justify-center relative group shadow-inner">
@@ -550,7 +550,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-bold text-dark-900 dark:text-white">Exportar Base de Dados</p>
-              <p className="text-sm text-gray-500 dark:text-dark-300 dark:text-dark-400">Baixar cópia de segurança de todos os dados</p>
+              <p className="text-sm text-gray-500 dark:text-dark-300">Baixar cópia de segurança de todos os dados</p>
             </div>
             {userRole === 'ADMIN' && (
               <button 
@@ -565,7 +565,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between border-t border-gray-100 dark:border-dark-700 pt-4">
             <div>
               <p className="font-bold text-dark-900 dark:text-white">Restaurar Base de Dados</p>
-              <p className="text-sm text-gray-500 dark:text-dark-300 dark:text-dark-400">Substituir todos os dados atuais por um ficheiro de backup</p>
+              <p className="text-sm text-gray-500 dark:text-dark-300">Substituir todos os dados atuais por um ficheiro de backup</p>
             </div>
             {userRole === 'ADMIN' && (
               <div className="flex items-center gap-2">

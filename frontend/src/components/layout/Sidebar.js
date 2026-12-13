@@ -203,7 +203,7 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
             rel="noopener noreferrer"
             className={`
               flex items-center gap-2 px-3 py-2 rounded-xl text-[10px] font-bold
-              text-dark-400 dark:text-dark-500 hover:text-dark-700 dark:hover:text-dark-300
+              text-dark-400 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-300
               transition-all duration-300
               ${isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'}
             `}
@@ -212,7 +212,7 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
           </a>
           {!isExpanded && (
             <div className="flex justify-center py-1">
-              <span className="text-[9px] font-black text-dark-300 dark:text-dark-600">ID</span>
+              <span className="text-[9px] font-black text-dark-300 dark:text-dark-400">ID</span>
             </div>
           )}
         </div>

@@ -260,8 +260,8 @@ export default function NewMemberPage() {
                       </div>
                     ) : (
                       <>
-                        <ShoppingBagIcon className="h-8 w-8 text-dark-300 dark:text-dark-600 group-hover:text-primary-500 transition-colors" />
-                        <span className="text-xs text-dark-400 dark:text-dark-500 mt-2">Clique para carregar foto</span>
+                        <ShoppingBagIcon className="h-8 w-8 text-dark-300 dark:text-dark-400 group-hover:text-primary-500 transition-colors" />
+                        <span className="text-xs text-dark-400 dark:text-dark-400 mt-2">Clique para carregar foto</span>
                       </>
                     )}
                   </label>

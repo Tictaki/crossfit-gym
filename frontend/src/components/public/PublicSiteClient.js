@@ -286,7 +286,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   <span className="hidden sm:inline text-xs font-semibold text-white/90 max-w-[120px] truncate">
                     {(user.name || 'Utilizador').split(' ')[0]}
                   </span>
-                  <ChevronDownIcon className={`h-3.5 w-3.5 text-white/60 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDownIcon className={`h-3.5 w-3.5 text-white/75 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {userMenuOpen && (
@@ -298,7 +298,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   >
                     <div className="px-4 py-3 border-b border-white/10">
                       <p className="text-sm font-semibold text-white truncate">{user.name || 'Utilizador'}</p>
-                      <p className="text-xs text-white/50 truncate">{user.email || ''}</p>
+                      <p className="text-xs text-white/70 truncate">{user.email || ''}</p>
                     </div>
                     <div className="p-2">
                       <Link
@@ -307,7 +307,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                         onClick={() => setUserMenuOpen(false)}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/85 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <Squares2X2Icon className="h-4 w-4 text-white/60" />
+                        <Squares2X2Icon className="h-4 w-4 text-white/75" />
                         Painel
                       </Link>
                       {user.role === 'ADMIN' && (
@@ -317,7 +317,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                           onClick={() => setUserMenuOpen(false)}
                           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/85 hover:bg-white/10 hover:text-white transition-colors"
                         >
-                          <Cog6ToothIcon className="h-4 w-4 text-white/60" />
+                          <Cog6ToothIcon className="h-4 w-4 text-white/75" />
                           Definições
                         </Link>
                       )}
@@ -378,7 +378,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 <>
                   <div className="pt-4 border-t border-white/10">
                     <p className="text-sm font-semibold text-white">{user.name || 'Utilizador'}</p>
-                    <p className="text-xs text-white/50 mt-1">{user.email || ''}</p>
+                    <p className="text-xs text-white/70 mt-1">{user.email || ''}</p>
                   </div>
                   <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className="text-primary-500">
                     Painel
@@ -477,13 +477,13 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 <div className="text-base font-semibold text-white leading-none">
                   {config.heroStat1Value}
                 </div>
-                <div className="text-[10px] text-white/60 mt-1">{config.heroStat1Label}</div>
+                <div className="text-[10px] text-white/75 mt-1">{config.heroStat1Label}</div>
               </div>
               <div className="text-right">
                 <div className="text-2xl font-semibold text-primary-500 leading-none">
                   {config.heroStat2Value}
                 </div>
-                <div className="text-[10px] text-white/60 mt-1">{config.heroStat2Label}</div>
+                <div className="text-[10px] text-white/75 mt-1">{config.heroStat2Label}</div>
               </div>
             </div>
           </div>
@@ -594,7 +594,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           {/* Header Row */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-              <p className="text-xs font-medium text-white/60 mb-1">{config.coachesEyebrow}</p>
+              <p className="text-xs font-medium text-white/75 mb-1">{config.coachesEyebrow}</p>
               <h2 className="text-2xl sm:text-4xl font-semibold uppercase tracking-[-0.02em] text-white">
                 {config.coachesTitle}
               </h2>
@@ -665,7 +665,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                         <div className="leading-tight">
                           <span className="text-xs font-bold block">{coach.badge1}</span>
                           {coach.badge1Label && (
-                            <span className="text-[10px] text-white/55">{coach.badge1Label}</span>
+                            <span className="text-[10px] text-white/70">{coach.badge1Label}</span>
                           )}
                         </div>
                       </div>
@@ -676,7 +676,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                         <div className="leading-tight">
                           <span className="text-xs font-bold block">{coach.badge2}</span>
                           {coach.badge2Label && (
-                            <span className="text-[10px] text-white/55">{coach.badge2Label}</span>
+                            <span className="text-[10px] text-white/70">{coach.badge2Label}</span>
                           )}
                         </div>
                       </div>
@@ -708,7 +708,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                         <p className="text-xs text-white/65 mt-1.5">{coach.specialty}</p>
                       )}
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/60 hidden sm:inline">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/75 hidden sm:inline">
                       {config.brandName}
                     </span>
                   </div>
@@ -893,7 +893,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-5">
-                        <span className="text-xs font-bold uppercase tracking-[0.18em] text-white/60">
+                        <span className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">
                           {plan.durationDays} Dias
                         </span>
                         {isFeatured && (
@@ -981,7 +981,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                       <span className="px-3 py-1 rounded-full bg-primary-500/15 border border-primary-500/30 text-primary-500 text-[10px] font-bold uppercase tracking-widest">
                         {ev.category || 'Evento'}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-xs text-white/60">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-white/75">
                         <CalendarDaysIcon className="h-4 w-4 text-primary-500" />
                         {ev.date} {ev.time ? `• ${ev.time}` : ''}
                       </span>
@@ -1018,7 +1018,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 {config.brandName}
               </span>
             </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/60">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/75">
               {config.address && (
                 <span className="inline-flex items-center gap-1.5">
                   <MapPinIcon className="h-4 w-4 text-primary-500" />
@@ -1056,7 +1056,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           </div>
         </div>
 
-        <div className="max-w-[1440px] mx-auto mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/40">
+        <div className="max-w-[1440px] mx-auto mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/75">
           <span>(c) {new Date().getFullYear()} {config.brandName}. Todos os direitos reservados.</span>
           <span>
             Powered by <span className="text-primary-500 font-bold">IDesignmoz</span>

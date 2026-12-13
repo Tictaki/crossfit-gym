@@ -502,7 +502,7 @@ export default function AccountingPage() {
             <div className="space-y-6">
               {trends.map((t, idx) => (
                 <div key={idx} className="space-y-2">
-                  <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-dark-400 dark:text-dark-300">
+                  <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-white/70">
                     <span>{new Date(t.month).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' })}</span>
                     <span className="text-white">Saldo: {(t.revenue - t.expenses).toLocaleString()} MZN</span>
                   </div>
@@ -524,7 +524,7 @@ export default function AccountingPage() {
               ))}
               
               {trends.length === 0 && (
-                <div className="py-20 text-center text-dark-500 dark:text-dark-200 font-bold italic">
+                <div className="py-20 text-center text-white/70 font-bold italic">
                   A processar dados financeiros...
                 </div>
               )}

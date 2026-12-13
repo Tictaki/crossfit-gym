@@ -102,7 +102,7 @@ export default function CheckinPanel({ isOpen, onClose }) {
                   <XMarkIcon className="h-6 w-6 text-gray-500 dark:text-dark-300" />
                 </button>
               </div>
-              <p className="text-sm text-gray-500 dark:text-dark-300 dark:text-dark-400 mt-2">Validação em tempo real de membros</p>
+              <p className="text-sm text-gray-500 dark:text-dark-300 mt-2">Validação em tempo real de membros</p>
             </div>
 
             {/* Content */}

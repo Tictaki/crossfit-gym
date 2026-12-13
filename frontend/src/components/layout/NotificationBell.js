@@ -126,7 +126,7 @@ export default function NotificationBell() {
 
           <div className="max-h-[400px] overflow-y-auto custom-scrollbar bg-white/60 dark:bg-dark-900/90">
             {notifications.length === 0 ? (
-              <div className="p-8 text-center text-dark-400 dark:text-dark-500">
+              <div className="p-8 text-center text-dark-400 dark:text-dark-400">
                 <BellIcon className="h-12 w-12 mx-auto mb-3 opacity-20" />
                 <p className="text-sm">Nenhuma notificação recente</p>
               </div>
@@ -157,7 +157,7 @@ export default function NotificationBell() {
                         <p className={`text-sm ${!notification.read ? 'font-semibold text-dark-900 dark:text-white' : 'text-dark-600 dark:text-dark-300'}`}>
                           {notification.message}
                         </p>
-                        <p className="text-xs text-dark-400 dark:text-dark-500 mt-1 flex items-center gap-2">
+                        <p className="text-xs text-dark-400 dark:text-dark-400 mt-1 flex items-center gap-2">
                           <span>{notification.actor}</span>
                           <span>•</span>
                           <span>{formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true, locale: ptBR })}</span>
