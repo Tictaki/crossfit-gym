@@ -115,8 +115,8 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
         style={{ width: isExpanded ? '260px' : '80px' }}
         className={`
           fixed top-0 left-0 h-screen z-[90]
-          bg-white/40 dark:bg-dark-900/40 backdrop-blur-2xl
-          border-r border-black/5 dark:border-white/10
+          bg-white/75 dark:bg-dark-900/40 backdrop-blur-2xl
+          border-r border-black/10 dark:border-white/10
           flex flex-col
           transition-[width,transform] duration-300 ease-in-out
           shadow-[4px_0_30px_rgba(0,0,0,0.06)]
@@ -144,13 +144,13 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
               }`}
             >
               <span className="text-sm font-bold text-dark-900 dark:text-white whitespace-nowrap">{gymName}</span>
-              <span className="text-xs text-dark-400 dark:text-dark-400 whitespace-nowrap">Gym Manager</span>
+              <span className="text-xs font-medium text-dark-600 dark:text-dark-300 whitespace-nowrap">Gym Manager</span>
             </div>
           </div>
           {/* Mobile close button */}
           <button
             onClick={() => setIsOpen(false)}
-            className="lg:hidden ml-auto p-2 rounded-xl text-dark-500 hover:bg-black/5 dark:hover:bg-white/10 transition-all flex-shrink-0"
+            className="lg:hidden ml-auto p-2 rounded-xl text-dark-700 hover:bg-black/5 dark:text-dark-300 dark:hover:bg-white/10 transition-all flex-shrink-0"
             aria-label="Fechar menu lateral"
           >
             <XMarkIcon className="h-5 w-5" />
@@ -175,7 +175,7 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
                     transition-all duration-200 group relative overflow-hidden
                     ${isActive
                       ? 'bg-primary-500 text-white shadow-md shadow-primary-500/30'
-                      : 'text-dark-600 dark:text-dark-300 hover:bg-black/5 dark:hover:bg-white/8'
+                      : 'text-dark-700 dark:text-dark-300 hover:bg-black/[0.07] dark:hover:bg-white/8 hover:text-dark-900 dark:hover:text-white'
                     }
                   `}
                 >
@@ -203,7 +203,7 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
             rel="noopener noreferrer"
             className={`
               flex items-center gap-2 px-3 py-2 rounded-xl text-[10px] font-bold
-              text-dark-400 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-300
+              text-dark-600 dark:text-dark-300 hover:text-dark-900 dark:hover:text-white
               transition-all duration-300
               ${isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'}
             `}
@@ -212,7 +212,7 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
           </a>
           {!isExpanded && (
             <div className="flex justify-center py-1">
-              <span className="text-[9px] font-black text-dark-300 dark:text-dark-400">ID</span>
+              <span className="text-[9px] font-black text-dark-500 dark:text-dark-400">ID</span>
             </div>
           )}
         </div>

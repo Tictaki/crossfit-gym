@@ -86,7 +86,7 @@
   }
 
   .btn-ghost {
-    @apply btn bg-white/20 dark:bg-dark-900/20 backdrop-blur-md text-dark-600 dark:text-dark-300 hover:bg-white/40 dark:hover:bg-dark-800/40 shadow-none;
+    @apply btn bg-white/20 dark:bg-dark-900/20 backdrop-blur-md text-dark-700 dark:text-dark-300 hover:bg-white/40 dark:hover:bg-dark-800/40 shadow-none;
   }
 
   .btn-sm {
@@ -111,15 +111,15 @@
   }
 
   .glass {
-    @apply bg-white/20 dark:bg-dark-900/20 backdrop-blur-xl rounded-lg border border-white/30 dark:border-white/10 shadow-lg;
+    @apply bg-white/35 dark:bg-dark-900/20 backdrop-blur-xl rounded-lg border border-white/40 dark:border-white/10 shadow-lg;
   }
 
   .glass-light {
-    @apply bg-white/50 dark:bg-dark-800/40 backdrop-blur-lg rounded-lg border border-white/40 dark:border-dark-700/30 shadow-md;
+    @apply bg-white/65 dark:bg-dark-800/40 backdrop-blur-lg rounded-lg border border-white/50 dark:border-dark-700/30 shadow-md;
   }
 
   .glass-strong {
-    @apply bg-white/40 dark:bg-dark-900/30 backdrop-blur-3xl rounded-lg border border-white/50 dark:border-white/20 shadow-xl;
+    @apply bg-white/60 dark:bg-dark-900/30 backdrop-blur-3xl rounded-lg border border-white/60 dark:border-white/20 shadow-xl;
   }
 
   .glass-subtle {
@@ -127,7 +127,7 @@
   }
 
   .dropdown-glass {
-    @apply bg-white/40 dark:bg-dark-900/50 backdrop-blur-2xl rounded-lg shadow-2xl border border-white/40 dark:border-white/20 ring-1 ring-black/5;
+    @apply bg-white/70 dark:bg-dark-900/50 backdrop-blur-2xl rounded-lg shadow-2xl border border-white/50 dark:border-white/20 ring-1 ring-black/5;
   }
 
   .shadow-glass-premium {
@@ -177,7 +177,7 @@
   }
 
   .label {
-    @apply block text-sm font-medium text-dark-600 dark:text-dark-100 mb-2 ml-1;
+    @apply block text-sm font-medium text-dark-700 dark:text-dark-100 mb-2 ml-1;
   }
 
   .error-text {
@@ -209,7 +209,7 @@
 
     .table-responsive-cards tbody td::before {
       content: attr(data-label);
-      @apply font-bold text-dark-600 dark:text-dark-300 text-[9px] uppercase tracking-wider mr-4 text-left;
+      @apply font-bold text-dark-700 dark:text-dark-300 text-[9px] uppercase tracking-wider mr-4 text-left;
     }
     
     .table-responsive-cards tbody td[data-label="Ações"] {
@@ -226,7 +226,7 @@
   }
 
   .table th {
-    @apply px-4 md:px-8 py-4 md:py-5 text-left text-[10px] md:text-xs font-semibold text-dark-600 dark:text-dark-200 uppercase tracking-wider;
+    @apply px-4 md:px-8 py-4 md:py-5 text-left text-[10px] md:text-xs font-semibold text-dark-700 dark:text-dark-200 uppercase tracking-wider;
   }
 
   .dark .table th {
@@ -299,7 +299,7 @@
 
   /* Premium Glassmorphism Components */
   .glass-panel {
-    @apply bg-white/10 dark:bg-dark-900/20 backdrop-blur-2xl rounded-xl border border-white/20 dark:border-white/10 shadow-xl p-6 md:p-10;
+    @apply bg-white/25 dark:bg-dark-900/20 backdrop-blur-2xl rounded-xl border border-white/30 dark:border-white/10 shadow-xl p-6 md:p-10;
   }
 
   .glass-button {
@@ -483,16 +483,16 @@
 html:not(.dark) .dashboard-root .text-dark-200,
 html:not(.dark) .dashboard-root .text-dark-300,
 html:not(.dark) .dashboard-root .text-dark-400 {
-  color: #64748b; /* slate-500 - contraste ~4.6:1 sobre fundo claro */
+  color: #4b5563; /* gray-600 - contraste ~7.5:1 sobre fundo claro */
 }
 
 html:not(.dark) .dashboard-root .text-dark-500 {
-  color: #475569; /* slate-600 - contraste ~7:1 */
+  color: #374151; /* gray-700 - contraste ~10:1 */
 }
 
 html:not(.dark) .dashboard-root .text-gray-300,
 html:not(.dark) .dashboard-root .text-gray-400 {
-  color: #6b7280; /* gray-500 - contraste ~4.5:1 */
+  color: #4b5563; /* gray-600 */
 }
 
 html:not(.dark) .dashboard-root input::placeholder,
