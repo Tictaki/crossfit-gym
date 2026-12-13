@@ -211,7 +211,7 @@ export default function UsersPage() {
                         <span className="font-bold text-dark-900">{user.name}</span>
                       </div>
                     </td>
-                    <td className="text-gray-600">{user.email}</td>
+                    <td className="text-gray-600 dark:text-dark-300">{user.email}</td>
                     <td>{getRoleBadge(user.role)}</td>
                     <td className="text-gray-500 dark:text-dark-300 text-sm">
                       {new Date(user.createdAt).toLocaleDateString('pt-PT')}
