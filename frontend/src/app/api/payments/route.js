@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { guardStaff } from '@/lib/auth';
+import { guardStaff, requireAuth, getMemberIdForEmail } from '@/lib/auth';
 import { notify } from '@/lib/notifier';
 import { grantCreditBatch } from '@/lib/credits';
 import { ensureQrCredential } from '@/lib/qr-card';
@@ -47,12 +47,25 @@ export async function GET(request) {
 
 export async function POST(request) {
   let user;
-  { const auth = await guardStaff(); if (auth instanceof NextResponse) return auth; user = auth; }
+  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
 
   try {
-    const { memberId, planId, amount, paymentMethod, customDiscount } = await request.json();
+    const body = await request.json();
+    let { memberId, planId, amount, paymentMethod, customDiscount } = body;
 
-    if (!memberId || !planId || !paymentMethod) return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    if (!planId || !paymentMethod) return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+
+    if (user.role === 'MEMBER') {
+      const ownMemberId = await getMemberIdForEmail(user.email);
+      if (!ownMemberId) return NextResponse.json({ error: 'Perfil de membro não encontrado' }, { status: 403 });
+      if (memberId && memberId !== ownMemberId) return NextResponse.json({ error: 'Acesso negado' }, { status: 403 });
+      memberId = ownMemberId;
+      customDiscount = undefined; // members cannot apply custom discounts
+    } else if (user.role !== 'ADMIN' && user.role !== 'RECEPTIONIST') {
+      return NextResponse.json({ error: 'Acesso restrito a funcionários' }, { status: 403 });
+    }
+
+    if (!memberId) return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
 
     const plan = await prisma.plan.findUnique({ where: { id: planId } });
     if (!plan) return NextResponse.json({ error: 'Plan not found' }, { status: 404 });

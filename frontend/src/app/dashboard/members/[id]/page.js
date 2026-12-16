@@ -597,7 +597,7 @@ export default function MemberDetailsPage({ params }) {
                         onClick={() => setIsModalOpen(true)}
                         className="w-full py-4 bg-primary-600 hover:bg-primary-500 text-white rounded-2xl font-bold uppercase tracking-widest text-xs transition-all duration-300 shadow-lg shadow-primary-900/50 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2"
                       >
-                        Renovar Plano
+                        {isStaff ? 'Renovar Plano' : 'Subscrever / Renovar Plano'}
                       </button>
                     )}
                   </div>
@@ -608,12 +608,12 @@ export default function MemberDetailsPage({ params }) {
                     <CreditCardIcon className="h-8 w-8 text-dark-400 dark:text-dark-300" />
                   </div>
                   <p className="text-dark-400 dark:text-dark-300 font-medium mb-6">Nenhum plano ativo encontrado</p>
-                  {isStaff && (
+                  {(isStaff || (currentUser?.role === 'MEMBER' && currentUser?.memberId === id)) && (
                     <button 
                       onClick={() => setIsModalOpen(true)}
                       className="w-full py-4 bg-white text-dark-900 rounded-2xl font-bold uppercase tracking-widest text-xs transition-all duration-300 hover:bg-primary-500 hover:text-white"
                     >
-                      Atribuir Plano
+                      {isStaff ? 'Atribuir Plano' : 'Inscrever-se num Plano'}
                     </button>
                   )}
                 </div>
@@ -876,8 +876,8 @@ export default function MemberDetailsPage({ params }) {
           <div className="relative w-full max-w-2xl bg-white/70 dark:bg-dark-900/60 backdrop-blur-3xl rounded-[1.25rem] shadow-glass-premium overflow-hidden animate-slide-up border border-white/40 dark:border-white/10">
             <div className="p-8 pb-0 flex items-center justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-dark-900 dark:text-white">Atribuir Novo Plano</h2>
-                <p className="text-dark-400 dark:text-dark-300 font-medium mt-1">Selecione um plano para {member.name}</p>
+                <h2 className="text-2xl font-bold text-dark-900 dark:text-white">{isStaff ? 'Atribuir Novo Plano' : 'Escolher Plano'}</h2>
+                <p className="text-dark-400 dark:text-dark-300 font-medium mt-1">{isStaff ? `Selecione um plano para ${member.name}` : 'Selecione o pacote e o método de pagamento para confirmar a sua inscrição.'}</p>
               </div>
               <button 
                 onClick={() => setIsModalOpen(false)}
@@ -940,7 +940,7 @@ export default function MemberDetailsPage({ params }) {
                 ) : (
                   <>
                     <BanknotesIcon className="h-5 w-5" />
-                    Confirmar Pagamento
+                    {isStaff ? 'Confirmar Atribuição' : 'Confirmar Inscrição'}
                   </>
                 )}
               </button>
