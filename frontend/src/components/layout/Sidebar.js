@@ -19,7 +19,8 @@ import {
   ClipboardDocumentCheckIcon,
   QrCodeIcon,
   GlobeAltIcon,
-  XMarkIcon
+  XMarkIcon,
+  AdjustmentsHorizontalIcon
 } from '@heroicons/react/24/outline';
 import { memo, useMemo, useCallback, useState, useEffect } from 'react';
 import { settingsAPI } from '@/lib/api';
@@ -76,9 +77,13 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
 
   const filteredNavigation = useMemo(() => {
     if (user?.role === 'MEMBER') {
-      // Members only see their own panel (stats, progress, credits).
-      if (!user?.memberId) return [];
-      return [{ name: 'O Meu Painel', href: `/dashboard/members/${user.memberId}`, icon: UserIcon }];
+      // Members see their own panel and personal preferences.
+      const items = [];
+      if (user?.memberId) {
+        items.push({ name: 'O Meu Painel', href: `/dashboard/members/${user.memberId}`, icon: UserIcon });
+      }
+      items.push({ name: 'Preferências', href: '/dashboard/preferences', icon: AdjustmentsHorizontalIcon });
+      return items;
     }
     return navigation.filter(item => {
       if (user?.role === 'RECEPTIONIST') {

@@ -62,7 +62,15 @@ export default function DashboardLayout({ children }) {
       }
     };
 
+    const handleUserUpdate = () => {
+      try {
+        const stored = localStorage.getItem('user');
+        if (stored) setUser(JSON.parse(stored));
+      } catch {}
+    };
+    window.addEventListener('userUpdate', handleUserUpdate);
     initApp();
+    return () => window.removeEventListener('userUpdate', handleUserUpdate);
   }, [router]);
 
   useEffect(() => {
@@ -126,16 +134,19 @@ export default function DashboardLayout({ children }) {
     return () => window.removeEventListener('settingsUpdate', handleSettingsUpdate);
   }, []);
 
-  // Members only have access to their own detail panel (stats, progress, credits).
+  // Members only have access to their own detail panel and personal preferences.
   const isMember = user?.role === 'MEMBER';
   const memberHome = isMember && user?.memberId ? `/dashboard/members/${user.memberId}` : null;
+  const memberAllowed = isMember && (
+    pathname === '/dashboard/preferences' ||
+    (!!memberHome && pathname === memberHome)
+  );
 
   useEffect(() => {
-    if (!isMember || !memberHome) return;
-    if (pathname !== memberHome) {
-      router.replace(memberHome);
-    }
-  }, [isMember, memberHome, pathname, router]);
+    if (!isMember) return;
+    if (memberAllowed) return;
+    router.replace(memberHome || '/dashboard/preferences');
+  }, [isMember, memberAllowed, memberHome, router]);
 
   if (loading) {
     return (
@@ -150,7 +161,7 @@ export default function DashboardLayout({ children }) {
   }
 
   if (isMember) {
-    if (!memberHome) {
+    if (!memberHome && pathname !== '/dashboard/preferences') {
       return (
         <div className="dashboard-root min-h-screen bg-gray-50 dark:bg-dark-950 flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-white dark:bg-dark-900 border border-gray-200 dark:border-dark-700 rounded-2xl p-8 text-center shadow-sm">
@@ -158,22 +169,30 @@ export default function DashboardLayout({ children }) {
             <p className="text-sm text-dark-600 dark:text-dark-300 mb-6">
               A sua conta ainda não está associada a um perfil de membro. Contacte a receção do ginásio para ativar o acesso ao painel.
             </p>
-            <button
-              onClick={() => {
-                localStorage.removeItem('token');
-                localStorage.removeItem('user');
-                router.push('/login');
-              }}
-              className="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-500 text-white text-sm font-semibold transition-colors"
-            >
-              Terminar sessão
-            </button>
+            <div className="flex items-center justify-center gap-3">
+              <button
+                onClick={() => router.push('/dashboard/preferences')}
+                className="px-5 py-2.5 rounded-xl border border-gray-200 dark:border-dark-700 text-dark-700 dark:text-dark-200 text-sm font-semibold hover:bg-gray-50 dark:hover:bg-dark-800 transition-colors"
+              >
+                Preferências
+              </button>
+              <button
+                onClick={() => {
+                  localStorage.removeItem('token');
+                  localStorage.removeItem('user');
+                  router.push('/login');
+                }}
+                className="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-500 text-white text-sm font-semibold transition-colors"
+              >
+                Terminar sessão
+              </button>
+            </div>
           </div>
         </div>
       );
     }
 
-    if (pathname !== memberHome) {
+    if (!memberAllowed) {
       return (
         <div className="flex items-center justify-center h-screen">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-500"></div>
