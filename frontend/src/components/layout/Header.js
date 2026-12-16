@@ -67,7 +67,7 @@ const Header = ({ user, setSidebarOpen }) => {
         </div>
 
         <div className="flex items-center gap-3 relative" ref={dropdownRef}>
-          {user?.role !== 'MEMBER' && <NotificationBell />}
+          <NotificationBell user={user} />
           
             <button 
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}

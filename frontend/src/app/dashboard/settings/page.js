@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -11,6 +11,7 @@ import {
   ArrowPathIcon,
 } from '@heroicons/react/24/outline';
 import { settingsAPI, usersAPI, getImageUrl } from '@/lib/api';
+import { notificationService } from '@/lib/notifications';
 import { useTheme } from '@/context/ThemeContext';
 import { useToast } from '@/context/ToastContext';
 import { useConfirm } from '@/context/ConfirmModalContext';
@@ -30,6 +31,11 @@ export default function SettingsPage() {
   const [isUpdatingInfo, setIsUpdatingInfo] = useState(false);
   const [bgOverlayOpacity, setBgOverlayOpacity] = useState(3.75);
   const [savingOverlay, setSavingOverlay] = useState(false);
+
+  // Member notifications (promotions/ads)
+  const [broadcastType, setBroadcastType] = useState('PROMOTION');
+  const [broadcastMessage, setBroadcastMessage] = useState('');
+  const [sendingBroadcast, setSendingBroadcast] = useState(false);
 
   // User profile state
   const [userData, setUserData] = useState(null);
@@ -76,7 +82,7 @@ export default function SettingsPage() {
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
     if (profileData.password !== profileData.confirmPassword) {
-      toast.error('As palavras-passe não coincidem!');
+      toast.error('As palavras-passe nÃ£o coincidem!');
       return;
     }
 
@@ -149,10 +155,10 @@ export default function SettingsPage() {
         await settingsAPI.updateSetting(key, value);
       }
       window.dispatchEvent(new CustomEvent('settingsUpdate', { detail: { key, value } }));
-      toast.success('Informação atualizada com sucesso!');
+      toast.success('InformaÃ§Ã£o atualizada com sucesso!');
     } catch (error) {
       console.error('Error updating info:', error);
-      toast.error('Erro ao atualizar informação.');
+      toast.error('Erro ao atualizar informaÃ§Ã£o.');
     } finally {
       setIsUpdatingInfo(false);
     }
@@ -210,9 +216,29 @@ export default function SettingsPage() {
   }
   };
 
+  const handleSendBroadcast = async (e) => {
+    e.preventDefault();
+    const message = broadcastMessage.trim();
+    if (!message) {
+      toast.error('Escreva a mensagem da notificação.');
+      return;
+    }
+    setSendingBroadcast(true);
+    try {
+      await notificationService.broadcast({ type: broadcastType, message });
+      toast.success(broadcastType === 'PROMOTION' ? 'Promoção enviada aos membros.' : 'Publicidade enviada aos membros.');
+      setBroadcastMessage('');
+    } catch (error) {
+      console.error('Error sending broadcast:', error);
+      toast.error(error.response?.data?.error || 'Erro ao enviar notificação.');
+    } finally {
+      setSendingBroadcast(false);
+    }
+  };
+
   const handleDownloadBackup = async () => {
     try {
-      toast.info('A preparar cópia de segurança...');
+      toast.info('A preparar cÃ³pia de seguranÃ§a...');
       const response = await settingsAPI.exportDatabase();
       
       // Create a blob from the response data
@@ -230,10 +256,10 @@ export default function SettingsPage() {
       link.parentNode.removeChild(link);
       window.URL.revokeObjectURL(url);
       
-      toast.success('Backup concluído com sucesso!');
+      toast.success('Backup concluÃ­do com sucesso!');
     } catch (error) {
       console.error('Error downloading backup:', error);
-      toast.error('Erro ao descarregar cópia de segurança.');
+      toast.error('Erro ao descarregar cÃ³pia de seguranÃ§a.');
     }
   };
 
@@ -243,10 +269,10 @@ export default function SettingsPage() {
       setSavingOverlay(true);
       await settingsAPI.updateSetting('background_overlay_opacity', String(n));
       window.dispatchEvent(new CustomEvent('settingsUpdate', { detail: { key: 'background_overlay_opacity', value: n } }));
-      toast.success('Transparência do fundo atualizada.');
+      toast.success('TransparÃªncia do fundo atualizada.');
     } catch (error) {
       console.error('Error saving overlay opacity:', error);
-      toast.error('Erro ao salvar transparência do fundo.');
+      toast.error('Erro ao salvar transparÃªncia do fundo.');
     } finally {
       setSavingOverlay(false);
     }
@@ -258,12 +284,12 @@ export default function SettingsPage() {
 
     if (await confirm({
       title: 'Restaurar Base de Dados?',
-      message: 'ATENÇÃO: Todo o conteúdo atual será APAGADO e substituído pelo ficheiro de cópia de segurança. Deseja continuar?',
+      message: 'ATENÃ‡ÃƒO: Todo o conteÃºdo atual serÃ¡ APAGADO e substituÃ­do pelo ficheiro de cÃ³pia de seguranÃ§a. Deseja continuar?',
       confirmText: 'Sim, Restaurar!',
       variant: 'danger'
     })) {
       try {
-        toast.info('A restaurar cópia de segurança...');
+        toast.info('A restaurar cÃ³pia de seguranÃ§a...');
         
         // Read file as text
         const text = await file.text();
@@ -279,7 +305,7 @@ export default function SettingsPage() {
         }, 1000);
       } catch (error) {
         console.error('Error restoring backup:', error);
-        toast.error('Erro ao restaurar cópia de segurança. Verifique o ficheiro.');
+        toast.error('Erro ao restaurar cÃ³pia de seguranÃ§a. Verifique o ficheiro.');
       } finally {
         // Clear input to allow same file selection again if needed
         e.target.value = '';
@@ -292,15 +318,15 @@ export default function SettingsPage() {
   return (
     <div className="space-y-8 animate-fade-in pb-10 max-w-4xl">
       <div>
-        <h1 className="text-3xl font-bold text-dark-900 dark:text-white">Configurações</h1>
-        <p className="text-gray-500 dark:text-dark-300 mt-1">Gerir preferências da aplicação e informações do ginásio</p>
+        <h1 className="text-3xl font-bold text-dark-900 dark:text-white">ConfiguraÃ§Ãµes</h1>
+        <p className="text-gray-500 dark:text-dark-300 mt-1">Gerir preferÃªncias da aplicaÃ§Ã£o e informaÃ§Ãµes do ginÃ¡sio</p>
       </div>
 
       {/* Gym Info Section */}
       <div className="card-glass">
         <div className="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-dark-700 pb-4">
           <BuildingOfficeIcon className="h-6 w-6 text-primary-600" />
-          <h2 className="text-xl font-bold text-dark-900 dark:text-white">Informações do Ginásio</h2>
+          <h2 className="text-xl font-bold text-dark-900 dark:text-white">InformaÃ§Ãµes do GinÃ¡sio</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
@@ -328,7 +354,7 @@ export default function SettingsPage() {
           {/* Details */}
           <div className="flex-1 space-y-4 w-full">
             <div className="space-y-2">
-              <label className="label dark:text-dark-300">Nome do Ginásio</label>
+              <label className="label dark:text-dark-300">Nome do GinÃ¡sio</label>
               <input 
                 type="text" 
                 className="input" 
@@ -441,7 +467,7 @@ export default function SettingsPage() {
       <div className="card-glass">
         <div className="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-dark-700 pb-4">
           <SwatchIcon className="h-6 w-6 text-blue-600" />
-          <h2 className="text-xl font-bold text-dark-900 dark:text-white">Design e Aparência</h2>
+          <h2 className="text-xl font-bold text-dark-900 dark:text-white">Design e AparÃªncia</h2>
         </div>
         
         <div className="space-y-6">
@@ -463,7 +489,7 @@ export default function SettingsPage() {
 
           <div className="p-4 glass-strong rounded-lg">
             <p className="font-bold text-dark-900 dark:text-white mb-2">Imagem de Fundo (Modo Claro)</p>
-            <p className="text-sm text-gray-500 dark:text-dark-300">Personalize o fundo do dashboard para o modo claro. No modo escuro, o sistema utilizará automaticamente o fundo preto profundo.</p>
+            <p className="text-sm text-gray-500 dark:text-dark-300">Personalize o fundo do dashboard para o modo claro. No modo escuro, o sistema utilizarÃ¡ automaticamente o fundo preto profundo.</p>
             
             <div className="flex flex-col md:flex-row gap-6 items-start mt-4">
               <div className="w-full md:w-48 h-24 rounded-xl bg-dark-200 dark:bg-dark-700 overflow-hidden border-2 border-dashed border-dark-300 dark:border-dark-600 flex items-center justify-center relative group shadow-inner">
@@ -485,13 +511,13 @@ export default function SettingsPage() {
               
               <div className="flex-1 space-y-3">
                 <p className="text-xs text-dark-400 dark:text-dark-300 leading-relaxed">
-                  Recomendamos imagens de alta resolução (Full HD ou 4K). O sistema aplicará efeitos de desfoque.
+                  Recomendamos imagens de alta resoluÃ§Ã£o (Full HD ou 4K). O sistema aplicarÃ¡ efeitos de desfoque.
                 </p>
 
                 {userRole === 'ADMIN' && (
                   <div className="p-3 rounded-xl bg-white/5 border border-white/10">
                     <div className="flex items-center justify-between gap-4 mb-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-dark-300">Transparência do fundo (overlay)</label>
+                      <label className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-dark-300">TransparÃªncia do fundo (overlay)</label>
                       <span className="text-xs font-semibold text-primary-500">{Math.round(bgOverlayOpacity)}%</span>
                     </div>
                     <input
@@ -511,7 +537,7 @@ export default function SettingsPage() {
                     />
                     <div className="mt-2 flex items-center justify-between text-[11px] text-dark-400 dark:text-dark-300">
                       <span>Mais transparente</span>
-                      <span>{savingOverlay ? 'A guardar...' : 'Mais visível'}</span>
+                      <span>{savingOverlay ? 'A guardar...' : 'Mais visÃ­vel'}</span>
                     </div>
                   </div>
                 )}
@@ -539,6 +565,52 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      {/* Member Notifications */}
+      <div className="card-glass p-6 md:p-8">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2.5 bg-primary-500/10 rounded-xl">
+            <MegaphoneIcon className="h-6 w-6 text-primary-500" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-dark-900 dark:text-white">Notificações para Membros</h2>
+            <p className="text-sm text-dark-500 dark:text-dark-400">Envie promoções ou publicidades para os membros. Aprovações e rejeições de planos são enviadas automaticamente.</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSendBroadcast} className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="label">Tipo</label>
+              <select
+                value={broadcastType}
+                onChange={(e) => setBroadcastType(e.target.value)}
+                className="input"
+              >
+                <option value="PROMOTION">Promoção</option>
+                <option value="ADVERTISEMENT">Publicidade</option>
+              </select>
+            </div>
+            <div className="md:col-span-2">
+              <label className="label">Mensagem</label>
+              <input
+                type="text"
+                value={broadcastMessage}
+                onChange={(e) => setBroadcastMessage(e.target.value)}
+                className="input"
+                placeholder="Ex.: Promoção de verão: 10% de desconto na renovação este mês."
+                maxLength={280}
+              />
+              <p className="text-xs text-dark-500 dark:text-dark-400 mt-1">{broadcastMessage.length}/280</p>
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <button type="submit" disabled={sendingBroadcast} className="btn-primary min-w-[180px]">
+              {sendingBroadcast ? 'A enviar...' : 'Enviar aos membros'}
+            </button>
+          </div>
+        </form>
+      </div>
+
       {/* System Section */}
       <div className="card-glass">
         <div className="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-dark-700 pb-4">
@@ -550,7 +622,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-bold text-dark-900 dark:text-white">Exportar Base de Dados</p>
-              <p className="text-sm text-gray-500 dark:text-dark-300">Baixar cópia de segurança de todos os dados</p>
+              <p className="text-sm text-gray-500 dark:text-dark-300">Baixar cÃ³pia de seguranÃ§a de todos os dados</p>
             </div>
             {userRole === 'ADMIN' && (
               <button 
@@ -591,3 +663,5 @@ export default function SettingsPage() {
     </div>
   );
 }
+
+

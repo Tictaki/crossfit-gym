@@ -78,6 +78,12 @@ export default function NotificationsModal({ isOpen, onClose, onUpdate }) {
     // 2. Navigate if entity provided
     if (entity && entityId) {
       onClose();
+      if (user?.role === 'MEMBER') {
+        if (entity === 'PAYMENT' && user.memberId) {
+          router.push(`/dashboard/members/${user.memberId}`);
+        }
+        return;
+      }
       switch (entity) {
         case 'MEMBER':
           router.push(`/dashboard/members/${entityId}`);
@@ -87,6 +93,9 @@ export default function NotificationsModal({ isOpen, onClose, onUpdate }) {
           break;
         case 'PLAN':
           router.push('/dashboard/plans');
+          break;
+        case 'ENROLLMENT':
+          router.push('/dashboard/enrollments');
           break;
         default:
           break;

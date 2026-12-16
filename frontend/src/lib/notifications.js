@@ -52,5 +52,16 @@ export const notificationService = {
       console.error('Error clearing all notifications:', error);
       throw error;
     }
+  },
+
+  // Admin: send promotion/advertisement to members
+  broadcast: async (data) => {
+    try {
+      const response = await api.post('/notifications/broadcast', data);
+      return response.data;
+    } catch (error) {
+      console.error('Error broadcasting notification:', error);
+      throw error;
+    }
   }
 };

@@ -8,7 +8,7 @@ import { ptBR } from 'date-fns/locale';
 import { useRouter } from 'next/navigation';
 import NotificationsModal from '../dashboard/NotificationsModal';
 
-export default function NotificationBell() {
+export default function NotificationBell({ user }) {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -193,6 +193,7 @@ export default function NotificationBell() {
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)}
         onUpdate={(newCount) => setUnreadCount(newCount)}
+        user={user}
       />
     </div>
   );

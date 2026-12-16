@@ -120,6 +120,7 @@ export async function POST(request) {
       actorId: user.id,
       entity: 'PAYMENT',
       entityId: enrollment.id,
+      audience: 'STAFF',
     });
 
     return NextResponse.json(enrollment, { status: 201 });
@@ -156,7 +157,19 @@ export async function PATCH(request) {
       const next = [...existing];
       next[idx] = updated;
       await writeEnrollments(next);
-      await notify({ action: 'UPDATE', message: `Pedido de inscrição rejeitado: ${enrollment.memberName} - ${enrollment.planName}`, actorId: user.id, entity: 'PAYMENT', entityId: id });
+      const memberUser = enrollment.memberEmail ? await prisma.user.findFirst({ where: { email: { equals: enrollment.memberEmail, mode: 'insensitive' } }, select: { id: true } }) : null;
+      await notify({ action: 'UPDATE', message: `Pedido de inscrição rejeitado: ${enrollment.memberName} - ${enrollment.planName}`, actorId: user.id, entity: 'PAYMENT', entityId: id, audience: 'STAFF' });
+      if (memberUser?.id) {
+        await notify({
+          action: 'UPDATE',
+          type: 'PLAN_REJECTED',
+          message: `O seu pedido de inscrição no plano ${enrollment.planName} foi rejeitado.${note ? ' Motivo: ' + note : ''}`,
+          actorId: user.id,
+          entity: 'ENROLLMENT',
+          entityId: id,
+          recipientUserIds: [memberUser.id],
+        });
+      }
       return NextResponse.json({ success: true, enrollment: updated });
     }
 
@@ -199,7 +212,19 @@ export async function PATCH(request) {
     next[idx] = updated;
     await writeEnrollments(next);
 
-    await notify({ action: 'CREATE', message: `Inscrição aprovada: ${member.name} - ${plan.name} (${Number(plan.price).toLocaleString()} MZN)`, actorId: user.id, entity: 'PAYMENT', entityId: result.id });
+    await notify({ action: 'CREATE', message: `Inscrição aprovada: ${member.name} - ${plan.name} (${Number(plan.price).toLocaleString()} MZN)`, actorId: user.id, entity: 'PAYMENT', entityId: result.id, audience: 'STAFF' });
+    const memberUser = (member.email || enrollment.memberEmail) ? await prisma.user.findFirst({ where: { email: { equals: (member.email || enrollment.memberEmail), mode: 'insensitive' } }, select: { id: true } }) : null;
+    if (memberUser?.id) {
+      await notify({
+        action: 'CREATE',
+        type: 'PLAN_APPROVED',
+        message: `O seu pedido foi aprovado! Plano ${plan.name} ativo.`,
+        actorId: user.id,
+        entity: 'PAYMENT',
+        entityId: result.id,
+        recipientUserIds: [memberUser.id],
+      });
+    }
 
     return NextResponse.json({ success: true, enrollment: updated, paymentId: result.id });
   } catch (error) {

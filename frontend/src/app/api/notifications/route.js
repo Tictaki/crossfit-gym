@@ -2,12 +2,12 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { guardStaff } from '@/lib/auth';
+import { requireAuth } from '@/lib/auth';
+import { MEMBER_NOTIFICATION_TYPES } from '@/lib/notifier';
 
 export async function GET(request) {
-  const auth = await guardStaff();
-  if (auth instanceof NextResponse) return auth;
-  const user = auth;
+  let user;
+  try { user = await requireAuth(); } catch { return NextResponse.json({ error: 'Authentication required' }, { status: 401 }); }
 
   try {
     const { searchParams } = request.nextUrl;
@@ -18,6 +18,9 @@ export async function GET(request) {
 
     const where = { userId };
     if (unreadOnly === 'true') where.read = false;
+    if (user.role === 'MEMBER') {
+      where.notification = { is: { type: { in: Array.from(MEMBER_NOTIFICATION_TYPES) } } };
+    }
     const skip = (page - 1) * limit;
 
     const [items, total, unreadCount] = await Promise.all([
