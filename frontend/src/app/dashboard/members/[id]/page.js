@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { membersAPI, plansAPI, paymentsAPI, getImageUrl } from '@/lib/api';
+import { membersAPI, plansAPI, paymentsAPI, enrollmentsAPI, getImageUrl } from '@/lib/api';
 import PlanCard from '@/components/dashboard/PlanCard';
 import {
   UserIcon,
@@ -136,20 +136,29 @@ export default function MemberDetailsPage({ params }) {
     
     setIsSubmitting(true);
     try {
-      await paymentsAPI.create({
-        memberId: id,
-        planId: selectedPlan.id,
-        amount: selectedPlan.price,
-        paymentMethod
-      });
-      
+      const isSelfMember = currentUser?.role === 'MEMBER' && currentUser?.memberId === id;
+      if (isSelfMember) {
+        await enrollmentsAPI.create({
+          memberId: id,
+          planId: selectedPlan.id,
+          paymentMethod
+        });
+        toast.success('Pedido enviado! Aguarda validação do administrador.');
+      } else {
+        await paymentsAPI.create({
+          memberId: id,
+          planId: selectedPlan.id,
+          amount: selectedPlan.price,
+          paymentMethod
+        });
+        toast.success('Plano atribuído com sucesso!');
+        loadMember();
+      }
       setIsModalOpen(false);
       setSelectedPlan(null);
-      loadMember(); // Refresh member data
-      toast.success('Plano atribuído com sucesso!');
     } catch (err) {
       console.error('Error assigning plan:', err);
-      toast.error(err.response?.data?.error || 'Erro ao atribuir plano');
+      toast.error(err.response?.data?.error || 'Erro ao processar pedido');
     } finally {
       setIsSubmitting(false);
     }

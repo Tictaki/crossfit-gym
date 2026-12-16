@@ -1,5 +1,6 @@
 export const PUBLIC_SITE_CONFIG_KEY = 'public_site_config';
 export const PUBLIC_SITE_BOOKINGS_KEY = 'public_site_bookings';
+export const PENDING_ENROLLMENTS_KEY = 'pending_plan_enrollments';
 
 export const DEFAULT_PUBLIC_SITE_CONFIG = {
   enabled: true,

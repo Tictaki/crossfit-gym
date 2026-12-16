@@ -108,6 +108,12 @@ export const paymentsAPI = {
   export: (params) => api.get('/payments/export', { params, responseType: 'blob' }),
 };
 
+export const enrollmentsAPI = {
+  list: () => api.get('/enrollments'),
+  create: (data) => api.post('/enrollments', data),
+  review: (data) => api.patch('/enrollments', data),
+};
+
 // Check-ins API
 export const checkinsAPI = {
   list: (params) => api.get('/checkins', { params }),
@@ -214,3 +220,4 @@ export const publicSiteAPI = {
 };
 
 export default api;
+

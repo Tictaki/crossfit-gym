@@ -20,7 +20,8 @@ import {
   QrCodeIcon,
   GlobeAltIcon,
   XMarkIcon,
-  AdjustmentsHorizontalIcon
+  AdjustmentsHorizontalIcon,
+  ClipboardDocumentListIcon
 } from '@heroicons/react/24/outline';
 import { memo, useMemo, useCallback, useState, useEffect } from 'react';
 import { settingsAPI } from '@/lib/api';
@@ -34,6 +35,7 @@ const navigation = [
   { name: 'Planos', href: '/dashboard/plans', icon: TagIcon },
   { name: 'Contabilidade', href: '/dashboard/accounting', icon: BanknotesIcon },
   { name: 'Pagamentos', href: '/dashboard/payments', icon: CreditCardIcon },
+  { name: 'Validação de Inscrições', href: '/dashboard/enrollments', icon: ClipboardDocumentListIcon },
   { name: 'Relatórios', href: '/dashboard/reports', icon: ChartBarIcon },
   { name: 'Ponto de Venda (POS)', href: '/dashboard/products', icon: ShoppingBagIcon },
   { name: 'Utilizadores', href: '/dashboard/users', icon: UserGroupIcon },
@@ -87,7 +89,7 @@ const Sidebar = ({ isOpen, setIsOpen, user }) => {
     }
     return navigation.filter(item => {
       if (user?.role === 'RECEPTIONIST') {
-        return !['Dashboard', 'Contabilidade', 'Relatórios', 'Pagamentos', 'Utilizadores', 'Site Público', 'Configurações'].includes(item.name);
+        return !['Dashboard', 'Contabilidade', 'Relatórios', 'Pagamentos', 'Validação de Inscrições', 'Utilizadores', 'Site Público', 'Configurações'].includes(item.name);
       }
       return true;
     });
