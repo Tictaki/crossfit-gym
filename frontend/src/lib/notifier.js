@@ -2,11 +2,15 @@ import prisma from '@/lib/prisma';
 
 /**
  * Creates a notification for an action performed by a user.
+ * Only staff users (ADMIN/RECEPTIONIST) receive administrative notifications.
  */
 export const notify = async ({ action, message, actorId, entity, entityId }) => {
   try {
     const recipients = await prisma.user.findMany({
-      where: { NOT: { id: actorId } },
+      where: {
+        NOT: { id: actorId },
+        role: { in: ['ADMIN', 'RECEPTIONIST'] },
+      },
       select: { id: true }
     });
 
