@@ -33,6 +33,8 @@ import { formatCurrency } from '@/lib/utils';
 export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
   const router = useRouter();
   const [activeSpaceIndex, setActiveSpaceIndex] = useState(0);
+  const [activeHeroSlideIndex, setActiveHeroSlideIndex] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bookingState, setBookingState] = useState({
     open: false,
@@ -132,6 +134,32 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
   const activeSpace = spaces[activeSpaceIndex] || spaces[0];
   const coaches = config.coaches || [];
   const events = config.events || [];
+  const heroSlides = (Array.isArray(config.heroSlides) ? config.heroSlides : []).filter(
+    (slide) => slide && typeof slide.image === 'string' && slide.image.trim()
+  );
+  const heroSlideCount = heroSlides.length;
+  const activeHeroSlide = heroSlides[activeHeroSlideIndex] || heroSlides[0] || null;
+
+  useEffect(() => {
+    setActiveHeroSlideIndex((prev) => (prev >= heroSlideCount ? 0 : prev));
+  }, [heroSlideCount]);
+
+  useEffect(() => {
+    if (heroSlideCount <= 1 || heroPaused) return undefined;
+    const intervalMs = Math.min(
+      15000,
+      Math.max(3000, Number(config.heroSlideInterval) || 6000)
+    );
+    const timer = window.setInterval(() => {
+      setActiveHeroSlideIndex((prev) => (prev + 1) % heroSlideCount);
+    }, intervalMs);
+    return () => window.clearInterval(timer);
+  }, [heroSlideCount, heroPaused, config.heroSlideInterval]);
+
+  const goToHeroSlide = (index) => {
+    if (heroSlideCount === 0) return;
+    setActiveHeroSlideIndex(((index % heroSlideCount) + heroSlideCount) % heroSlideCount);
+  };
 
   const openBooking = (type = 'Aula Experimental', target = '') => {
     setBookingState({ open: true, type, target });
@@ -161,18 +189,54 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
       {/* =====================================================================
           1. HERO SECTION (100% inspired by reference top fold)
          ===================================================================== */}
-      <section className="relative min-h-[94vh] flex flex-col justify-between overflow-hidden bg-black">
-        {/* Background Photography & Dramatic Studio Lighting */}
+      <section
+        className="relative min-h-[94vh] flex flex-col justify-between overflow-hidden bg-black"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onFocusCapture={() => setHeroPaused(true)}
+        onBlurCapture={() => setHeroPaused(false)}
+      >
+        {/* Background Carousel & Dramatic Studio Lighting */}
         <div className="absolute inset-0 z-0">
-          {config.heroImage && (
+          {heroSlides.map((slide, index) => {
+            const offset = (index - activeHeroSlideIndex + heroSlideCount) % heroSlideCount;
+            const isActive = offset === 0;
+            const isNext = offset === 1;
+            const isPrevious = offset === heroSlideCount - 1;
+            const positionClass = isActive
+              ? 'translate-x-0 opacity-100 scale-100'
+              : isNext
+                ? 'translate-x-[14%] opacity-0 scale-105'
+                : isPrevious
+                  ? '-translate-x-[14%] opacity-0 scale-105'
+                  : 'translate-x-[18%] opacity-0 scale-105';
+
+            return (
+              <img
+                key={`${slide.image}-${index}`}
+                src={slide.image}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : undefined}
+                decoding="async"
+                alt=""
+                aria-hidden="true"
+                className={`absolute inset-0 h-full w-full object-cover object-center brightness-[0.64] contrast-[1.08] transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${positionClass}`}
+              />
+            );
+          })}
+
+          {heroSlideCount === 0 && config.heroImage && (
             <img
               src={config.heroImage} loading="eager" fetchPriority="high" decoding="async"
-              alt={config.brandName}
-              className="w-full h-full object-cover object-center scale-[1.02] brightness-[0.68] contrast-[1.08]"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover object-center scale-[1.02] brightness-[0.64] contrast-[1.08]"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/50" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(245,7,7,0.09),transparent_55%)]" />
+
+          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/70" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(245,7,7,0.12),transparent_55%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/80 to-transparent" />
         </div>
 
         {/* Floating Top Navigation */}
@@ -488,9 +552,63 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
             </div>
           </div>
 
-          {/* Bottom-Center Subtle Tagline */}
-          <div className="hidden lg:block pb-2">
-            <p className="text-xs text-white/70 tracking-wide">{config.heroTagline}</p>
+          {/* Bottom-Center Slide Caption & Carousel Controls */}
+          <div className="flex flex-col items-center gap-2 pb-2 text-center max-w-[280px] md:max-w-sm">
+            {activeHeroSlide?.eyebrow && (
+              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-primary-500">
+                {activeHeroSlide.eyebrow}
+              </p>
+            )}
+            <p
+              key={`hero-slide-title-${activeHeroSlideIndex}`}
+              className="text-xs sm:text-sm font-semibold text-white animate-fade-in"
+            >
+              {activeHeroSlide?.title || config.heroTagline}
+            </p>
+            {activeHeroSlide?.subtitle && (
+              <p className="text-[10px] sm:text-xs text-white/70 leading-snug">
+                {activeHeroSlide.subtitle}
+              </p>
+            )}
+
+            {heroSlideCount > 1 && (
+              <div className="mt-1 flex items-center gap-2.5" aria-label="Navegação do carrossel">
+                <button
+                  type="button"
+                  onClick={() => goToHeroSlide(activeHeroSlideIndex - 1)}
+                  className="p-1.5 rounded-full border border-white/20 bg-black/40 text-white/80 hover:bg-white/15 hover:text-white transition-colors"
+                  aria-label="Imagem anterior"
+                >
+                  <ArrowLeftIcon className="h-3.5 w-3.5" />
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  {heroSlides.map((slide, index) => (
+                    <button
+                      key={`${slide.image}-${index}`}
+                      type="button"
+                      onClick={() => goToHeroSlide(index)}
+                      className={`h-1.5 rounded-full transition-all duration-500 ${
+                        index === activeHeroSlideIndex
+                          ? 'w-7 bg-primary-500'
+                          : 'w-1.5 bg-white/45 hover:bg-white/80'
+                      }`}
+                      aria-label={`Ver imagem ${index + 1} de ${heroSlideCount}`}
+                      aria-current={index === activeHeroSlideIndex ? 'true' : undefined}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => goToHeroSlide(activeHeroSlideIndex + 1)}
+                  className="p-1.5 rounded-full border border-white/20 bg-black/40 text-white/80 hover:bg-white/15 hover:text-white transition-colors"
+                  aria-label="Imagem seguinte"
+                >
+                  <ArrowRightIcon className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Bottom-Right Founder Note + Signature + CTA */}

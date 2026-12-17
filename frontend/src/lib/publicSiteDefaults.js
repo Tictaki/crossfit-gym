@@ -20,6 +20,37 @@ export const DEFAULT_PUBLIC_SITE_CONFIG = {
   heroSub3: 'Domina cada movimento, supera os teus limites',
   heroImage:
     'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1920&q=85',
+  heroSlides: [
+    {
+      image:
+        'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1920&q=85',
+      eyebrow: 'Treino de Alta Intensidade',
+      title: 'Cada repetição conta.',
+      subtitle: 'WODs exigentes desenhados para superar os teus limites.',
+    },
+    {
+      image:
+        'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=85',
+      eyebrow: 'Força & Técnica',
+      title: 'Domina cada movimento.',
+      subtitle: 'Coaches certificados ao teu lado em todas as séries.',
+    },
+    {
+      image:
+        'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1920&q=85',
+      eyebrow: 'Comunidade Imparável',
+      title: 'Treina com quem te empurra.',
+      subtitle: 'Uma box onde a disciplina se partilha todos os dias.',
+    },
+    {
+      image:
+        'https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?auto=format&fit=crop&w=1920&q=85',
+      eyebrow: 'Resultados Reais',
+      title: 'A tua próxima vitória começa hoje.',
+      subtitle: 'Equipamento de competição e metodologia comprovada.',
+    },
+  ],
+  heroSlideInterval: 6000,
   heroCardTitle: 'O Teu Espaço',
   heroCardImage:
     'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80',
@@ -157,6 +188,49 @@ export const DEFAULT_PUBLIC_SITE_CONFIG = {
   ],
 };
 
+const HERO_SLIDE_LIMIT = 6;
+
+function normalizeHeroSlideInterval(value) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return DEFAULT_PUBLIC_SITE_CONFIG.heroSlideInterval;
+  return Math.min(15000, Math.max(3000, Math.round(parsed)));
+}
+
+function normalizeHeroSlides(rawSlides, fallbackImage, fallbackTagline) {
+  const defaults = DEFAULT_PUBLIC_SITE_CONFIG.heroSlides || [];
+  const candidates = Array.isArray(rawSlides)
+    ? rawSlides
+        .filter((slide) => slide && typeof slide.image === 'string' && slide.image.trim())
+        .slice(0, HERO_SLIDE_LIMIT)
+    : [];
+
+  if (candidates.length > 0) {
+    return candidates.map((slide) => ({
+      image: slide.image.trim(),
+      eyebrow: String(slide.eyebrow || '').trim(),
+      title: String(slide.title || '').trim(),
+      subtitle: String(slide.subtitle || '').trim(),
+    }));
+  }
+
+  const primaryImage =
+    typeof fallbackImage === 'string' && fallbackImage.trim()
+      ? fallbackImage.trim()
+      : defaults[0]?.image || DEFAULT_PUBLIC_SITE_CONFIG.heroImage;
+  const primaryDefaults = defaults.find((slide) => slide.image === primaryImage) || defaults[0] || {};
+  const primarySlide = {
+    image: primaryImage,
+    eyebrow: primaryDefaults.eyebrow || '',
+    title: fallbackTagline || primaryDefaults.title || '',
+    subtitle: primaryDefaults.subtitle || '',
+  };
+  const remaining = defaults
+    .filter((slide) => slide.image !== primaryImage)
+    .slice(0, HERO_SLIDE_LIMIT - 1);
+
+  return [primarySlide, ...remaining];
+}
+
 export function mergePublicSiteConfig(rawConfig, settingsMap = {}) {
   const parsed =
     typeof rawConfig === 'string'
@@ -169,6 +243,12 @@ export function mergePublicSiteConfig(rawConfig, settingsMap = {}) {
     ...DEFAULT_PUBLIC_SITE_CONFIG,
     brandName: settingsMap.gym_name || parsed.brandName || DEFAULT_PUBLIC_SITE_CONFIG.brandName,
     ...parsed,
+    heroSlides: normalizeHeroSlides(
+      parsed.heroSlides,
+      parsed.heroImage,
+      parsed.heroTagline
+    ),
+    heroSlideInterval: normalizeHeroSlideInterval(parsed.heroSlideInterval),
     coaches: Array.isArray(parsed.coaches) ? parsed.coaches : DEFAULT_PUBLIC_SITE_CONFIG.coaches,
     spaces:
       Array.isArray(parsed.spaces) && parsed.spaces.length > 0

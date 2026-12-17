@@ -127,6 +127,44 @@ export default function WebsiteAdminPage() {
     setConfig((prev) => ({ ...prev, [field]: value }));
   };
 
+  // Hero carousel helpers
+  const updateHeroSlide = (index, field, value) => {
+    setConfig((prev) => {
+      const next = [...(prev.heroSlides || [])];
+      next[index] = { ...next[index], [field]: value };
+      return { ...prev, heroSlides: next };
+    });
+  };
+
+  const addHeroSlide = () => {
+    setConfig((prev) => {
+      const current = Array.isArray(prev.heroSlides) ? prev.heroSlides : [];
+      const template = DEFAULT_PUBLIC_SITE_CONFIG.heroSlides?.[0] || {};
+      const fallbackImage = prev.heroImage || template.image || '';
+      const slides = current.length
+        ? current
+        : [{ image: fallbackImage, eyebrow: '', title: prev.heroTagline || '', subtitle: '' }];
+      return {
+        ...prev,
+        heroSlides: [
+          ...slides,
+          { image: template.image || fallbackImage, eyebrow: '', title: '', subtitle: '' },
+        ],
+      };
+    });
+  };
+
+  const removeHeroSlide = (index) => {
+    setConfig((prev) => {
+      const current = prev.heroSlides || [];
+      if (current.length <= 1) {
+        toast.warning('É necessário manter pelo menos 1 imagem no carrossel.');
+        return prev;
+      }
+      return { ...prev, heroSlides: current.filter((_, i) => i !== index) };
+    });
+  };
+
   const uploadImage = async (file, key, onUploaded) => {
     try {
       setUploadingKey(key);
@@ -535,7 +573,7 @@ export default function WebsiteAdminPage() {
             </div>
 
             <ImageField
-              label="Imagem de Fundo do Hero"
+              label="Imagem de Fundo Legada (usada se o carrossel estiver vazio)"
               value={config.heroImage}
               onChange={(val) => updateField('heroImage', val)}
               uploading={uploadingKey === 'heroImage'}
@@ -543,6 +581,106 @@ export default function WebsiteAdminPage() {
                 uploadImage(file, 'heroImage', (url) => updateField('heroImage', url))
               }
             />
+
+            <div className="pt-4 border-t border-white/10 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-bold text-dark-900 dark:text-white">
+                    Carrossel de Imagens do Hero
+                  </h3>
+                  <p className="text-xs text-dark-500 dark:text-dark-300 mt-1">
+                    As imagens deslizam automaticamente e também podem ser navegadas no site público.
+                  </p>
+                </div>
+                <button onClick={addHeroSlide} type="button" className="btn-primary btn-sm">
+                  <PlusIcon className="h-4 w-4" />
+                  Adicionar Imagem
+                </button>
+              </div>
+
+              <div>
+                <label className="label">Duração de Cada Slide (milissegundos)</label>
+                <input
+                  type="number"
+                  min={3000}
+                  max={15000}
+                  step={500}
+                  className="input max-w-[220px]"
+                  value={config.heroSlideInterval || 6000}
+                  onChange={(e) =>
+                    updateField(
+                      'heroSlideInterval',
+                      Math.min(15000, Math.max(3000, Number(e.target.value) || 6000))
+                    )
+                  }
+                />
+              </div>
+
+              <div className="space-y-4">
+                {(config.heroSlides || []).map((slide, idx) => (
+                  <div key={slide.id || idx} className="p-4 rounded-xl glass-subtle border border-white/15 space-y-4">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                      <span className="font-bold text-sm text-dark-900 dark:text-white">
+                        Slide #{idx + 1}
+                      </span>
+                      <button
+                        onClick={() => removeHeroSlide(idx)}
+                        type="button"
+                        className="btn-danger btn-sm"
+                      >
+                        <TrashIcon className="h-4 w-4" />
+                        Remover
+                      </button>
+                    </div>
+
+                    <ImageField
+                      label={`Imagem do Slide ${idx + 1}`}
+                      value={slide.image}
+                      onChange={(val) => updateHeroSlide(idx, 'image', val)}
+                      uploading={uploadingKey === `heroSlide-${idx}`}
+                      onUpload={(file) =>
+                        uploadImage(file, `heroSlide-${idx}`, (url) =>
+                          updateHeroSlide(idx, 'image', url)
+                        )
+                      }
+                    />
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <div>
+                        <label className="label">Etiqueta Superior</label>
+                        <input
+                          type="text"
+                          className="input"
+                          value={slide.eyebrow || ''}
+                          onChange={(e) => updateHeroSlide(idx, 'eyebrow', e.target.value)}
+                          placeholder="Força & Técnica"
+                        />
+                      </div>
+                      <div>
+                        <label className="label">Título do Slide</label>
+                        <input
+                          type="text"
+                          className="input"
+                          value={slide.title || ''}
+                          onChange={(e) => updateHeroSlide(idx, 'title', e.target.value)}
+                          placeholder="Domina cada movimento."
+                        />
+                      </div>
+                      <div>
+                        <label className="label">Subtítulo do Slide</label>
+                        <input
+                          type="text"
+                          className="input"
+                          value={slide.subtitle || ''}
+                          onChange={(e) => updateHeroSlide(idx, 'subtitle', e.target.value)}
+                          placeholder="Texto curto de apoio"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-white/10">
               <div>
