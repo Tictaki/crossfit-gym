@@ -165,6 +165,32 @@ export default function WebsiteAdminPage() {
     });
   };
 
+  // About statistics helpers
+  const updateAboutStat = (index, field, value) => {
+    setConfig((prev) => {
+      const next = [...(prev.aboutStats || [])];
+      next[index] = { ...next[index], [field]: value };
+      return { ...prev, aboutStats: next };
+    });
+  };
+
+  const addAboutStat = () => {
+    setConfig((prev) => ({
+      ...prev,
+      aboutStats: [
+        ...(prev.aboutStats || []),
+        { value: '0+', label: 'Novo indicador' },
+      ],
+    }));
+  };
+
+  const removeAboutStat = (index) => {
+    setConfig((prev) => ({
+      ...prev,
+      aboutStats: (prev.aboutStats || []).filter((_, i) => i !== index),
+    }));
+  };
+
   const uploadImage = async (file, key, onUploaded) => {
     try {
       setUploadingKey(key);
@@ -701,6 +727,56 @@ export default function WebsiteAdminPage() {
                   onChange={(e) => updateField('heroCtaText', e.target.value)}
                 />
               </div>
+              <div className="md:col-span-2">
+                <label className="label">Título Principal da Hero</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={config.heroHeadline || ''}
+                  onChange={(e) => updateField('heroHeadline', e.target.value)}
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="label">Descrição da Hero</label>
+                <textarea
+                  rows={2}
+                  className="input"
+                  value={config.heroDescription || ''}
+                  onChange={(e) => updateField('heroDescription', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label">Texto Botão Secundário</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={config.heroSecondaryCtaText || ''}
+                  onChange={(e) => updateField('heroSecondaryCtaText', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label">Contagem de Avaliações (Ex: 1.7k)</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={config.heroReviewCount || ''}
+                  onChange={(e) => updateField('heroReviewCount', e.target.value)}
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="label">Etiquetas de Serviços (separadas por vírgula)</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={(config.heroServiceTags || []).join(', ')}
+                  onChange={(e) =>
+                    updateField(
+                      'heroServiceTags',
+                      e.target.value.split(',').map((tag) => tag.trim()).filter(Boolean)
+                    )
+                  }
+                />
+              </div>
               <div>
                 <label className="label">Nome do Fundador / Head Coach</label>
                 <input
@@ -844,6 +920,93 @@ export default function WebsiteAdminPage() {
                 uploadImage(file, 'energyImage', (url) => updateField('energyImage', url))
               }
             />
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-white/10">
+              <div>
+                <label className="label">Etiqueta da Secção Serviços</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={config.servicesEyebrow || ''}
+                  onChange={(e) => updateField('servicesEyebrow', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label">Título da Secção Serviços</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={config.servicesTitle || ''}
+                  onChange={(e) => updateField('servicesTitle', e.target.value)}
+                />
+              </div>
+              <div className="md:col-span-3">
+                <label className="label">Subtítulo da Secção Serviços</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={config.servicesSubtitle || ''}
+                  onChange={(e) => updateField('servicesSubtitle', e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-white/10 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-bold text-dark-900 dark:text-white">
+                    Indicadores da Secção Sobre
+                  </h3>
+                  <p className="text-xs text-dark-500 dark:text-dark-300 mt-1">
+                    Valores apresentados em destaque abaixo do texto principal.
+                  </p>
+                </div>
+                <button onClick={addAboutStat} type="button" className="btn-primary btn-sm">
+                  <PlusIcon className="h-4 w-4" />
+                  Adicionar Indicador
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {(config.aboutStats || []).map((stat, idx) => (
+                  <div key={idx} className="p-4 rounded-xl glass-subtle border border-white/15 space-y-3">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                      <span className="font-bold text-sm text-dark-900 dark:text-white">
+                        Indicador #{idx + 1}
+                      </span>
+                      <button
+                        onClick={() => removeAboutStat(idx)}
+                        type="button"
+                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/15 transition-colors"
+                        title="Remover indicador"
+                      >
+                        <TrashIcon className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="label">Valor</label>
+                        <input
+                          type="text"
+                          className="input"
+                          value={stat.value || ''}
+                          onChange={(e) => updateAboutStat(idx, 'value', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className="label">Legenda</label>
+                        <input
+                          type="text"
+                          className="input"
+                          value={stat.label || ''}
+                          onChange={(e) => updateAboutStat(idx, 'label', e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       )}

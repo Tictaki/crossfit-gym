@@ -45,4 +45,17 @@ describe('public site hero carousel configuration', () => {
     expect(mergePublicSiteConfig({ heroSlideInterval: 100 }).heroSlideInterval).toBe(3000);
     expect(mergePublicSiteConfig({ heroSlideInterval: 99999 }).heroSlideInterval).toBe(15000);
   });
+
+  it('normalizes service tags and about stats for the athletic layout', () => {
+    const config = mergePublicSiteConfig({
+      heroServiceTags: [' Força ', '', 'Cardio'],
+      aboutStats: [{ value: '10+', label: 'Anos' }],
+    });
+
+    expect(config.heroServiceTags).toEqual(['Força', 'Cardio']);
+    expect(config.aboutStats).toEqual([{ value: '10+', label: 'Anos' }]);
+    expect(
+      mergePublicSiteConfig({ heroServiceTags: null, aboutStats: null }).heroServiceTags
+    ).toEqual(DEFAULT_PUBLIC_SITE_CONFIG.heroServiceTags);
+  });
 });

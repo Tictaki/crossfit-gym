@@ -3,9 +3,15 @@ import { ToastProvider } from '@/context/ToastContext'
 import { ConfirmModalProvider } from '@/context/ConfirmModalContext'
 import { SWRProvider } from '@/components/providers/SWRProvider'
 import './globals.css'
-import { Inter } from 'next/font/google'
+import { Inter, Poppins } from 'next/font/google'
 
 const inter = Inter({ subsets: ['latin'] })
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-poppins',
+  display: 'swap',
+})
 
 export const metadata = {
   title: 'Crosstraining Gym - Gestão',
@@ -39,7 +45,7 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
       </head>
-      <body className={`${inter.className} bg-black`}>
+      <body className={`${inter.className} ${poppins.variable} bg-black`}>
         <ThemeProvider>
           <ToastProvider>
             <ConfirmModalProvider>

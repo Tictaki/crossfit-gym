@@ -59,6 +59,19 @@ export const DEFAULT_PUBLIC_SITE_CONFIG = {
   heroStat2Value: '4.8',
   heroStat2Label: 'Avaliações positivas',
   heroTagline: 'A tua jornada começa aqui',
+  heroHeadline: 'Supera os teus limites connosco',
+  heroDescription:
+    'Do iniciante ao avançado, treinos desenhados para elevar a tua performance e ultrapassar os teus objetivos.',
+  heroSecondaryCtaText: 'VER VÍDEO',
+  heroReviewCount: '1.7k',
+  heroServiceTags: [
+    'Personal Training',
+    'Força',
+    'Aulas em Grupo',
+    'Funcional',
+    'Cardio',
+    'Mobilidade',
+  ],
   founderName: 'Carlos Matusse',
   founderBio: 'Atleta de alta performance, campeão nacional e Head Coach fundador da box.',
   heroCtaText: 'RESERVAR AULA',
@@ -72,6 +85,16 @@ export const DEFAULT_PUBLIC_SITE_CONFIG = {
   energyImage:
     'https://images.unsplash.com/photo-1517963879433-6ad2b056d712?auto=format&fit=crop&w=1920&q=85',
   energyCtaText: 'MARCAR TREINO',
+  aboutStats: [
+    { value: '12+', label: 'Anos de excelência' },
+    { value: '2.8k', label: 'Membros' },
+    { value: '60+', label: 'Aulas semanais' },
+    { value: '117+', label: 'Coaches especialistas' },
+  ],
+  servicesEyebrow: 'Serviços',
+  servicesTitle: 'OS NOSSOS SERVIÇOS',
+  servicesSubtitle:
+    'Tudo o que precisas para treinar com propósito, técnica e acompanhamento de elite.',
 
   // Section 3: Coaches
   coachesEyebrow: 'Coaches',
@@ -249,6 +272,17 @@ export function mergePublicSiteConfig(rawConfig, settingsMap = {}) {
       parsed.heroTagline
     ),
     heroSlideInterval: normalizeHeroSlideInterval(parsed.heroSlideInterval),
+    heroServiceTags:
+      Array.isArray(parsed.heroServiceTags) && parsed.heroServiceTags.length > 0
+        ? parsed.heroServiceTags.map((tag) => String(tag || '').trim()).filter(Boolean)
+        : DEFAULT_PUBLIC_SITE_CONFIG.heroServiceTags,
+    aboutStats:
+      Array.isArray(parsed.aboutStats) && parsed.aboutStats.length > 0
+        ? parsed.aboutStats.map((stat) => ({
+            value: String(stat?.value || '').trim(),
+            label: String(stat?.label || '').trim(),
+          }))
+        : DEFAULT_PUBLIC_SITE_CONFIG.aboutStats,
     coaches: Array.isArray(parsed.coaches) ? parsed.coaches : DEFAULT_PUBLIC_SITE_CONFIG.coaches,
     spaces:
       Array.isArray(parsed.spaces) && parsed.spaces.length > 0

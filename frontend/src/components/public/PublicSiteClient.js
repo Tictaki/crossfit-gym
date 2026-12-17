@@ -22,7 +22,10 @@ import {
   Cog6ToothIcon,
   Squares2X2Icon,
   ChevronDownIcon,
+  PlayIcon,
+  BoltIcon,
 } from '@heroicons/react/24/outline';
+import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
 import { Dumbbell, MapPin } from 'lucide-react';
 import BrandDotMark from './BrandDotMark';
 import BookingModal from './BookingModal';
@@ -134,6 +137,16 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
   const activeSpace = spaces[activeSpaceIndex] || spaces[0];
   const coaches = config.coaches || [];
   const events = config.events || [];
+  const serviceTags = (Array.isArray(config.heroServiceTags) ? config.heroServiceTags : [])
+    .map((tag) => String(tag || '').trim())
+    .filter(Boolean);
+  const aboutStats =
+    Array.isArray(config.aboutStats) && config.aboutStats.length > 0
+      ? config.aboutStats
+      : [
+          { value: config.heroStat1Value, label: config.heroStat1Label },
+          { value: config.heroStat2Value, label: config.heroStat2Label },
+        ];
   const heroSlides = (Array.isArray(config.heroSlides) ? config.heroSlides : []).filter(
     (slide) => slide && typeof slide.image === 'string' && slide.image.trim()
   );
@@ -185,12 +198,12 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
     : String(activeSpace?.headlineWords || 'Eleva O Teu Treino Diário').split(' ');
 
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-primary-500 selection:text-white overflow-x-hidden relative z-10">
+    <div className="public-site min-h-screen ff-section text-white selection:bg-primary-500 selection:text-white overflow-x-hidden relative z-10">
       {/* =====================================================================
           1. HERO SECTION (100% inspired by reference top fold)
          ===================================================================== */}
       <section
-        className="relative min-h-[94vh] flex flex-col justify-between overflow-hidden bg-black"
+        className="relative min-h-[92vh] flex flex-col justify-between overflow-hidden bg-[#351408]"
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
         onFocusCapture={() => setHeroPaused(true)}
@@ -234,13 +247,13 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
             />
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/70" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(245,7,7,0.12),transparent_55%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/80 to-transparent" />
+          <div className="ff-hero-overlay absolute inset-0" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_45%,rgba(240,68,39,0.14),transparent_55%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#17191E] to-transparent" />
         </div>
 
         {/* Floating Top Navigation */}
-        <header className="relative z-30 w-full max-w-[1440px] mx-auto px-5 sm:px-10 pt-6 pb-4 flex items-center justify-between gap-4">
+        <header className="ff-container absolute top-0 left-1/2 -translate-x-1/2 z-30 pt-6 pb-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 md:gap-8 min-w-0">
             {/* Mobile Menu Trigger */}
             <button
@@ -253,6 +266,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
 
             {/* Brand Identity */}
             <a href="#" className="flex items-center gap-2.5 group shrink-0">
+              <BoltIcon className="h-5 w-5 text-primary-500 shrink-0" />
               {gymLogo ? (
                 <img
                   src={gymLogo} loading="eager" decoding="async"
@@ -399,13 +413,19 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 )}
               </div>
             ) : (
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-primary-500 border border-white/15 hover:border-primary-500 text-[11px] font-bold uppercase tracking-wider text-white transition-all"
-              >
-                <ArrowRightOnRectangleIcon className="h-4 w-4" />
-                <span>Login</span>
-              </Link>
+              <>
+                <button
+                  type="button"
+                  onClick={() => openBooking('Aula Experimental')}
+                  className="ff-primary-btn hidden sm:inline-flex !py-2 !px-5"
+                >
+                  {config.heroCtaText}
+                </button>
+                <Link href="/login" className="ff-secondary-btn !py-2 !px-4">
+                  <ArrowRightOnRectangleIcon className="h-4 w-4" />
+                  <span>Login</span>
+                </Link>
+              </>
             )}
           </div>
         </header>
@@ -415,6 +435,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           <div className="fixed inset-0 z-[150] bg-black/95 backdrop-blur-2xl flex flex-col justify-between p-8 md:hidden">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
+                <BoltIcon className="h-5 w-5 text-primary-500" />
                 <BrandDotMark size={24} />
                 <span className="text-xs font-bold tracking-[0.2em] uppercase">{config.brandName}</span>
               </div>
@@ -461,126 +482,100 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 setMobileMenuOpen(false);
                 openBooking('Aula Experimental');
               }}
-              className="w-full py-4 rounded-2xl bg-primary-500 text-white font-bold uppercase tracking-widest text-xs"
+              className="ff-primary-btn w-full !rounded-2xl !py-4"
             >
               {config.heroCtaText}
             </button>
           </div>
         )}
 
-        {/* Center Hero Split Giant Typography */}
-        <div className="relative z-20 w-full max-w-[1440px] mx-auto px-5 sm:px-10 my-auto py-10 sm:py-16">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-4 items-start">
-            {/* Word 1 */}
-            <div className="text-left">
-              <h1 className="text-[3.4rem] sm:text-[5rem] lg:text-[6.2rem] xl:text-[7rem] font-medium tracking-[-0.04em] leading-[0.95] text-white">
-                {config.heroWord1}
-              </h1>
-              <div className="mt-4 flex items-center gap-3">
-                <p className="text-[11px] sm:text-xs text-white/75 max-w-[165px] leading-snug">
-                  {config.heroSub1}
-                </p>
-                {coaches.length > 0 && (
-                  <div className="flex -space-x-2">
-                    {coaches.slice(0, 2).map((coach, idx) => (
-                      <img
-                        key={coach.id || idx}
-                        src={coach.image} loading="lazy" decoding="async"
-                        alt={coach.name}
-                        className="h-7 w-7 rounded-full object-cover border border-black ring-1 ring-white/30"
-                      />
+        {/* Hero Content — Premium Dark Athletic */}
+        <div className="ff-container relative z-20 my-auto pt-32 pb-20 sm:pt-36 sm:pb-24">
+          <div className="max-w-[430px] ff-rise">
+            <p className="ff-eyebrow mb-3">{config.heroTagline}</p>
+            <h1 className="text-[34px] sm:text-[44px] lg:text-[52px] font-extrabold leading-[1.05] text-white">
+              {config.heroHeadline}
+            </h1>
+            <p className="mt-4 text-[12px] sm:text-[13px] leading-relaxed text-[#D4CCC6] max-w-[310px]">
+              {config.heroDescription}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => openBooking('Aula Experimental')}
+                className="ff-primary-btn"
+              >
+                <span>{config.heroCtaText}</span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById('sobre')?.scrollIntoView({ behavior: 'smooth' })}
+                className="ff-secondary-btn"
+              >
+                <PlayIcon className="h-4 w-4" />
+                <span>{config.heroSecondaryCtaText}</span>
+              </button>
+            </div>
+
+            {coaches.length > 0 && (
+              <div className="mt-7 flex items-center gap-3">
+                <div className="flex -space-x-2">
+                  {coaches.slice(0, 3).map((coach, idx) => (
+                    <img
+                      key={coach.id || idx}
+                      src={coach.image} loading="lazy" decoding="async"
+                      alt={coach.name}
+                      className="h-8 w-8 rounded-full object-cover border-2 border-[#351408] bg-[#202127]"
+                    />
+                  ))}
+                </div>
+                <div className="text-[11px] text-[#D6C5BB] leading-tight">
+                  <div className="flex items-center gap-1 text-primary-500">
+                    {[...Array(5)].map((_, idx) => (
+                      <StarSolidIcon key={idx} className="h-3 w-3" />
                     ))}
+                    <span className="ml-1 font-bold text-white">{config.heroStat2Value}</span>
                   </div>
-                )}
+                  <span>{config.heroReviewCount} {String(config.heroStat2Label || '').toLowerCase()}</span>
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Word 2 (Accent Red #f50707) */}
-            <div className="text-left md:text-center">
-              <div className="text-[3.4rem] sm:text-[5rem] lg:text-[6.2rem] xl:text-[7rem] font-medium tracking-[-0.04em] leading-[0.95] text-primary-500 drop-shadow-[0_0_28px_rgba(245,7,7,0.35)]">
-                {config.heroWord2}
+            {serviceTags.length > 0 && (
+              <div className="mt-7 flex flex-wrap gap-2">
+                {serviceTags.map((tag, idx) => (
+                  <span key={`${tag}-${idx}`} className="ff-tag">{tag}</span>
+                ))}
               </div>
-              <p className="mt-4 text-[11px] sm:text-xs text-white/75 max-w-[180px] md:mx-auto leading-snug">
-                {config.heroSub2}
-              </p>
-            </div>
-
-            {/* Word 3 */}
-            <div className="text-left md:text-right">
-              <div className="text-[3.4rem] sm:text-[5rem] lg:text-[6.2rem] xl:text-[7rem] font-medium tracking-[-0.04em] leading-[0.95] text-white">
-                {config.heroWord3}
-              </div>
-              <p className="mt-4 text-[11px] sm:text-xs text-white/75 max-w-[180px] md:ml-auto leading-snug">
-                {config.heroSub3}
-              </p>
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Hero Bottom HUD Row */}
-        <div className="relative z-20 w-full max-w-[1440px] mx-auto px-5 sm:px-10 pb-8 pt-4 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
-          {/* Bottom-Left Floating Glass Stat Card */}
-          <div className="w-full max-w-[260px] rounded-lg bg-black/55 backdrop-blur-2xl border border-white/15 p-3.5 shadow-[0_20px_45px_rgba(0,0,0,0.65)]">
-            <div className="flex items-start justify-between gap-2 mb-2.5">
-              <p className="text-xs font-medium text-white leading-tight max-w-[130px]">
-                {config.heroCardTitle}
+        {/* Carousel Caption & Controls */}
+        {heroSlideCount > 1 && (
+          <div className="ff-container relative z-20 pb-8 flex justify-end">
+            <div className="w-full max-w-[330px] rounded-2xl border border-white/15 bg-black/45 backdrop-blur-xl p-3.5 shadow-[0_10px_40px_rgba(0,0,0,0.25)]">
+              {activeHeroSlide?.eyebrow && (
+                <p className="ff-eyebrow mb-1.5 text-[10px]">{activeHeroSlide.eyebrow}</p>
+              )}
+              <p
+                key={`hero-slide-title-${activeHeroSlideIndex}`}
+                className="text-xs font-bold text-white animate-fade-in"
+              >
+                {activeHeroSlide?.title || config.heroTagline}
               </p>
-              <BrandDotMark size={20} />
-            </div>
-            {config.heroCardImage && (
-              <div className="h-20 w-full rounded-xl overflow-hidden mb-3 border border-white/10">
-                <img
-                  src={config.heroCardImage} loading="lazy" decoding="async"
-                  alt={config.heroCardTitle}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-            <div className="grid grid-cols-2 gap-3 items-end">
-              <div>
-                <div className="text-base font-semibold text-white leading-none">
-                  {config.heroStat1Value}
-                </div>
-                <div className="text-[10px] text-white/75 mt-1">{config.heroStat1Label}</div>
-              </div>
-              <div className="text-right">
-                <div className="text-2xl font-semibold text-primary-500 leading-none">
-                  {config.heroStat2Value}
-                </div>
-                <div className="text-[10px] text-white/75 mt-1">{config.heroStat2Label}</div>
-              </div>
-            </div>
-          </div>
+              {activeHeroSlide?.subtitle && (
+                <p className="mt-1 text-[10px] text-[#D6C5BB] leading-snug">
+                  {activeHeroSlide.subtitle}
+                </p>
+              )}
 
-          {/* Bottom-Center Slide Caption & Carousel Controls */}
-          <div className="flex flex-col items-center gap-2 pb-2 text-center max-w-[280px] md:max-w-sm">
-            {activeHeroSlide?.eyebrow && (
-              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-primary-500">
-                {activeHeroSlide.eyebrow}
-              </p>
-            )}
-            <p
-              key={`hero-slide-title-${activeHeroSlideIndex}`}
-              className="text-xs sm:text-sm font-semibold text-white animate-fade-in"
-            >
-              {activeHeroSlide?.title || config.heroTagline}
-            </p>
-            {activeHeroSlide?.subtitle && (
-              <p className="text-[10px] sm:text-xs text-white/70 leading-snug">
-                {activeHeroSlide.subtitle}
-              </p>
-            )}
-
-            {heroSlideCount > 1 && (
-              <div className="mt-1 flex items-center gap-2.5" aria-label="Navegação do carrossel">
-                <button
-                  type="button"
-                  onClick={() => goToHeroSlide(activeHeroSlideIndex - 1)}
-                  className="p-1.5 rounded-full border border-white/20 bg-black/40 text-white/80 hover:bg-white/15 hover:text-white transition-colors"
-                  aria-label="Imagem anterior"
-                >
-                  <ArrowLeftIcon className="h-3.5 w-3.5" />
-                </button>
+              <div className="mt-3 flex items-center justify-between gap-3" aria-label="Navegação do carrossel">
+                <span className="text-[10px] font-semibold text-white/70">
+                  {String(activeHeroSlideIndex + 1).padStart(2, '0')} / {String(heroSlideCount).padStart(2, '0')}
+                </span>
 
                 <div className="flex items-center gap-1.5">
                   {heroSlides.map((slide, index) => (
@@ -590,8 +585,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                       onClick={() => goToHeroSlide(index)}
                       className={`h-1.5 rounded-full transition-all duration-500 ${
                         index === activeHeroSlideIndex
-                          ? 'w-7 bg-primary-500'
-                          : 'w-1.5 bg-white/45 hover:bg-white/80'
+                          ? 'w-6 bg-primary-500'
+                          : 'w-1.5 bg-white/40 hover:bg-white/80'
                       }`}
                       aria-label={`Ver imagem ${index + 1} de ${heroSlideCount}`}
                       aria-current={index === activeHeroSlideIndex ? 'true' : undefined}
@@ -599,55 +594,34 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   ))}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => goToHeroSlide(activeHeroSlideIndex + 1)}
-                  className="p-1.5 rounded-full border border-white/20 bg-black/40 text-white/80 hover:bg-white/15 hover:text-white transition-colors"
-                  aria-label="Imagem seguinte"
-                >
-                  <ArrowRightIcon className="h-3.5 w-3.5" />
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => goToHeroSlide(activeHeroSlideIndex - 1)}
+                    className="p-1.5 rounded-full border border-white/20 bg-white/5 text-white/80 hover:bg-white/15 hover:text-white transition-colors"
+                    aria-label="Imagem anterior"
+                  >
+                    <ArrowLeftIcon className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goToHeroSlide(activeHeroSlideIndex + 1)}
+                    className="p-1.5 rounded-full border border-white/20 bg-white/5 text-white/80 hover:bg-white/15 hover:text-white transition-colors"
+                    aria-label="Imagem seguinte"
+                  >
+                    <ArrowRightIcon className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
-            )}
-          </div>
-
-          {/* Bottom-Right Founder Note + Signature + CTA */}
-          <div className="flex flex-col items-start md:items-end gap-4 max-w-xs md:text-right">
-            <div className="space-y-1">
-              <p className="text-[11px] font-bold text-white">{config.founderName}</p>
-              <p className="text-[11px] text-white/65 leading-relaxed">{config.founderBio}</p>
-              {/* Stylized Hand Signature SVG in primary red */}
-              <svg
-                viewBox="0 0 180 44"
-                className="h-9 w-36 md:ml-auto text-primary-500 opacity-90"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M8 32C22 14 35 6 40 14C44 21 26 35 34 36C44 37 64 14 72 18C79 21 63 32 75 31C87 30 105 16 116 20C124 23 114 31 128 29C144 27 156 22 172 18"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
             </div>
-
-            <button
-              onClick={() => openBooking('Aula Experimental')}
-              className="group inline-flex items-center gap-3 pb-1.5 border-b border-primary-500 text-primary-500 hover:text-white hover:border-white transition-colors text-xs sm:text-sm font-bold uppercase tracking-[0.14em]"
-            >
-              <span>{config.heroCtaText}</span>
-              <ArrowUpRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
           </div>
-        </div>
+        )}
       </section>
 
       {/* =====================================================================
           2. METALLIC MARQUEE RIBBON
          ===================================================================== */}
-      <div className="bg-[#e6e8ec] text-black/25 py-3 overflow-hidden border-y border-white/10 select-none">
+      <div className="ff-section-surface text-white/15 py-3 overflow-hidden border-y border-white/10 select-none">
         <div className="flex w-max animate-marquee whitespace-nowrap">
           {[...Array(10)].map((_, i) => (
             <span
@@ -661,54 +635,125 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
       </div>
 
       {/* =====================================================================
-          3. ENERGY ATMOSPHERIC STATEMENT BANNER
+          3. ABOUT / ENERGY — Premium Dark Athletic
          ===================================================================== */}
-      <section className="relative min-h-[640px] sm:min-h-[720px] flex flex-col items-center justify-between py-14 sm:py-20 px-5 sm:px-10 overflow-hidden bg-black">
-        <div className="absolute inset-0 z-0">
-          {config.energyImage && (
-            <img
-              src={config.energyImage} loading="lazy" decoding="async"
-              alt={config.energyTitle}
-              className="w-full h-full object-cover object-center brightness-[0.55] contrast-[1.12]"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-black/50" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(245,7,7,0.08),transparent_60%)]" />
-        </div>
+      <section id="sobre" className="ff-section-surface py-16 sm:py-24">
+        <div className="ff-container grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+          <div className="ff-rise">
+            <p className="ff-eyebrow mb-3">{config.energyEyebrow}</p>
+            <h2 className="text-[26px] sm:text-[34px] font-extrabold uppercase leading-[1.08] max-w-xl">
+              {config.energyTitle}
+            </h2>
+            <p className="mt-5 text-[13px] leading-relaxed text-[#C8C5C2] max-w-xl">
+              {config.energyDescription}
+            </p>
+            <div className="mt-7">
+              <button
+                type="button"
+                onClick={() => openBooking('Aula Experimental')}
+                className="ff-primary-btn"
+              >
+                <span>{config.energyCtaText}</span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </button>
+            </div>
 
-        <p className="relative z-10 text-[11px] sm:text-xs text-white/75 text-center max-w-md tracking-wide">
-          {config.energyEyebrow}
-        </p>
+            <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {aboutStats.map((stat, idx) => (
+                <div key={`${stat.value}-${idx}`} className={`ff-rise ${['ff-rise-1', 'ff-rise-2', 'ff-rise-3', 'ff-rise-4'][idx % 4]}`}>
+                  <p className="ff-stat-value">{stat.value}</p>
+                  <p className="ff-stat-label mt-1.5">{stat.label}</p>
+                </div>
+              ))}
+            </div>
 
-        <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6 my-auto py-12">
-          <div className="flex justify-center">
-            <BrandDotMark size={38} />
+            <div className="mt-10 flex items-center gap-3 border-t border-white/10 pt-6">
+              <BrandDotMark size={22} />
+              <div>
+                <p className="text-sm font-bold text-white">{config.founderName}</p>
+                <p className="text-[11px] text-[#8B8580] leading-snug">{config.founderBio}</p>
+              </div>
+            </div>
           </div>
-          <h2 className="text-3xl sm:text-5xl md:text-[3.5rem] font-medium uppercase tracking-[-0.03em] leading-[1.02] text-white">
-            {config.energyTitle}
-          </h2>
-          <p className="text-xs sm:text-sm text-white/75 max-w-md mx-auto leading-relaxed">
-            {config.energyDescription}
-          </p>
-          <div className="pt-2">
+
+          <div className="relative ff-card overflow-hidden aspect-video">
+            {config.energyImage && (
+              <img
+                src={config.energyImage} loading="lazy" decoding="async"
+                alt={config.energyTitle}
+                className="absolute inset-0 h-full w-full object-cover object-center"
+              />
+            )}
+            <div className="ff-image-overlay absolute inset-0" />
             <button
+              type="button"
               onClick={() => openBooking('Aula Experimental')}
-              className="group inline-flex items-center gap-3 pb-1.5 border-b border-primary-500 text-primary-500 hover:text-white hover:border-white transition-colors text-xs sm:text-sm font-bold uppercase tracking-[0.14em]"
+              aria-label="Ver vídeo"
+              className="ff-play absolute inset-0 m-auto h-16 w-16 rounded-full bg-[#F04427] text-white flex items-center justify-center shadow-[0_10px_40px_rgba(240,68,39,0.45)]"
             >
-              <span>{config.energyCtaText}</span>
-              <ArrowUpRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <PlayIcon className="h-6 w-6 translate-x-0.5" />
             </button>
           </div>
         </div>
+      </section>
 
-        <div className="h-4" />
+      {/* =====================================================================
+          3.1 SERVICES GRID
+         ===================================================================== */}
+      <section id="servicos" className="ff-section py-16 sm:py-24">
+        <div className="ff-container">
+          <div className="ff-rise max-w-2xl">
+            <p className="ff-eyebrow mb-3">{config.servicesEyebrow}</p>
+            <h2 className="text-[26px] sm:text-[34px] font-extrabold uppercase leading-[1.08]">
+              {config.servicesTitle}
+            </h2>
+            <p className="mt-4 text-[13px] leading-relaxed text-[#C8C5C2]">
+              {config.servicesSubtitle}
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {serviceTags.map((tag, idx) => {
+              const ServiceIcon = [
+                Dumbbell,
+                TrophyIcon,
+                AcademicCapIcon,
+                BoltIcon,
+                PlayIcon,
+                SparklesIcon,
+              ][idx % 6];
+              return (
+                <article
+                  key={`${tag}-${idx}`}
+                  className={`ff-card p-6 ff-rise ${['ff-rise-1', 'ff-rise-2', 'ff-rise-3', 'ff-rise-4'][idx % 4]}`}
+                >
+                  <div className="h-10 w-10 rounded-xl bg-[#F04427]/15 flex items-center justify-center text-primary-500">
+                    <ServiceIcon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-base font-bold text-white">{tag}</h3>
+                  <p className="mt-2 text-[12px] leading-relaxed text-[#8B8580]">
+                    Treino planeado, acompanhamento técnico e resultados medidos na box.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openBooking('Aula Experimental', tag)}
+                    className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-500 hover:text-white transition-colors"
+                  >
+                    <span>Saber mais</span>
+                    <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
       {/* =====================================================================
           4. COACHES SHOWCASE ("TREINA COMO UM PRO")
          ===================================================================== */}
-      <section id="coaches" className="relative bg-black py-16 sm:py-24 px-5 sm:px-10">
-        <div className="max-w-[1440px] mx-auto">
+      <section id="coaches" className="relative ff-section py-16 sm:py-24">
+        <div className="ff-container">
           {/* Header Row */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
@@ -747,7 +792,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
             {coaches.map((coach, idx) => (
               <article
                 key={coach.id || idx}
-                className="relative snap-start shrink-0 w-[88vw] sm:w-[540px] lg:w-[calc(50%-10px)] aspect-[16/10] min-h-[290px] rounded-[1.75rem] overflow-hidden border border-white/15 bg-[#0b0b0e] group"
+                className="relative snap-start shrink-0 w-[88vw] sm:w-[540px] lg:w-[calc(50%-10px)] aspect-[16/10] min-h-[290px] rounded-[1.75rem] overflow-hidden border border-white/15 bg-[#202127] group"
               >
                 {coach.image && (
                   <img
@@ -849,7 +894,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
       {activeSpace && (
         <section
           id="espacos"
-          className="relative min-h-[620px] sm:min-h-[700px] flex flex-col justify-between px-5 sm:px-10 py-10 overflow-hidden bg-black"
+          className="relative min-h-[620px] sm:min-h-[700px] flex flex-col justify-between py-10 overflow-hidden bg-[#351408]"
         >
           {/* Background Image of Active Space */}
           <div className="absolute inset-0 z-0">
@@ -867,7 +912,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           </div>
 
           {/* Top Bar */}
-          <div className="relative z-10 max-w-[1440px] w-full mx-auto flex flex-wrap items-center justify-between gap-4">
+          <div className="relative z-10 ff-container flex flex-wrap items-center justify-between gap-4">
             <button
               onClick={cycleSpace}
               className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-black/60 backdrop-blur-md border border-white/15 hover:border-primary-500 transition-colors text-[11px] font-bold uppercase tracking-[0.14em]"
@@ -889,7 +934,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           </div>
 
           {/* Center Massive Split Headline in Primary Red */}
-          <div className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-12">
+          <div className="relative z-10 ff-container my-auto py-12">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-center text-center md:text-left">
               {spaceHeadlineWords.slice(0, 4).map((word, idx) => (
                 <div
@@ -911,7 +956,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           </div>
 
           {/* Bottom Bar + Interactive Thumbnails */}
-          <div className="relative z-10 max-w-[1440px] w-full mx-auto flex flex-col lg:flex-row items-start lg:items-end justify-between gap-6">
+          <div className="relative z-10 ff-container flex flex-col lg:flex-row items-start lg:items-end justify-between gap-6">
             <div className="space-y-4 max-w-md">
               {activeSpace.description && (
                 <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
@@ -967,8 +1012,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
       {/* =====================================================================
           6. PLANS SECTION (Synced live from Prisma DB)
          ===================================================================== */}
-      <section id="planos" className="bg-black py-20 sm:py-28 px-5 sm:px-10 border-t border-white/10">
-        <div className="max-w-[1440px] mx-auto">
+      <section id="planos" className="ff-section py-20 sm:py-28 border-t border-white/10">
+        <div className="ff-container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="flex items-center gap-2.5 mb-2">
@@ -1005,8 +1050,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                     key={plan.id}
                     className={`rounded-[1.75rem] p-7 sm:p-8 flex flex-col justify-between transition-all ${
                       isFeatured
-                        ? 'bg-[#0e0a0b] border-2 border-primary-500 shadow-[0_0_50px_rgba(245,7,7,0.18)]'
-                        : 'bg-[#09090b] border border-white/12 hover:border-white/30'
+                        ? 'bg-[#2a1209] border-2 border-primary-500 shadow-[0_0_50px_rgba(240,68,39,0.2)]'
+                        : 'bg-[#202127] border border-white/15 hover:border-primary-500/60'
                     }`}
                   >
                     <div>
@@ -1075,8 +1120,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           7. EVENTS & FOOTER
          ===================================================================== */}
       {events.length > 0 && (
-        <section id="eventos" className="bg-[#050507] py-16 sm:py-24 px-5 sm:px-10 border-t border-white/10">
-          <div className="max-w-[1440px] mx-auto">
+        <section id="eventos" className="ff-section-surface py-16 sm:py-24 border-t border-white/10">
+          <div className="ff-container">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-500 mb-2">
@@ -1092,7 +1137,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
               {events.map((ev, idx) => (
                 <div
                   key={ev.id || idx}
-                  className="rounded-xl bg-black border border-white/12 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-primary-500/60 transition-colors"
+                  className="ff-card p-6 sm:p-8 flex flex-col justify-between gap-6"
                 >
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1127,8 +1172,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
       )}
 
       {/* Footer */}
-      <footer className="bg-black border-t border-white/10 py-14 px-5 sm:px-10">
-        <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <footer className="ff-section-surface border-t border-white/10 py-14">
+        <div className="ff-container flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <BrandDotMark size={24} />
@@ -1161,20 +1206,20 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           <div className="flex flex-wrap items-center gap-4">
             <button
               onClick={() => openBooking('Aula Experimental')}
-              className="px-5 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold uppercase tracking-wider transition-colors"
+              className="ff-primary-btn !rounded-full"
             >
               {config.heroCtaText}
             </button>
             <Link
               href="/login"
-              className="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 text-xs font-bold uppercase tracking-wider transition-colors"
+              className="ff-secondary-btn !rounded-full"
             >
               Área Administrativa
             </Link>
           </div>
         </div>
 
-        <div className="max-w-[1440px] mx-auto mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/75">
+        <div className="ff-container mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/75">
           <span>(c) {new Date().getFullYear()} {config.brandName}. Todos os direitos reservados.</span>
           <span>
             Powered by <span className="text-primary-500 font-bold">IDesignmoz</span>
