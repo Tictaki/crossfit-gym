@@ -26,6 +26,16 @@ export const timeFormatter = new Intl.DateTimeFormat('pt-PT', {
 export const formatCurrency = (value) => currencyFormatter.format(value || 0);
 
 /**
+ * Lightweight class-name helper used by shadcn-style components.
+ */
+export function cn(...inputs) {
+  return inputs
+    .flat(Infinity)
+    .filter((value) => typeof value === 'string' && value.trim().length > 0)
+    .join(' ');
+}
+
+/**
  * Hook to debounce state values
  */
 export function useDebounce(value, delay) {

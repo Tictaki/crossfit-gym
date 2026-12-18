@@ -13,8 +13,6 @@ import {
   Bars3Icon,
   XMarkIcon,
   CalendarDaysIcon,
-  MapPinIcon,
-  ClockIcon,
   CheckIcon,
   UserCircleIcon,
   ArrowRightOnRectangleIcon,
@@ -27,8 +25,9 @@ import {
   SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
-import { Dumbbell, MapPin } from 'lucide-react';
+import { Dumbbell, MapPin, Mail, Phone, Clock, ArrowUpRight } from 'lucide-react';
 import BrandDotMark from './BrandDotMark';
+import { FooterBackgroundGradient, TextHoverEffect } from '@/components/ui/hover-footer';
 import BookingModal from './BookingModal';
 import { DropdownNavigation } from '@/components/ui/dropdown-navigation';
 import { getImageUrl } from '@/lib/api';
@@ -1173,58 +1172,123 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
       )}
 
       {/* Footer */}
-      <footer className="ff-section-surface border-t border-white/10 py-14">
-        <div className="ff-container flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2.5">
-              <BrandDotMark size={24} />
-              <span className="text-sm font-bold tracking-[0.22em] uppercase text-white">
-                {config.brandName}
-              </span>
+      <footer className="ff-footer relative isolate overflow-hidden border-t border-white/10">
+        <FooterBackgroundGradient />
+
+        <div className="ff-container relative z-10 py-16 sm:py-20">
+          <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr]">
+            <div className="max-w-sm">
+              <div className="flex items-center gap-3">
+                <BrandDotMark size={28} />
+                <span className="text-base font-extrabold uppercase tracking-[0.22em] text-white">
+                  {config.brandName}
+                </span>
+              </div>
+              <p className="mt-5 text-sm leading-7 text-white/70">
+                Treino de alta intensidade, técnica e comunidade. A tua próxima vitória começa na
+                nossa box.
+              </p>
+              <button
+                onClick={() => openBooking('Aula Experimental')}
+                className="ff-primary-btn mt-7 !rounded-full"
+              >
+                {config.heroCtaText}
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
             </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/75">
-              {config.address && (
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPinIcon className="h-4 w-4 text-primary-500" />
-                  {config.address}
-                </span>
-              )}
-              {config.scheduleSummary && (
-                <span className="inline-flex items-center gap-1.5">
-                  <ClockIcon className="h-4 w-4 text-primary-500" />
-                  {config.scheduleSummary}
-                </span>
-              )}
-              {config.phone && (
-                <span className="inline-flex items-center gap-1.5">
-                  <PhoneIcon className="h-4 w-4 text-primary-500" />
-                  {config.phone}
-                </span>
-              )}
+
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-primary-500">
+                Navegação
+              </p>
+              <ul className="mt-5 space-y-3 text-sm text-white/70">
+                {[
+                  { label: 'Sobre', href: '#sobre' },
+                  { label: 'Serviços', href: '#servicos' },
+                  { label: 'Coaches', href: '#coaches' },
+                  { label: 'Espaços', href: '#espacos' },
+                  { label: 'Planos', href: '#planos' },
+                  { label: 'Eventos', href: '#eventos' },
+                ].map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="group inline-flex items-center gap-2 transition-colors hover:text-white"
+                    >
+                      {item.label}
+                      <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-primary-500">
+                Contactos
+              </p>
+              <ul className="mt-5 space-y-4 text-sm text-white/70">
+                {config.phone && (
+                  <li>
+                    <a
+                      href={`tel:${String(config.phone).replace(/[^\d+]/g, '')}`}
+                      className="flex items-start gap-3 transition-colors hover:text-white"
+                    >
+                      <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
+                      {config.phone}
+                    </a>
+                  </li>
+                )}
+                {config.email && (
+                  <li>
+                    <a
+                      href={`mailto:${config.email}`}
+                      className="flex items-start gap-3 break-all transition-colors hover:text-white"
+                    >
+                      <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
+                      {config.email}
+                    </a>
+                  </li>
+                )}
+                {config.address && (
+                  <li className="flex items-start gap-3">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
+                    {config.address}
+                  </li>
+                )}
+                {config.scheduleSummary && (
+                  <li className="flex items-start gap-3">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
+                    {config.scheduleSummary}
+                  </li>
+                )}
+              </ul>
+              <Link
+                href="/login"
+                className="ff-secondary-btn mt-6 !rounded-full"
+              >
+                Área Administrativa
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              onClick={() => openBooking('Aula Experimental')}
-              className="ff-primary-btn !rounded-full"
-            >
-              {config.heroCtaText}
-            </button>
-            <Link
-              href="/login"
-              className="ff-secondary-btn !rounded-full"
-            >
-              Área Administrativa
-            </Link>
+          <div className="mt-16 border-t border-white/10 pt-8">
+            <TextHoverEffect
+              text={config.brandName}
+              duration={18}
+              className="mx-auto w-full max-w-4xl"
+            />
           </div>
-        </div>
 
-        <div className="ff-container mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/75">
-          <span>(c) {new Date().getFullYear()} {config.brandName}. Todos os direitos reservados.</span>
-          <span>
-            Powered by <span className="text-primary-500 font-bold">IDesignmoz</span>
-          </span>
+          <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/5 pt-6 text-center text-[11px] text-white/60 sm:flex-row sm:text-left">
+            <span>
+              (c) {new Date().getFullYear()} {config.brandName}. Todos os direitos reservados.
+            </span>
+            <span>
+              Powered by <span className="font-bold text-primary-500">IDesignmoz</span>
+            </span>
+          </div>
         </div>
       </footer>
 

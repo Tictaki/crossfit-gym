@@ -8,6 +8,7 @@ node_modules
 # Local uploads / logs
 /uploads
 *.log
+*.tsbuildinfo
 
 /generated/prisma
 

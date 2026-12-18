@@ -24,6 +24,7 @@
     "framer-motion": "^12.34.0",
     "html5-qrcode": "^2.3.8",
     "lucide-react": "^1.89.0",
+    "motion": "^15.0.3",
     "next": "14.2.23",
     "pdfkit": "^0.14.0",
     "pg": "^8.20.0",
@@ -43,9 +44,13 @@
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^0.6.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^8.56.0",
     "eslint-config-next": "14.2.23",
     "prisma": "5.22.0",
+    "typescript": "^5.9.3",
     "wrangler": "^3.109.2"
   }
 }
