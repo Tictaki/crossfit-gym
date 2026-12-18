@@ -517,7 +517,6 @@ html:not(.dark) .dashboard-root textarea::placeholder {
   --ff-muted: #8b8580;
   --ff-border: rgba(255, 255, 255, 0.15);
   --ff-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
-  --ff-gradient: linear-gradient(135deg, #e93b1f 0%, #a92c0d 55%, #351408 100%);
 
   font-family: var(--font-poppins), Inter, system-ui, sans-serif;
   background-color: var(--ff-bg);
@@ -554,15 +553,6 @@ html:not(.dark) .dashboard-root textarea::placeholder {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-}
-
-.public-site .ff-hero-overlay {
-  background: linear-gradient(
-    90deg,
-    rgba(35, 15, 5, 0.95) 0%,
-    rgba(35, 15, 5, 0.7) 42%,
-    rgba(35, 15, 5, 0.2) 100%
-  );
 }
 
 .public-site .ff-image-overlay {

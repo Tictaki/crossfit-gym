@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  PhoneIcon,
   ArrowUpRightIcon,
   ArrowRightIcon,
   ArrowLeftIcon,
@@ -15,7 +14,6 @@ import {
   CalendarDaysIcon,
   CheckIcon,
   UserCircleIcon,
-  ArrowRightOnRectangleIcon,
   ArrowLeftStartOnRectangleIcon,
   Cog6ToothIcon,
   Squares2X2Icon,
@@ -24,10 +22,9 @@ import {
   BoltIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline';
-import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
-import { Dumbbell, MapPin, Mail, Phone, Clock, ArrowUpRight } from 'lucide-react';
+import { Dumbbell, MapPin } from 'lucide-react';
 import BrandDotMark from './BrandDotMark';
-import { FooterBackgroundGradient, TextHoverEffect } from '@/components/ui/hover-footer';
+import { TextHoverEffect } from '@/components/ui/hover-footer';
 import BookingModal from './BookingModal';
 import { DropdownNavigation } from '@/components/ui/dropdown-navigation';
 import { getImageUrl } from '@/lib/api';
@@ -247,9 +244,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
             />
           )}
 
-          <div className="ff-hero-overlay absolute inset-0" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_45%,rgba(240,68,39,0.14),transparent_55%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#17191E] to-transparent" />
+          <div className="absolute inset-0 bg-[#17191e]/65" />
         </div>
 
         {/* Floating Top Navigation */}
@@ -266,7 +261,6 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
 
             {/* Brand Identity */}
             <a href="#" className="flex items-center gap-2.5 group shrink-0">
-              <BoltIcon className="h-5 w-5 text-primary-500 shrink-0" />
               {gymLogo ? (
                 <img
                   src={gymLogo} loading="eager" decoding="async"
@@ -338,7 +332,6 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 className="hidden lg:inline-flex items-center gap-2 text-xs font-medium text-white/85 hover:text-primary-500 transition-colors"
               >
                 <span>{config.phone}</span>
-                <PhoneIcon className="h-3.5 w-3.5 text-primary-500" />
               </a>
             )}
 
@@ -422,7 +415,6 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   {config.heroCtaText}
                 </button>
                 <Link href="/login" className="ff-secondary-btn !py-2 !px-4">
-                  <ArrowRightOnRectangleIcon className="h-4 w-4" />
                   <span>Login</span>
                 </Link>
               </>
@@ -435,7 +427,6 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
           <div className="fixed inset-0 z-[150] bg-black/95 backdrop-blur-2xl flex flex-col justify-between p-8 md:hidden">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <BoltIcon className="h-5 w-5 text-primary-500" />
                 <BrandDotMark size={24} />
                 <span className="text-xs font-bold tracking-[0.2em] uppercase">{config.brandName}</span>
               </div>
@@ -507,14 +498,12 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 className="ff-primary-btn"
               >
                 <span>{config.heroCtaText}</span>
-                <ArrowRightIcon className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => document.getElementById('sobre')?.scrollIntoView({ behavior: 'smooth' })}
                 className="ff-secondary-btn"
               >
-                <PlayIcon className="h-4 w-4" />
                 <span>{config.heroSecondaryCtaText}</span>
               </button>
             </div>
@@ -532,12 +521,7 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   ))}
                 </div>
                 <div className="text-[11px] text-[#D6C5BB] leading-tight">
-                  <div className="flex items-center gap-1 text-primary-500">
-                    {[...Array(5)].map((_, idx) => (
-                      <StarSolidIcon key={idx} className="h-3 w-3" />
-                    ))}
-                    <span className="ml-1 font-bold text-white">{config.heroStat2Value}</span>
-                  </div>
+                  <div className="font-bold text-primary-500">{config.heroStat2Value}</div>
                   <span>{config.heroReviewCount} {String(config.heroStat2Label || '').toLowerCase()}</span>
                 </div>
               </div>
@@ -1172,10 +1156,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
       )}
 
       {/* Footer */}
-      <footer className="ff-footer relative isolate overflow-hidden border-t border-white/10">
-        <FooterBackgroundGradient />
-
-        <div className="ff-container relative z-10 py-16 sm:py-20">
+      <footer className="ff-footer border-t border-white/10 bg-[#17191e]">
+        <div className="ff-container py-16 sm:py-20">
           <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr]">
             <div className="max-w-sm">
               <div className="flex items-center gap-3">
@@ -1193,7 +1175,6 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                 className="ff-primary-btn mt-7 !rounded-full"
               >
                 {config.heroCtaText}
-                <ArrowUpRight className="h-4 w-4" />
               </button>
             </div>
 
@@ -1211,12 +1192,8 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   { label: 'Eventos', href: '#eventos' },
                 ].map((item) => (
                   <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="group inline-flex items-center gap-2 transition-colors hover:text-white"
-                    >
+                    <Link href={item.href} className="transition-colors hover:text-white">
                       {item.label}
-                      <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
                     </Link>
                   </li>
                 ))}
@@ -1232,43 +1209,24 @@ export default function PublicSiteClient({ config, gymLogo, plans = [] }) {
                   <li>
                     <a
                       href={`tel:${String(config.phone).replace(/[^\d+]/g, '')}`}
-                      className="flex items-start gap-3 transition-colors hover:text-white"
+                      className="transition-colors hover:text-white"
                     >
-                      <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
                       {config.phone}
                     </a>
                   </li>
                 )}
                 {config.email && (
                   <li>
-                    <a
-                      href={`mailto:${config.email}`}
-                      className="flex items-start gap-3 break-all transition-colors hover:text-white"
-                    >
-                      <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
+                    <a href={`mailto:${config.email}`} className="break-all transition-colors hover:text-white">
                       {config.email}
                     </a>
                   </li>
                 )}
-                {config.address && (
-                  <li className="flex items-start gap-3">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
-                    {config.address}
-                  </li>
-                )}
-                {config.scheduleSummary && (
-                  <li className="flex items-start gap-3">
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
-                    {config.scheduleSummary}
-                  </li>
-                )}
+                {config.address && <li>{config.address}</li>}
+                {config.scheduleSummary && <li>{config.scheduleSummary}</li>}
               </ul>
-              <Link
-                href="/login"
-                className="ff-secondary-btn mt-6 !rounded-full"
-              >
+              <Link href="/login" className="ff-secondary-btn mt-6 !rounded-full">
                 Área Administrativa
-                <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
